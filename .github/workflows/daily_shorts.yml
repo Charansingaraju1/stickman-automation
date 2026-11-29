@@ -21,7 +21,7 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Check runner location
         run: curl -fsSL --max-time 5 https://ipinfo.io/json | jq -c '{city,region,country,timezone}' || echo "ipinfo unavailable"
@@ -70,3 +70,13 @@ jobs:
           git add uploaded_history.json ig_uploaded_history.json || true
           git commit -m "chore: record published short in queue [skip ci]" || echo "No changes to commit"
           git push || echo "Push skipped"
+
+      - name: Notify Failure on Telegram
+        if: failure() && env.TELEGRAM_BOT_TOKEN != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ daily_shorts.yml failed on ${{ github.ref }} (run ${{ github.run_id }})" || true

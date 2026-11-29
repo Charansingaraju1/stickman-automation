@@ -194,6 +194,74 @@ class StudioEngineTests(unittest.TestCase):
         })
         self.assertTrue(clean_dict["approved"], clean_dict["issues"])
 
+    def test_stage_b_subtitles_titles_and_independent_critic(self):
+        good_words = [
+            {"word": "Bro", "start": 0.1, "end": 0.35},
+            {"word": "pours", "start": 0.36, "end": 0.65},
+            {"word": "water", "start": 0.66, "end": 1.0},
+        ]
+        self.assertTrue(studio_engine.validate_subtitles(good_words, 2.0)["valid"])
+        bad_words = [{"word": "Bro", "start": 1.2, "end": 1.8}, {"word": "Late", "start": 1.0, "end": 1.5}]
+        self.assertFalse(studio_engine.validate_subtitles(bad_words, 2.0)["valid"])
+
+        meta = studio_engine.build_metadata_candidates("Why Bleach Plus Vinegar Burns Lungs", "Mixing cleaning liquids releases choking chloramine gas fast inside closed bathrooms.", pillar="Survival Science")
+        self.assertEqual(len(meta["title_candidates"]), 5)
+        self.assertTrue(all(len(c["title"]) <= 70 for c in meta["title_candidates"]))
+        self.assertTrue(20 <= meta["description_words"] <= 60)
+        self.assertTrue(3 <= len(meta["hashtags"]) <= 5)
+
+        passing_probe = {"passed": True, "errors": [], "width": 1080, "height": 1920, "duration_sec": 25.0}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_mp4 = pathlib.Path(tmp) / "x.mp4"
+            tmp_mp4.write_bytes(b"")
+            with mock.patch.object(studio_engine, "inspect_video_qc", return_value=passing_probe):
+                self_rev = score_video_qc(tmp_mp4, reviewer_id="self", save_report=False)
+                self.assertFalse(self_rev["approved"])
+                bad_cap = score_video_qc(tmp_mp4, words=bad_words, save_report=False)
+                self.assertFalse(bad_cap["approved"])
+
+    def test_stage_c_diagnosis_learning_monetization_and_idempotency(self):
+        import agents.growth_intelligence as gi
+        import upload_to_youtube as yt_up
+
+        self.assertEqual(gi.parse_iso_duration("PT1M5S"), 65)
+        videos = [
+            {"video_id": "v1", "title": "Bro Thought It Was A Mint", "duration_sec": 30, "views_v3": 470},
+            {"video_id": "v2", "title": "Why You Should NEVER Wait", "duration_sec": 55, "views_v3": 70},
+            {"video_id": "v3", "title": "New Video", "duration_sec": 25, "views_v3": 8},
+        ]
+        an = {
+            "v1": {"views": 470, "engagedViews": 220, "averageViewPercentage": 61.0, "averageViewDuration": 20},
+            "v2": {"views": 70, "engagedViews": 25, "averageViewPercentage": 31.0, "averageViewDuration": 17},
+            "v3": {"views": 8, "engagedViews": 2, "averageViewPercentage": 45.0, "averageViewDuration": 11},
+        }
+        diag = gi.diagnose_videos(videos, an, {"v1": {"stayed_to_watch_pct": 44.8}})
+        by_id = {f["video_id"]: f for f in diag["findings"]}
+        self.assertEqual(by_id["v3"]["confidence"], "insufficient_evidence")
+        self.assertTrue(any("exceeds 20-35s" in r for r in by_id["v2"]["diagnoses"]))
+        plan = gi.compute_learning_plan(diag)
+        self.assertEqual(plan["best_performing"]["video_id"], "v1")
+
+        mon = gi.compute_monetization_status(subs=7, shorts_views_90d=1218, watch_hours_365d=3.37)
+        self.assertEqual(mon["remaining_tier2_full_ads"]["subscribers"], 993)
+        self.assertFalse(mon["daily_pace"]["on_track_at_current_rate"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_vid = pathlib.Path(tmp) / "tiny.mp4"
+            fake_vid.write_bytes(b"0" * 100)
+            with self.assertRaises(ValueError):
+                yt_up.upload_video(str(fake_vid), "T", "D" * 120)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vh_path = pathlib.Path(tmp) / "memory" / "VIDEO_HISTORY.json"
+            vh_path.parent.mkdir(parents=True, exist_ok=True)
+            vh_path.write_text(json.dumps({"uploads_ledger": {"dup_id": {"state": "published", "video_id": "abc123"}}}), encoding="utf-8")
+            good_vid = pathlib.Path(tmp) / "ok.mp4"
+            good_vid.write_bytes(b"x" * 12000)
+            with mock.patch.object(yt_up, "BASE_DIR", tmp):
+                with self.assertRaises(RuntimeError):
+                    yt_up.upload_video(str(good_vid), "T", "D" * 120, queue_id="dup_id")
+
 
 if __name__ == "__main__":
     unittest.main()

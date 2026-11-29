@@ -30,3 +30,14 @@
   - Updated `TOPIC_WEIGHTS` (25/20/15/15/15/10), added verified-org source tags + queue/history deduplication in `generate_research_pack()`, and added `QC_WEIGHTS` / `score_video_qc()` (>=85 gate + `--qc-full` writing to `reports/qc/`).
 - **Publishing & CI Safety (`upload_to_youtube.py`, `.github/workflows/daily_shorts.yml`):** Added optional `publish_at` scheduling + pre-upload channel ID guard (`UCEg6_uGfdPwTKVCsmWF23Sw`); updated US cron windows (`0 1 * * *`, `0 17 * * *`), added workflow `concurrency`, Python 3.12, and non-fatal `Check runner location` (`ipinfo.io` with `--max-time 5`).
 - **Checks Passed:** `npx tsc --noEmit`, `10/10` `unittest` tests (`tests/test_studio_engine.py`), `--self-test`, `upload_to_youtube.py --dry-run`, `compile_longform.py --dry-run`, `--research` (30 ideas), `--qc-full` (`100/100`, exit 0), `audit_security()` (`ok: true`, zero leaks).
+
+## [VERIFIED] Stage B & Stage C — Packaging, Subtitle Gate, Growth Intelligence & CI Hardening (`dev/v2-foundation`)
+- **Stage B Packaging & Subtitles (`agents/studio_engine.py`, `renderers/cloud_short_factory.py`):**
+  - Added `validate_subtitles()`, `build_metadata_candidates()` (5 varied curiosity titles + 20-60w description + 3-5 hashtags), `record_approved_topic()` (`memory/topic_history.json`), and non-self critic enforcement (`reviewer_id`) in `score_video_qc()`.
+  - Added `--visual-style {cloud,bw}` to `cloud_short_factory.py` wiring `ZackStickmanShort` + `StickmanPhysicsStage` + selective colors (`#FF3B30`/`#2563EB`/`#EAB308`) alongside mandatory subtitle & QC checks.
+- **Stage C Growth Intelligence (`agents/growth_intelligence.py`):**
+  - Implemented multi-window (`24h/72h/7d/28d`) Analytics v2 + Data API v3 channel/video sync, public competitor benchmarking (`@ZackDFilms`, `@Vsauce`, `@MinutePhysics`), root-cause diagnosis (`confirmed`/`probable`/`insufficient_evidence`), `60/30/10` learning plan, 60-day YPP pace tracker, and auto-generated `ANALYTICS_REPORT.md` + `reports/DAILY_REPORT.md`.
+- **Upload Idempotency & CI Hardening (`upload_to_youtube.py`, `upload_to_instagram.py`, `.github/workflows/*.yml`):**
+  - Added SHA-256 `uploads_ledger`, ambiguous-response upload verification before retry, daily YouTube quota budget (`YT_DAILY_QUOTA_LIMIT`), exponential backoff for idempotent/metadata requests, and `containsSyntheticMedia` verification.
+  - Added `analytics_sync.yml`, disabled scheduled `weekly_compilations.yml` cron (`AUD-01`), and upgraded workflows to `fetch-depth: 1`, `python-version: '3.12'`, `concurrency` groups, QC/report artifact uploads, and failure alerts.
+- **Section 25 Documentation:** Added/updated `memory/ARCHITECTURE.md`, `memory/COST_TRACKER.md`, `memory/MONETIZATION_ROADMAP.md`, `memory/QUALITY_CONTROL.md`, `memory/POLICY_COMPLIANCE.md`, `ANALYTICS_REPORT.md`, and `CHANGELOG.md`.

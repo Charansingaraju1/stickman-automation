@@ -15,8 +15,26 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from agents.run_agents import STUDIO_VALIDATED_BRIEFS, audit_script, build_offline_script
+from agents.studio_engine import score_video_qc, validate_subtitles
 from renderers.short_builder import OUT_ROOT, VIDEOS_DIR, synthesize_master_audio
 from upload_to_youtube import CLOUD_QUEUE_FILE, load_viral_queue, validate_ypp_compliance
+
+_FX_TO_PHYSICS_MODULE = {
+    "crack": "anatomy",
+    "xray": "anatomy",
+    "gel": "anatomy",
+    "bubble": "diagram",
+    "steam": "explosion_safe",
+    "seed": "diagram",
+    "toxic": "explosion_safe",
+    "fire": "explosion_safe",
+}
+_VALID_POSES = {
+    "walk", "run", "push", "charge", "ram_hold", "kneel", "look_up",
+    "fall", "jump", "point", "think", "casual_walk", "casual_stand", "pull_door",
+}
+_MODE_ACCENTS = {"alert": "#FF3B30", "panic": "#FF3B30", "doc": "#2563EB", "loop": "#EAB308"}
+_MODE_EXPRS = {"alert": "shock", "panic": "panic", "doc": "curious", "loop": "neutral"}
 
 CLOUD_PROFILES: dict[str, dict] = {
     "knuckle_cracking": {
@@ -299,9 +317,11 @@ def build_lines_and_scenes(key: str, prof: dict):
     return lines, scenes
 
 
-async def build_cloud_short(key: str, enqueue: bool = False) -> dict:
+async def build_cloud_short(key: str, enqueue: bool = False, visual_style: str = "cloud") -> dict:
     if key not in CLOUD_PROFILES:
         raise ValueError(f"Unknown cloud profile: {key}")
+    if visual_style not in ("cloud", "bw"):
+        raise ValueError(f"Unsupported visual_style: {visual_style}")
     prof = CLOUD_PROFILES[key]
     lines, scene_defs = build_lines_and_scenes(key, prof)
 
@@ -315,50 +335,77 @@ async def build_cloud_short(key: str, enqueue: bool = False) -> dict:
     if not audit["approved"]:
         raise ValueError(f"Script/YPP audit failed for {key}: {audit['issues']}")
 
-    work_dir = pathlib.Path(OUT_ROOT) / f"{key}_cloud"
+    work_dir = pathlib.Path(OUT_ROOT) / f"{key}_{visual_style}"
     work_dir.mkdir(parents=True, exist_ok=True)
     cfg = {"seed": prof["seed"], "hook_sfx": prof["hook_sfx"], "voice_rate": prof["voice_rate"]}
 
     words, scene_starts, _, total_dur, norm_master = await synthesize_master_audio(key, lines, cfg, str(work_dir))
+    sub_check = validate_subtitles(words, total_dur)
+    if not sub_check["valid"]:
+        raise ValueError(f"Subtitle sync check failed for {key}: {sub_check['issues']}")
 
     # Build Remotion props synced cleanly to voiceover scene starts
     rem_scenes = []
     for idx, (pose, motion, img_path, fx, callout) in enumerate(scene_defs):
         s_t = scene_starts[idx]
         e_t = scene_starts[idx + 1] if idx + 1 < len(scene_starts) else total_dur
-        rem_scenes.append({
-            "startSec": round(s_t, 3),
-            "endSec": round(e_t, 3),
-            "label": lines[idx][6] or "",
-            "labelColor": prof["accentHex"],
-            "pose": pose,
-            "motion": motion,
-            "imgPath": img_path,
-            "fx": fx,
-            "callout": callout if not img_path else "",
-        })
+        mode = lines[idx][3] if idx < len(lines) else "doc"
+        if visual_style == "bw":
+            rem_scenes.append({
+                "startSec": round(s_t, 3),
+                "endSec": round(e_t, 3),
+                "label": lines[idx][6] or "",
+                "pose": pose if pose in _VALID_POSES else "point",
+                "expression": _MODE_EXPRS.get(mode, "curious"),
+                "module": _FX_TO_PHYSICS_MODULE.get(fx, "diagram"),
+                "callout": callout or lines[idx][6] or "",
+                "accentHex": _MODE_ACCENTS.get(mode, "#FF3B30"),
+                "cameraZoom": 1.08,
+            })
+        else:
+            rem_scenes.append({
+                "startSec": round(s_t, 3),
+                "endSec": round(e_t, 3),
+                "label": lines[idx][6] or "",
+                "labelColor": prof["accentHex"],
+                "pose": pose,
+                "motion": motion,
+                "imgPath": img_path,
+                "fx": fx,
+                "callout": callout if not img_path else "",
+            })
 
-    props = {
-        "title": prof["title"],
-        "bgHex": prof["bgHex"],
-        "accentHex": prof["accentHex"],
-        "propKind": prof["fx"],
-        "durationSec": total_dur,
-        "scenes": rem_scenes,
-        "words": words,
-    }
+    composition_id = "ZackStickmanShort" if visual_style == "bw" else "CloudShort"
+    props = (
+        {
+            "title": prof["title"],
+            "durationSec": total_dur,
+            "scenes": rem_scenes,
+            "words": words,
+        }
+        if visual_style == "bw"
+        else {
+            "title": prof["title"],
+            "bgHex": prof["bgHex"],
+            "accentHex": prof["accentHex"],
+            "propKind": prof["fx"],
+            "durationSec": total_dur,
+            "scenes": rem_scenes,
+            "words": words,
+        }
+    )
     props_p = work_dir / "props.json"
     props_p.write_text(json.dumps(props), encoding="utf-8")
 
     raw_mp4 = work_dir / "remotion_raw.mp4"
-    out_mp4_name = f"stickman_{key}_viral.mp4"
+    out_mp4_name = f"stickman_{key}_{'bw' if visual_style == 'bw' else 'viral'}.mp4"
     out_mp4 = pathlib.Path(VIDEOS_DIR) / out_mp4_name
     thumb_name = f"stickman_{key}_thumbnail.jpg"
     thumb_p = pathlib.Path(VIDEOS_DIR) / thumb_name
 
     npx_cmd = shutil.which("npx.cmd") or shutil.which("npx") or "npx"
     subprocess.run(
-        [npx_cmd, "remotion", "render", "src/index.ts", "CloudShort", str(raw_mp4), f"--props={props_p}", "--crf=22"],
+        [npx_cmd, "remotion", "render", "src/index.ts", composition_id, str(raw_mp4), f"--props={props_p}", "--crf=22"],
         cwd=str(ROOT),
         check=True,
     )
@@ -389,7 +436,8 @@ async def build_cloud_short(key: str, enqueue: bool = False) -> dict:
 
     entry = {
         "id": prof["queue_id"],
-        "contains_synthetic_media": prof["synthetic"],
+        "visual_style": visual_style,
+        "contains_synthetic_media": False if visual_style == "bw" else prof["synthetic"],
         "filenames": [out_mp4_name],
         "thumbnail": thumb_name,
         "pinned_comment": prof["pinned_comment"],
@@ -397,10 +445,13 @@ async def build_cloud_short(key: str, enqueue: bool = False) -> dict:
         "description": prof["description"],
         "tags": prof["tags"],
     }
+    qc_res = score_video_qc(out_mp4, words=words, has_sources=True, has_subtitles=True, save_report=True)
+    if not qc_res["approved"]:
+        raise RuntimeError(f"QC Gate rejected {out_mp4_name}: {qc_res['auto_reject_reasons']}")
     if enqueue:
         enqueue_cloud_item(entry)
     size_mb = round(out_mp4.stat().st_size / (1024 * 1024), 2)
-    print(f"CLOUD_FACTORY_BUILT: {out_mp4} ({size_mb} MB, {total_dur}s) + thumb {thumb_p.name}")
+    print(f"CLOUD_FACTORY_BUILT: {out_mp4} ({size_mb} MB, {total_dur}s, style={visual_style}, qc={qc_res['total_score']}/100) + thumb {thumb_p.name}")
     return entry
 
 
@@ -437,6 +488,7 @@ def main():
     p.add_argument("--short", choices=list(CLOUD_PROFILES), help="Specific profile key to render")
     p.add_argument("--next", action="store_true", help="Automatically build & enqueue next unbuilt profile")
     p.add_argument("--queue", action="store_true", help="Append validated item into cloud_queue.json")
+    p.add_argument("--visual-style", choices=("cloud", "bw"), default="cloud", help="Visual identity mode (cloud=hybrid, bw=ZackStickmanShort vector)")
     p.add_argument("--min-ready", type=int, default=3, help="Minimum queued un-uploaded videos when using --next")
     args = p.parse_args()
 
@@ -451,9 +503,9 @@ def main():
         if not nxt:
             print("CLOUD_STOCK_EMPTY: All CLOUD_PROFILES already queued.")
             return
-        asyncio.run(build_cloud_short(nxt, enqueue=args.queue))
+        asyncio.run(build_cloud_short(nxt, enqueue=args.queue, visual_style=args.visual_style))
     elif args.short:
-        asyncio.run(build_cloud_short(args.short, enqueue=args.queue))
+        asyncio.run(build_cloud_short(args.short, enqueue=args.queue, visual_style=args.visual_style))
     else:
         p.error("Specify --short <key> or --next")
 

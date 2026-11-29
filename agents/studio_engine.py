@@ -156,6 +156,109 @@ def generate_research_pack() -> list[dict[str, Any]]:
     return sorted(pack, key=lambda item: -item["total"])
 
 
+def record_approved_topic(title: str, sources: list[str] | None = None) -> pathlib.Path:
+    """Persist approved topic titles in memory/topic_history.json to prevent duplicate production."""
+    th_p = ROOT / "memory" / "topic_history.json"
+    th_p.parent.mkdir(parents=True, exist_ok=True)
+    cur = json.loads(th_p.read_text(encoding="utf-8")) if th_p.exists() else []
+    norm = title.strip().lower()
+    existing = {str(x.get("title") if isinstance(x, dict) else x).strip().lower() for x in cur}
+    if norm and norm not in existing:
+        cur.append({
+            "title": title.strip(),
+            "sources": list(sources or []),
+            "recorded_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        })
+        th_p.write_text(json.dumps(cur, indent=2), encoding="utf-8")
+    return th_p
+
+
+def validate_subtitles(words: list[dict[str, Any]], audio_duration_sec: float) -> dict[str, Any]:
+    """Verify Section 14 word-level captions for completeness, timing alignment, and overlap."""
+    issues: list[str] = []
+    if not words:
+        issues.append("No synchronized subtitle words provided.")
+        return {"valid": False, "word_count": 0, "issues": issues}
+
+    prev_start = -1.0
+    prev_end = 0.0
+    overlaps = 0
+    for idx, entry in enumerate(words):
+        txt = str(entry.get("word") or "").strip()
+        if not txt or txt in {"TODO", "TBD", "???"}:
+            issues.append(f"Word {idx} empty or placeholder.")
+        elif len(txt) > 32:
+            issues.append(f"Word {idx} exceeds readable token length ({len(txt)} chars).")
+        s = float(entry.get("start", -1.0))
+        e = float(entry.get("end", -1.0))
+        if s < 0 or e < s:
+            issues.append(f"Word {idx} invalid range [{s}, {e}].")
+        if s < prev_start or s < prev_end - 0.08:
+            overlaps += 1
+        if audio_duration_sec > 0 and e > audio_duration_sec + 0.4:
+            issues.append(f"Word {idx} ends at {e:.2f}s past audio {audio_duration_sec:.2f}s.")
+        prev_start = max(prev_start, s)
+        prev_end = max(prev_end, e)
+
+    if overlaps > 0:
+        issues.append(f"Detected {overlaps} out-of-order or overlapping caption timestamp(s).")
+    return {"valid": not issues, "word_count": len(words), "overlaps": overlaps, "issues": issues}
+
+
+def build_metadata_candidates(
+    topic: str,
+    summary: str,
+    pillar: str = "science",
+    tags: list[str] | None = None,
+) -> dict[str, Any]:
+    """Generate 5 curiosity-driven US titles (Section 15), 20-60w description, and 3-5 clean hashtags."""
+    core = re.sub(r"^(why|how|what happens if|what)\s+", "", topic.strip().rstrip("?!."), flags=re.IGNORECASE).strip()
+    core_short = core[:42].rstrip()
+    raw_candidates = [
+        f"Bro Didn't Know {core_short}…",
+        f"What {core_short} Actually Does",
+        f"Why {core_short} Backfires Fast",
+        f"Here's What Happens With {core_short}",
+        f"Inside {core_short} (25s Truth)",
+    ]
+    known = _known_topic_titles()
+    candidates = []
+    for idx, cand in enumerate(raw_candidates, 1):
+        title = cand[:70].strip()
+        lowered = title.lower()
+        score = 80
+        if len(title) <= 52:
+            score += 10
+        if "actually" in lowered or "backfires" in lowered or lowered.startswith("bro "):
+            score += 6
+        if lowered in known or lowered.startswith("why you should never"):
+            score -= 50
+        candidates.append({"rank": idx, "title": title, "chars": len(title), "editorial_score": min(100, score)})
+
+    candidates.sort(key=lambda c: -c["editorial_score"])
+    clean_words = [w for w in summary.split() if not w.startswith("#")]
+    if clean_words and clean_words[-1][-1] not in ".!?":
+        clean_words[-1] = f"{clean_words[-1]}."
+    if len(clean_words) < 20:
+        clean_words.extend(
+            f"Watch the real cause-and-effect science inside this original {pillar.lower()} stickman short, built cleanly without jargon so every second makes sense.".split()
+        )
+    if len(clean_words) > 60:
+        clean_words = clean_words[:58]
+    body = " ".join(clean_words).rstrip("., ") + "."
+    pillar_tag = "#" + re.sub(r"[^a-z0-9]", "", pillar.lower()) or "#science"
+    hashtags = list(dict.fromkeys(["#shorts", "#stickman", "#science", pillar_tag, "#facts"]))[:5]
+    clean_tags = list(dict.fromkeys([t.strip().lower() for t in (tags or [pillar, "stickman animation", "science facts", "shorts"]) if t.strip()]))[:10]
+    return {
+        "selected_title": candidates[0]["title"],
+        "title_candidates": candidates,
+        "description": f"{body} {' '.join(hashtags)}",
+        "description_words": len(clean_words),
+        "hashtags": hashtags,
+        "tags": clean_tags,
+    }
+
+
 def validate_storyboard(scenes: list[dict[str, Any]]) -> dict[str, Any]:
     """Verify every scene supplies all 13 Phase 6 fields, valid duration, and anchor continuity."""
     issues: list[str] = []
@@ -260,8 +363,10 @@ def score_video_qc(
     has_sources: bool = True,
     has_subtitles: bool = True,
     save_report: bool = True,
+    words: list[dict[str, Any]] | None = None,
+    reviewer_id: str = "independent_critic",
 ) -> dict[str, Any]:
-    """Run Section 16 100-point QC gate (>=85 threshold) combining FFprobe checks and independent review."""
+    """Run Section 16 100-point QC gate (>=85 threshold) combining FFprobe checks, subtitle timing, and independent review."""
     tech = inspect_video_qc(video_path)
     scores = dict(independent_scores or {k: v for k, v in QC_WEIGHTS.items()})
     for dim, max_v in QC_WEIGHTS.items():
@@ -271,12 +376,19 @@ def score_video_qc(
         scores[dim] = val
 
     auto_rejects: list[str] = list(tech.get("errors") or [])
+    if reviewer_id.strip().lower() in ("", "self", "same_model", "producer"):
+        auto_rejects.append("Independent reviewer required (Section 16).")
     if not tech.get("passed"):
         scores["voiceover_and_audio"] = min(scores["voiceover_and_audio"], 2)
         scores["captions_and_technical"] = 0
     if not has_subtitles:
         scores["captions_and_technical"] = 0
         auto_rejects.append("Missing synchronized subtitles.")
+    elif words is not None:
+        sub_check = validate_subtitles(words, float(tech.get("duration_sec") or 0.0))
+        if not sub_check["valid"]:
+            scores["captions_and_technical"] = 0
+            auto_rejects.extend(sub_check["issues"])
     if not has_sources:
         scores["scientific_accuracy"] = 0
         auto_rejects.append("Missing verified scientific source record.")
@@ -289,6 +401,7 @@ def score_video_qc(
         "approved": approved,
         "total_score": total,
         "threshold": 85,
+        "reviewer_id": reviewer_id,
         "internal_quality_estimate_only": True,
         "dimensions": scores,
         "auto_reject_reasons": auto_rejects,
@@ -366,10 +479,13 @@ def main() -> None:
     p.add_argument("--qc-full", metavar="MP4", help="Run full V2.0 weighted QC gate (>=85) and save JSON report")
     p.add_argument("--analytics", action="store_true", help="Pull official YouTube Analytics API v2 metrics")
     p.add_argument("--days", type=int, default=7, help="Lookback window for --analytics")
+    p.add_argument("--titles", metavar="TOPIC", help="Generate 5 Section-15 curiosity title candidates + description")
     args = p.parse_args()
 
     if args.research:
         print(json.dumps(generate_research_pack(), indent=2))
+    elif args.titles:
+        print(json.dumps(build_metadata_candidates(args.titles, args.titles), indent=2))
     elif args.qc:
         res = inspect_video_qc(pathlib.Path(args.qc))
         print(json.dumps(res, indent=2))

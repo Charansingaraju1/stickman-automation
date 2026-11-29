@@ -25,17 +25,28 @@ permissions:
   contents: read
   models: read
 
+concurrency:
+  group: agents-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   agent_crew:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
+
+      - name: Run Unit Tests & Self-Test Gate
+        run: |
+          python -m unittest discover -s tests
+          python agents/run_agents.py --self-test
 
       - name: Run 5-Agent Crew + Assistant Brief ($0 Cloud)
         env:

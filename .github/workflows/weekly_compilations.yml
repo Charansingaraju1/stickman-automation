@@ -1,10 +1,12 @@
 name: Weekly 16:9 Watch-Hour Compilations ($0 Cloud)
 
 on:
-  schedule:
-    # 3 long-form compilations/week (Mon, Wed, Fri at 18:00 UTC = 1:00 PM EST / 11:30 PM IST)
-    - cron: '0 18 * * 1,3,5'
+  # Scheduled compilation publishing disabled (AUD-01 YPP Inauthentic Content guard until original 16:9 voiceover exists)
   workflow_dispatch:
+
+concurrency:
+  group: weekly-compilations-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish_compilation:
@@ -16,12 +18,12 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python & Node
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -47,11 +49,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ vars.AUTO_PUBLISH_ENABLED }}" = "true" ]; then
-            python renderers/compile_longform.py --publish
-          else
-            python renderers/compile_longform.py --dry-run
-          fi
+          python renderers/compile_longform.py --dry-run
 
       - name: Commit Compilation History
         run: |

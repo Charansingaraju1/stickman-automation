@@ -38,8 +38,19 @@ def _graph_req(path: str, token: str, params: dict | None = None, post: bool = F
     encoded = urllib.parse.urlencode(q)
     url = f"https://graph.facebook.com/v21.0/{path}" + ("" if post else f"?{encoded}")
     req = urllib.request.Request(url, data=(encoded.encode("utf-8") if post else None))
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    for attempt in range(1 if post else 3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if post or exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            time.sleep(1.5 * (2 ** attempt))
+        except Exception:
+            if post or attempt == 2:
+                raise
+            time.sleep(1.5 * (2 ** attempt))
+    return {}
 
 
 def upload_next_reel(dry_run: bool = False) -> dict | None:

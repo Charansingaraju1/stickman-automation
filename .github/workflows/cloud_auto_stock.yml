@@ -12,6 +12,10 @@ on:
         required: false
         default: ''
 
+concurrency:
+  group: cloud-auto-stock-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   auto_stock:
     runs-on: ubuntu-latest
@@ -22,12 +26,12 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python & Node
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -50,6 +54,15 @@ jobs:
           else
             python renderers/cloud_short_factory.py --next --min-ready 6 --queue
           fi
+
+      - name: Upload QC & Rendered Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stocked-shorts-and-qc
+          path: |
+            reports/qc/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Commit Stocked Short & Queue Manifest
         run: |

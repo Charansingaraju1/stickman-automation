@@ -1,4 +1,4 @@
-import os, json, sys
+import datetime, hashlib, json, os, pathlib, sys, time
 import urllib.request, urllib.parse
 
 SCOPES = [
@@ -70,13 +70,89 @@ def get_authenticated_service():
             raise RuntimeError("No valid credentials or client_secret.json found!")
     return build("youtube", "v3", credentials=creds)
 
-def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False, publish_at=None, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw"):
+def _call_with_backoff(fn, retries=3, base_delay=1.5):
+    """Exponential backoff ONLY for idempotent reads or post-upload metadata calls (never media inserts)."""
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as exc:
+            msg = str(exc)
+            retryable = any(code in msg for code in ("429", "500", "502", "503", "504", "timed out", "Temporary"))
+            if not retryable or attempt == retries - 1:
+                raise
+            time.sleep(base_delay * (2 ** attempt))
+
+
+def _file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_video_history():
+    p = pathlib.Path(BASE_DIR) / "memory" / "VIDEO_HISTORY.json"
+    if p.exists():
+        try:
+            return p, json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return p, {"channel": "@StickNationDaily", "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw"}
+
+
+def _check_quota_budget(units_needed=1700):
+    limit = int(_read_env_var("YT_DAILY_QUOTA_LIMIT", "9000") or "9000")
+    p, vh = _load_video_history()
+    today = datetime.date.today().isoformat()
+    q = vh.get("daily_quota") or {}
+    used = int(q.get("used", 0)) if q.get("date") == today else 0
+    if used + units_needed > limit:
+        raise RuntimeError(f"YouTube API daily quota guard triggered: {used}+{units_needed} > {limit}")
+
+
+def _record_quota_usage(units_used):
+    p, vh = _load_video_history()
+    today = datetime.date.today().isoformat()
+    q = vh.get("daily_quota") or {}
+    cur = int(q.get("used", 0)) if q.get("date") == today else 0
+    vh["daily_quota"] = {"date": today, "used": cur + units_used}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+
+
+def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None):
+    p, vh = _load_video_history()
+    ledger = vh.setdefault("uploads_ledger", {})
+    ledger[queue_id] = {
+        "state": state,
+        "file_sha256": file_sha,
+        "title": title,
+        "video_id": video_id,
+        "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+
+
+def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False, publish_at=None, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw", queue_id=None):
     from googleapiclient.http import MediaFileUpload
+
+    if not os.path.exists(file_path) or os.path.getsize(file_path) < 10_000:
+        raise ValueError(f"Video file missing or corrupt (<10KB): {file_path}")
+    file_sha = _file_sha256(file_path)
+    _check_quota_budget(1700)
+
+    if queue_id:
+        _, vh = _load_video_history()
+        prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {}
+        if prev.get("state") == "published" and prev.get("video_id"):
+            raise RuntimeError(f"Idempotency Block: '{queue_id}' already published as {prev['video_id']}")
 
     youtube = get_authenticated_service()
     if expected_channel_id:
         try:
-            ch = youtube.channels().list(mine=True, part="id").execute()
+            ch = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="id").execute())
             ids = [c.get("id") for c in ch.get("items", [])]
             if ids and expected_channel_id not in ids:
                 raise RuntimeError(f"Channel mismatch: authorized {ids}, expected {expected_channel_id}")
@@ -84,6 +160,27 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
             raise
         except Exception:
             pass  # Legacy upload-only tokens lack youtube.readonly channel lookup
+
+    if queue_id:
+        _, vh = _load_video_history()
+        prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {}
+        if prev.get("state") == "ambiguous":
+            # Verify recent channel uploads before retrying after ambiguous response (Section 18)
+            try:
+                ch_pl = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="contentDetails").execute())
+                up_pl = (ch_pl.get("items") or [{}])[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
+                if up_pl:
+                    pl_items = _call_with_backoff(lambda: youtube.playlistItems().list(playlistId=up_pl, part="snippet", maxResults=15).execute())
+                    for pi in pl_items.get("items", []):
+                        sn = pi.get("snippet", {})
+                        if (sn.get("title") or "").strip().lower() == title.strip().lower():
+                            found_id = sn.get("resourceId", {}).get("videoId")
+                            _update_upload_ledger(queue_id, "published", file_sha, title, found_id)
+                            raise RuntimeError(f"Ambiguous previous upload confirmed live as {found_id}; skipping duplicate insert.")
+            except RuntimeError:
+                raise
+            except Exception:
+                raise RuntimeError(f"Ambiguous prior upload state for '{queue_id}'; verify in Studio before retrying.")
 
     status_block = {
         "privacyStatus": "private" if publish_at else privacy,
@@ -106,18 +203,36 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
     media = MediaFileUpload(file_path, chunksize=-1, resumable=True, mimetype="video/mp4")
     request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
     response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"Uploaded {int(status.progress() * 100)}%")
+    try:
+        while response is None:
+            status, response = request.next_chunk()
+            if status:
+                print(f"Uploaded {int(status.progress() * 100)}%")
+    except Exception:
+        if queue_id:
+            _update_upload_ledger(queue_id, "ambiguous", file_sha, title, None)
+        raise
+
+    _record_quota_usage(1600)
+    if queue_id:
+        _update_upload_ledger(queue_id, "published", file_sha, title, response.get("id"))
     print(f"Video uploaded successfully! Video ID: {response['id']}")
+
+    try:
+        v_check = _call_with_backoff(lambda: youtube.videos().list(id=response["id"], part="status").execute())
+        st_ret = ((v_check.get("items") or [{}])[0]).get("status", {})
+        if bool(contains_synthetic_media) and st_ret.get("containsSyntheticMedia") is not True:
+            print(f"Warning: YouTube status check returned containsSyntheticMedia={st_ret.get('containsSyntheticMedia')} for {response['id']}")
+    except Exception:
+        pass
 
     if thumbnail_path and os.path.exists(thumbnail_path):
         try:
-            youtube.thumbnails().set(
+            _call_with_backoff(lambda: youtube.thumbnails().set(
                 videoId=response['id'],
                 media_body=MediaFileUpload(thumbnail_path, mimetype='image/jpeg')
-            ).execute()
+            ).execute())
+            _record_quota_usage(50)
             print(f"Thumbnail uploaded successfully for video {response['id']}!")
         except Exception as e:
             print(f"Warning: Failed to set custom thumbnail: {e}")
@@ -126,7 +241,7 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
     comment_note = ""
     if comment_text:
         try:
-            c_res = youtube.commentThreads().insert(
+            c_res = _call_with_backoff(lambda: youtube.commentThreads().insert(
                 part="snippet",
                 body={
                     "snippet": {
@@ -138,7 +253,8 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
                         }
                     }
                 }
-            ).execute()
+            ).execute())
+            _record_quota_usage(50)
             comment_posted = True
             print(f"Automated top-level comment posted! ID: {c_res['id']}")
         except Exception as e:
@@ -384,6 +500,7 @@ def upload_next_in_queue(dry_run=False):
                     thumbnail_path=thumb_file,
                     comment_text=item.get("pinned_comment"),
                     contains_synthetic_media=item.get("contains_synthetic_media", False),
+                    queue_id=item["id"],
                 )
                 vid_id = res.get("id")
                 uploaded.append(item["id"])

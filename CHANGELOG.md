@@ -1,0 +1,16 @@
+# CHANGELOG — StickNation Autonomous YouTube Growth System
+
+## [2.0.0 — `dev/v2-foundation`] — 2026-11-29
+
+### Stage A — Policy Containment & Visual Brand Foundation (`6b5fc9c`)
+- **CI Safety:** Updated `.github/workflows/daily_shorts.yml` to US audience test windows (`0 1 * * *`, `0 17 * * *`), added workflow `concurrency`, Python 3.12, and non-fatal `Check runner location` (`ipinfo.io`).
+- **YPP Long-Form Guard:** Blocked `renderers/compile_longform.py` `--publish` by default (`--allow-legacy-stitch` required) at entry of `build_compilation()`.
+- **Stickman Visual Identity:** Added `whiteHead` (`#FFFFFF` + black outline) to `src/components/Stickman.tsx` and `#FAFAFA` stage to `src/ZackStickmanShort.tsx`; visually verified rendered still `out/zack_bw_pilot_preview.png`.
+- **Voice, Hooks & Research Engine:** Fixed `mentos_cola` voice in `renderers/short_builder.py`, upgraded 7 `CLOUD_PROFILES` to 0–2s character-mistake hooks, aligned `TOPIC_WEIGHTS` (`25/20/15/15/15/10`), added `QC_WEIGHTS` / `score_video_qc()` (`--qc-full`), and added `publishAt` + pre-upload channel check in `upload_to_youtube.py`.
+
+### Stage B & C — Intelligence Loop, Subtitle/Title Gates & CI Hardening
+- **Packaging & Subtitles (`agents/studio_engine.py`):** Added `validate_subtitles()`, `build_metadata_candidates()` (5 titles, 20–60w description, 3–5 hashtags), `record_approved_topic()`, and non-self critic check (`reviewer_id`) in `score_video_qc()`.
+- **Vector Factory Mode (`renderers/cloud_short_factory.py`):** Added `--visual-style {cloud,bw}` supporting `ZackStickmanShort` B&W renders plus mandatory `validate_subtitles()` + `score_video_qc()` before queuing.
+- **Growth Intelligence Engine (`agents/growth_intelligence.py`):** Added multi-window (`24h/72h/7d/28d`) Analytics v2 + Data API v3 sync, public competitor benchmarking (`@ZackDFilms`, `@Vsauce`, `@MinutePhysics`), root-cause diagnosis (`confirmed`/`probable`/`insufficient_evidence`), `60/30/10` learning plan, 60-day YPP progress calculator, and `ANALYTICS_REPORT.md` / `reports/DAILY_REPORT.md` generator.
+- **Upload & Workflow Hardening (`upload_to_youtube.py`, `upload_to_instagram.py`, `.github/workflows/`):** Added SHA-256 `uploads_ledger` ambiguous-response verification, daily YouTube quota guard (`YT_DAILY_QUOTA_LIMIT`), exponential backoff for idempotent calls, new `analytics_sync.yml`, disabled scheduled `weekly_compilations.yml` cron, switched CI checkouts to `fetch-depth: 1`, `python-version: '3.12'`, `concurrency` groups, artifact uploads, and failure alerts.
+- **Documentation & Tests:** Added `memory/MONETIZATION_ROADMAP.md`, `memory/QUALITY_CONTROL.md`, `memory/POLICY_COMPLIANCE.md`, `CHANGELOG.md`, `ANALYTICS_REPORT.md`; updated `memory/ARCHITECTURE.md`, `memory/COST_TRACKER.md`, `memory/PROGRESS.md`, and expanded `tests/test_studio_engine.py`.

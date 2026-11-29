@@ -3,22 +3,229 @@
   "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw",
   "note": "Seeded from uploaded_history.json and cloud_queue.json; YouTube video IDs left null until youtube.readonly sync populates actual live IDs.",
   "published": [
-    {"id": "hangnail", "video_id": null, "title": "Why You Should NEVER Pull a Hangnail", "source": "uploaded_history.json"},
-    {"id": "holding_pee", "video_id": null, "title": "What Happens If You Hold Your Pee?!", "source": "uploaded_history.json"},
-    {"id": "swallowing_gum", "video_id": null, "title": "Does Swallowed Gum REALLY Stay For 7 Years?!", "source": "uploaded_history.json"},
-    {"id": "holding_sneeze", "video_id": null, "title": "What Actually Happens If You Hold in a Sneeze?!", "source": "uploaded_history.json"},
-    {"id": "pimple_danger_triangle", "video_id": null, "title": "Why You Should NEVER Pop It", "source": "uploaded_history.json"},
-    {"id": "ear_bug_tweezer_danger", "video_id": null, "title": "Why You Should NEVER Dig Out an Ear Bug", "source": "uploaded_history.json"},
-    {"id": "qtip_eardrum_danger", "video_id": null, "title": "Why You Should NEVER Clean Ears With Q-Tips", "source": "uploaded_history.json"},
-    {"id": "fish_bone_bread_danger", "video_id": null, "title": "Why You Should NEVER Eat Bread for a Fish Bone", "source": "uploaded_history.json"},
-    {"id": "mentos_cola_danger", "video_id": null, "title": "Bro Thought It Was Just A Harmless Soda Trick...", "source": "uploaded_history.json"}
+    {
+      "id": "hangnail",
+      "video_id": null,
+      "title": "Why You Should NEVER Pull a Hangnail",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "holding_pee",
+      "video_id": null,
+      "title": "What Happens If You Hold Your Pee?!",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "swallowing_gum",
+      "video_id": null,
+      "title": "Does Swallowed Gum REALLY Stay For 7 Years?!",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "holding_sneeze",
+      "video_id": null,
+      "title": "What Actually Happens If You Hold in a Sneeze?!",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "pimple_danger_triangle",
+      "video_id": null,
+      "title": "Why You Should NEVER Pop It",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "ear_bug_tweezer_danger",
+      "video_id": null,
+      "title": "Why You Should NEVER Dig Out an Ear Bug",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "qtip_eardrum_danger",
+      "video_id": null,
+      "title": "Why You Should NEVER Clean Ears With Q-Tips",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "fish_bone_bread_danger",
+      "video_id": null,
+      "title": "Why You Should NEVER Eat Bread for a Fish Bone",
+      "source": "uploaded_history.json"
+    },
+    {
+      "id": "mentos_cola_danger",
+      "video_id": null,
+      "title": "Bro Thought It Was Just A Harmless Soda Trick...",
+      "source": "uploaded_history.json"
+    }
   ],
   "queued": [
-    {"id": "knuckle_cracking", "file": "videos/stickman_knuckle_cracking_viral.mp4", "title": "Why Knuckles Fail For 15 Mins?", "contains_synthetic_media": true},
-    {"id": "hotel_kettle_danger", "file": "videos/stickman_hotel_kettle_viral.mp4", "title": "Never Drink 1st Hotel Kettle Boil?", "contains_synthetic_media": true},
-    {"id": "watermelon_seed_myth", "file": "videos/stickman_watermelon_seed_viral.mp4", "title": "What 1 Seed Does Inside In 24h?", "contains_synthetic_media": true},
-    {"id": "bleach_vinegar_gas", "file": "videos/stickman_bleach_vinegar_viral.mp4", "title": "Bleach + Vinegar: 10s Lung Risk?", "contains_synthetic_media": false},
-    {"id": "nosebleed_tilt_mistake", "file": "videos/stickman_nosebleed_tilt_viral.mp4", "title": "Nosebleed? Never Tilt Back 10m!", "contains_synthetic_media": false},
-    {"id": "stay_awake_72h", "file": "videos/stickman_stay_awake_viral.mp4", "title": "72 Hours Awake? 2s Blackout!", "contains_synthetic_media": false}
-  ]
+    {
+      "id": "knuckle_cracking",
+      "file": "videos/stickman_knuckle_cracking_viral.mp4",
+      "title": "Why Knuckles Fail For 15 Mins?",
+      "contains_synthetic_media": true
+    },
+    {
+      "id": "hotel_kettle_danger",
+      "file": "videos/stickman_hotel_kettle_viral.mp4",
+      "title": "Never Drink 1st Hotel Kettle Boil?",
+      "contains_synthetic_media": true
+    },
+    {
+      "id": "watermelon_seed_myth",
+      "file": "videos/stickman_watermelon_seed_viral.mp4",
+      "title": "What 1 Seed Does Inside In 24h?",
+      "contains_synthetic_media": true
+    },
+    {
+      "id": "bleach_vinegar_gas",
+      "file": "videos/stickman_bleach_vinegar_viral.mp4",
+      "title": "Bleach + Vinegar: 10s Lung Risk?",
+      "contains_synthetic_media": false
+    },
+    {
+      "id": "nosebleed_tilt_mistake",
+      "file": "videos/stickman_nosebleed_tilt_viral.mp4",
+      "title": "Nosebleed? Never Tilt Back 10m!",
+      "contains_synthetic_media": false
+    },
+    {
+      "id": "stay_awake_72h",
+      "file": "videos/stickman_stay_awake_viral.mp4",
+      "title": "72 Hours Awake? 2s Blackout!",
+      "contains_synthetic_media": false
+    }
+  ],
+  "live_published_videos": [
+    {
+      "video_id": "rMFGRzAEFzc",
+      "title": "Bro Thought It Was Just A Harmless Soda Trick\u2026 \ud83e\udd64\ud83d\udc80 #shorts",
+      "published_at": "2026-11-28T11:11:58Z",
+      "duration_sec": 20,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 8,
+      "likes_v3": 1,
+      "comments_v3": 1
+    },
+    {
+      "video_id": "P02Qlwz36F0",
+      "title": "Why You Should NEVER Eat Bread for a Fish Bone \ud83e\uddb4\ud83d\ude31 #shorts",
+      "published_at": "2026-11-27T02:19:15Z",
+      "duration_sec": 30,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 40,
+      "likes_v3": 3,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "lS36-QgDdaU",
+      "title": "Why You Should NEVER Clean Ears With Q-Tips \ud83d\udc42\ud83d\ude31 #shorts",
+      "published_at": "2026-11-26T02:19:48Z",
+      "duration_sec": 31,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 148,
+      "likes_v3": 5,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "sMLHuAr5B4c",
+      "title": "Why You Should NEVER Dig Out an Ear Bug \ud83e\udeb2\ud83d\ude31 #shorts",
+      "published_at": "2026-11-25T03:06:37Z",
+      "duration_sec": 27,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 104,
+      "likes_v3": 1,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "eFCxWborPBg",
+      "title": "Why You Should NEVER Pop It \ud83e\ude78\ud83d\udc80 #shorts",
+      "published_at": "2026-11-25T01:12:22Z",
+      "duration_sec": 28,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 57,
+      "likes_v3": 2,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "wbI9xb7hWdw",
+      "title": "What Actually Happens If You Hold in a Sneeze?! \ud83e\udd27\ud83d\udc80 #shorts",
+      "published_at": "2026-11-23T14:35:58Z",
+      "duration_sec": 30,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 75,
+      "likes_v3": 3,
+      "comments_v3": 1
+    },
+    {
+      "video_id": "ziXzB6sojZ4",
+      "title": "Does Swallowed Gum REALLY Stay For 7 Years?! \ud83c\udf6c\ud83d\ude31 #shorts",
+      "published_at": "2026-11-23T03:02:30Z",
+      "duration_sec": 58,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 70,
+      "likes_v3": 2,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "8x8oMuuP1Xo",
+      "title": "What Happens If You Hold Your Pee?! \ud83d\udebd\ud83d\udc80 #shorts",
+      "published_at": "2026-11-22T22:38:06Z",
+      "duration_sec": 41,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 240,
+      "likes_v3": 10,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "PjzvXx2s7uI",
+      "title": "Why You Should NEVER Rip Off a Hangnail\u2026 \ud83e\ude78\ud83d\ude2c #shorts",
+      "published_at": "2026-11-19T22:00:24Z",
+      "duration_sec": 30,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 3,
+      "likes_v3": 1,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "YMyQIyYzmb8",
+      "title": "Bro Thought It Was a Mint\u2026 \ud83d\ude31\ud83d\udc80 #shorts",
+      "published_at": "2026-11-18T22:00:15Z",
+      "duration_sec": 34,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 474,
+      "likes_v3": 13,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "r-SSMRjYM9Q",
+      "title": "What If GRAVITY Vanished for 10 Seconds? \ud83d\ude31\ud83d\udc80",
+      "published_at": "2026-11-18T01:00:04Z",
+      "duration_sec": 32,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 5,
+      "likes_v3": 2,
+      "comments_v3": 0
+    }
+  ],
+  "channel_stats": {
+    "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw",
+    "title": "The Stick Nation",
+    "country": "US",
+    "subscribers": 7,
+    "total_views": 1218,
+    "video_count": 11
+  },
+  "last_synced_utc": "2026-11-29T08:50:22.179985+00:00"
 }
