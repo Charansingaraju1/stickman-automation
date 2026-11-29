@@ -3,80 +3,79 @@ function buildWebDashboardHtml() {
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StickNation • Agent Control Room</title>
+<title>StickNation • Control Room</title>
 <style>
-  :root{
-    --bg:#060911;--panel:#0e1525;--panel2:#131c31;--bd:#1f2c47;--txt:#eef2ff;--mut:#8b9bb8;
-    --cyan:#22d3ee;--amber:#fbbf24;--violet:#a78bfa;--emerald:#34d399;--rose:#fb7185;--sky:#38bdf8;--slate:#94a3b8;
-  }
   *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(1200px 520px at 50% -120px,#172554 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px 18px 48px;line-height:1.5}
-  .wrap{max-width:1120px;margin:0 auto}
-  .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--bd);margin-bottom:18px}
-  .title{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
-  .sub{font-size:13px;color:var(--mut);margin-top:3px}
+  body{margin:0;background:#fafafa;color:#111827;font-family:Arial,Helvetica,sans-serif;padding:28px 20px 56px;line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto}
+  .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #e5e7eb;margin-bottom:22px}
+  .title{font-size:22px;font-weight:700;margin:0;color:#111827}
+  .sub{font-size:13px;color:#6b7280;margin-top:4px}
   .hdr-r{display:flex;gap:10px;align-items:center}
-  .cost-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.35);color:var(--emerald);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 10px var(--emerald)}
-  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--bd);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
-  .btn:hover{border-color:var(--cyan);color:#fff}
+  .orange-pill{display:inline-flex;align-items:center;gap:7px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700}
+  .dot{width:8px;height:8px;border-radius:50%;background:#f38020}
+  .btn{background:#ffffff;color:#111827;border:1px solid #d1d5db;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+  .btn:hover{border-color:#f38020;color:#c2410c}
 
-  .mcard{background:linear-gradient(135deg,rgba(34,211,238,.09),rgba(16,185,129,.05) 55%,rgba(14,21,37,.95));border:1px solid rgba(34,211,238,.35);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+  .mcard{background:#ffffff;border:1px solid #e5e7eb;border-top:4px solid #f38020;border-radius:12px;padding:18px 20px;margin-bottom:20px}
   .mcard-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-  .mtitle{font-size:16px;font-weight:800;letter-spacing:-.01em}
-  .msub{font-size:12.5px;color:var(--mut)}
+  .mtitle{font-size:16px;font-weight:700;color:#111827}
+  .msub{font-size:12.5px;color:#6b7280;margin-top:2px}
   .mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   @media(max-width:760px){.mgrid{grid-template-columns:1fr}}
-  .mbox{background:rgba(6,9,17,.6);border:1px solid var(--bd);border-radius:11px;padding:14px}
+  .mbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:14px}
   .mbox-hdr{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .mlbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);font-weight:700}
-  .mpct{font-size:12px;font-weight:700;color:var(--emerald)}
-  .mnum{font-size:24px;font-weight:800;margin:4px 0}
-  .mmeta{font-size:12px;color:var(--mut)}
-  .pbar{height:8px;background:#0b1220;border:1px solid var(--bd);border-radius:999px;overflow:hidden;margin-top:10px}
-  .pfill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--emerald));min-width:4px;border-radius:999px}
+  .mlbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#c2410c;font-weight:700}
+  .mpct{font-size:12px;font-weight:700;color:#f38020}
+  .mnum{font-size:24px;font-weight:700;color:#111827;margin:4px 0}
+  .mmeta{font-size:12px;color:#4b5563}
+  .pbar{height:8px;background:#ffffff;border:1px solid #fed7aa;border-radius:999px;overflow:hidden;margin-top:10px}
+  .pfill{height:100%;background:#f38020;min-width:4px;border-radius:999px}
 
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
   @media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
-  .kpi{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));background-color:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
-  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
-  .kpi .val{font-size:20px;font-weight:800;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .kpi .hint{font-size:12px;color:var(--mut);margin-top:2px}
+  .kpi{background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px}
+  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;font-weight:700}
+  .kpi .val{font-size:20px;font-weight:700;color:#111827;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .hint{font-size:12px;color:#6b7280;margin-top:2px}
 
-  .tier-wrap{margin-bottom:18px}
-  .tier-hdr{display:flex;align-items:center;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin:0 0 10px}
-  .tier-bar{height:1px;flex:1;background:var(--bd)}
-  .tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .sec-h{font-size:18px;font-weight:700;color:#111827;margin:0 0 14px}
+  .tier-wrap{margin-bottom:20px}
+  .tier-hdr{display:flex;align-items:center;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;font-weight:700;margin:0 0 10px}
+  .tier-bar{height:1px;flex:1;background:#e5e7eb}
+  .tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 
-  .acard{background:var(--panel);border:1px solid var(--bd);border-top:3px solid var(--ac,var(--cyan));border-radius:12px;padding:15px;cursor:pointer;transition:transform .14s,border-color .14s,box-shadow .14s;text-align:left;width:100%;color:inherit}
-  .acard:hover{transform:translateY(-2px);border-color:var(--ac,var(--cyan));background:var(--panel2)}
-  .acard.active{border-color:var(--ac,var(--cyan));background:var(--panel2);box-shadow:0 0 0 1px var(--ac,var(--cyan)),0 12px 28px -12px rgba(0,0,0,.85)}
+  .acard{background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+  .acard.active{background:#fff7ed;border-color:#f38020}
   .acard-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-  .aname{font-size:15px;font-weight:700}
-  .abadge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ac,var(--cyan))}
-  .asummary{font-size:12.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .aclick{font-size:11px;color:var(--ac,var(--cyan));margin-top:10px;font-weight:600;opacity:.85}
+  .aname{font-size:15px;font-weight:700;color:#111827}
+  .abadge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;background:#ffffff;border:1px solid #e5e7eb;color:#4b5563}
+  .acard.active .abadge{border-color:#fed7aa;color:#c2410c}
+  .asummary{font-size:13px;color:#4b5563;line-height:1.45}
+  .vbtn{align-self:flex-start;background:#ffffff;color:#c2410c;border:1px solid #fed7aa;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .vbtn:hover{border-color:#f38020}
+  .vbtn.open{background:#f38020;color:#ffffff;border-color:#f38020}
 
-  .inspector{background:var(--panel2);border:1px solid var(--bd);border-left:4px solid var(--cyan);border-radius:14px;padding:20px;margin:22px 0}
-  .insp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--bd);margin-bottom:16px}
-  .insp-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  @media(max-width:860px){.insp-cols{grid-template-columns:1fr}}
-  .ibox{background:rgba(6,9,17,.55);border:1px solid var(--bd);border-radius:10px;padding:14px}
-  .ibox h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;align-items:center;gap:6px}
-  .ibox p,.ibox ul{margin:0;font-size:13.5px;color:#dbe5f8}
-  .ibox ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+  .inspector{background:#ffffff;border:1px solid #fed7aa;border-left:4px solid #f38020;border-radius:10px;padding:18px;margin-top:14px}
+  .insp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #f3f4f6;margin-bottom:14px}
+  .insp-title{font-size:17px;font-weight:700;color:#111827}
+  .insp-stack{display:flex;flex-direction:column;gap:12px}
+  .ibox{background:#fafafa;border:1px solid #e5e7eb;border-radius:8px;padding:13px 15px}
+  .ibox h3{margin:0 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#c2410c;font-weight:700}
+  .ibox p,.ibox ul{margin:0;font-size:13.5px;color:#1f2937}
+  .ibox ul{padding-left:18px;display:flex;flex-direction:column;gap:5px}
 
-  .tabs-card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
-  .tabs-bar{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--bd);background:rgba(255,255,255,.015)}
-  .tab{background:transparent;color:var(--mut);border:1px solid transparent;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
-  .tab.active{background:var(--panel2);color:var(--txt);border-color:var(--bd)}
+  .tabs-card{background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin-top:24px}
+  .tabs-bar{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid #e5e7eb;background:#fafafa}
+  .tab{background:transparent;color:#6b7280;border:1px solid transparent;padding:7px 13px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer}
+  .tab.active{background:#ffffff;color:#f38020;border-color:#fed7aa}
   .tbl-wrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--bd)}
-  th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  th,td{text-align:left;padding:11px 16px;border-bottom:1px solid #f3f4f6}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;background:#ffffff}
   tr:last-child td{border-bottom:0}
-  a{color:var(--sky);text-decoration:none}a:hover{text-decoration:underline}
-  .foot{margin-top:16px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  a{color:#c2410c;text-decoration:none}a:hover{text-decoration:underline}
+  .foot{margin-top:18px;font-size:12px;color:#6b7280;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -84,10 +83,10 @@ function buildWebDashboardHtml() {
   <div class="hdr">
     <div>
       <h1 class="title">StickNation • Control Room</h1>
-      <div class="sub">5 Core Cloud Agents + 2 Safety Guards • Click any agent below to inspect live &amp; past work</div>
+      <div class="sub">5 Core Cloud Agents + 2 Safety Guards • Clean White &amp; Cloudflare Orange Console</div>
     </div>
     <div class="hdr-r">
-      <span class="cost-pill"><span class="dot"></span>$0.00 FREE TIER ACTIVE</span>
+      <span class="orange-pill"><span class="dot"></span>$0.00 FREE TIER</span>
       <button class="btn" onclick="loadLive()">↻ Refresh Live Data</button>
     </div>
   </div>
@@ -96,13 +95,13 @@ function buildWebDashboardHtml() {
     <div class="mcard-top">
       <div>
         <div class="mtitle">YouTube Partner Program • Monetization Goal Tracker</div>
-        <div class="msub">First Goal (Early YPP Fan Funding): <b>500 subscribers</b> + <b>3M Shorts views (90d)</b> • Full Ad Share Goal: <b>1,000 subscribers</b> + <b>10M Shorts views (90d)</b></div>
+        <div class="msub">First Goal (Fan Funding): <b>500 subscribers</b> + <b>3M Shorts views (90d)</b> • Full Ad Share: <b>1,000 subscribers</b> + <b>10M Shorts views (90d)</b></div>
       </div>
-      <span class="cost-pill" id="ypp-stage">Syncing exact YouTube counts...</span>
+      <span class="orange-pill" id="ypp-stage">Syncing exact YouTube counts...</span>
     </div>
     <div class="mgrid" id="monetization-grid">
       <div class="mbox"><div class="mlbl">Subscribers vs First Goal</div><div class="mnum">Loading...</div></div>
-      <div class="mbox"><div class="mlbl">Total Views vs Shorts Monetization</div><div class="mnum">Loading...</div></div>
+      <div class="mbox"><div class="mlbl">Total Views vs First Goal</div><div class="mnum">Loading...</div></div>
     </div>
   </section>
 
@@ -110,22 +109,8 @@ function buildWebDashboardHtml() {
     <div class="kpi"><div class="lbl">Loading</div><div class="val">Syncing...</div></div>
   </div>
 
+  <h2 class="sec-h">Agents</h2>
   <div id="crew-layers"></div>
-
-  <div class="inspector" id="inspector">
-    <div class="insp-head">
-      <div>
-        <div style="font-size:12px;color:var(--mut);text-transform:uppercase;font-weight:700">Agent Inspector</div>
-        <div style="font-size:19px;font-weight:800;margin-top:2px" id="insp-title">Loading crew...</div>
-      </div>
-      <span class="abadge" id="insp-badge">...</span>
-    </div>
-    <div class="insp-cols">
-      <div class="ibox"><h3>🟢 Doing Right Now</h3><p id="insp-now">—</p></div>
-      <div class="ibox"><h3>🕘 Did In The Past</h3><ul id="insp-past"></ul></div>
-      <div class="ibox"><h3>⚡ Why It's Useful</h3><p id="insp-why">—</p></div>
-    </div>
-  </div>
 
   <div class="tabs-card">
     <div class="tabs-bar">
@@ -143,13 +128,11 @@ function buildWebDashboardHtml() {
 </div>
 
 <script>
-let STATE = { yt: {}, gh: {}, selectedId: 'c_assistant', tab: 'shorts', agents: [] };
+let STATE = { yt: {}, gh: {}, selectedId: 'security_agent', tab: 'shorts', agents: [] };
 
 function buildAgents(d) {
   const yt = d.yt || {}, gh = d.gh || {};
-  const commits = gh.commits || [];
-  const uploaded = gh.uploaded || [];
-  const readyCnt = (gh.readyOnDeck || []).length;
+  const commits = gh.commits || [], uploaded = gh.uploaded || [], readyCnt = (gh.readyOnDeck || []).length;
   const lastRun = gh.lastRun ? (gh.lastRun.conclusion || gh.lastRun.status) + ' (' + gh.lastRun.name + ')' : 'idle';
   const topTitle = yt.topShort ? yt.topShort.title + ' (' + yt.topShort.viewsText + ')' : 'N/A';
   const commitBullets = commits.slice(0, 3).map(c => c.sha + ' — ' + c.msg);
@@ -159,8 +142,7 @@ function buildAgents(d) {
       tier: 'Core 5 Production Agents',
       id: 'c_assistant',
       name: '1. C Assistant',
-      badge: 'Team Lead • Active',
-      color: 'var(--cyan)',
+      badge: 'Team Lead',
       summary: 'Coordinates daily handoffs across the crew and sends 7:00 PM IST Telegram briefs.',
       now: 'Coordinating crew specialists, tracking ' + readyCnt + ' ready Shorts in queue, and dispatching updates when triggers complete.',
       past: commitBullets.slice(0, 2).length ? commitBullets.slice(0, 2) : ['Coordinating repository runs and cloud alerts.'],
@@ -170,19 +152,17 @@ function buildAgents(d) {
       tier: 'Core 5 Production Agents',
       id: 'script_agent',
       name: '2. Scriptwriter',
-      badge: 'APV >= 90% Mode',
-      color: 'var(--amber)',
-      summary: 'Writes 15–30s open-loop stickman hooks, <=38-char titles, and tight visual beats.',
-      now: 'Applying 100-point topic scoring and open-loop script rules (hook at 0:00, reveal withheld to 0:13+, seamless loop).',
+      badge: '20-28s Hooks',
+      summary: 'Writes 20–28s open-loop stickman hooks, <=38-char titles, and tight visual beats.',
+      now: 'Applying 100-point topic scoring and character-first 0-2s openings with zero medical jargon.',
       past: ['Top Short performer: ' + topTitle + '.'],
-      why: 'Drives higher average percentage viewed so Shorts graduate out of small initial test pools.'
+      why: 'Prevents early swipes and mid-video 0:05-0:08 anatomy drop-offs.'
     },
     {
       tier: 'Core 5 Production Agents',
       id: 'editor',
       name: '3. Editor',
       badge: 'Render Ready',
-      color: 'var(--violet)',
       summary: 'Renders 9:16 B&W + selective-color vector Shorts, 16:9 compilations, -14 LUFS audio, and captions.',
       now: 'Running Remotion ZackStickmanShort & CloudShort compositions plus FFprobe QC gating before upload.',
       past: ['Built automated 9:16 queue & 16:9 compilation builder in renderers/.'],
@@ -193,7 +173,6 @@ function buildAgents(d) {
       id: 'publisher',
       name: '4. Publisher',
       badge: readyCnt ? readyCnt + ' Queued' : 'Queue Clear',
-      color: 'var(--sky)',
       summary: 'Runs YPP compliance checks, de-duplicates uploads, and publishes at US peak slots.',
       now: 'Holding ' + readyCnt + ' queued Shorts behind AUTO_PUBLISH_ENABLED safety gate (' + lastRun + ').',
       past: ['Published ' + uploaded.length + ' Shorts tracked in uploaded_history.json.'],
@@ -204,8 +183,7 @@ function buildAgents(d) {
       id: 'social_manager',
       name: '5. Social Manager',
       badge: 'YT + IG Sync',
-      color: 'var(--slate)',
-      summary: 'Tracks exact YouTube channel subscribers/views, cross-posts IG Reels, and schedules feedback loops.',
+      summary: 'Tracks exact YouTube channel subscribers/views, cross-posts IG Reels, and feeds Studio analytics back.',
       now: 'Monitoring @StickNationDaily (' + (yt.subscribers || '0 subscribers') + ', ' + (yt.channelTotalViews || '0 views') + ').',
       past: ['Cross-posting workflow wired in upload_to_instagram.py with pinned comment automation.'],
       why: 'Connects live YouTube & Instagram audience counts back into topic selection and monetization milestones.'
@@ -214,8 +192,7 @@ function buildAgents(d) {
       tier: 'Automated Safety & Cost Guards',
       id: 'watchdog',
       name: '6. Watchdog',
-      badge: '$0.00 Enforced',
-      color: 'var(--emerald)',
+      badge: '$0.00 Guard',
       summary: 'Locks GitHub Models to free endpoints and halts pipelines via BillingHaltError if paid triggers appear.',
       now: 'Enforcing $0 free-tier lock across GitHub Actions, Cloudflare Workers Free, EdgeTTS, and FFmpeg.',
       past: ['Verified zero-cost guardrails in agents/run_agents.py --self-test.'],
@@ -224,13 +201,12 @@ function buildAgents(d) {
     {
       tier: 'Automated Safety & Cost Guards',
       id: 'security_agent',
-      name: '7. Security Agent',
-      badge: 'Audit Clean',
-      color: 'var(--rose)',
-      summary: 'Scans source & workflows for leaked OAuth/Telegram/GitHub secrets and enforces .gitignore hygiene.',
-      now: 'Enforcing environment-only secrets (env.BOT_TOKEN, env.GH_TOKEN, .gitignore rules).',
-      past: ['Removed plaintext tokens from tracked scripts and workflows.'],
-      why: 'Protects YouTube OAuth, Telegram bot control, and GitHub tokens from exposure.'
+      name: '7. Security',
+      badge: 'Secrets Clean',
+      summary: 'Audits .gitignore rules, blocks token leaks, and prevents unauthorized auto-uploads.',
+      now: 'Enforcing .env, token.json, and client_secret.json isolation plus Worker secret bindings.',
+      past: ['Passed repository regex scan across Python agents, renderers, Worker, and workflows.', 'Rotated Telegram BOT_TOKEN and enforced secret-only bindings.'],
+      why: 'Protects YouTube, Telegram, and Meta access from public exposure or unintended publishing.'
     }
   ];
 }
@@ -243,23 +219,22 @@ function renderMonetization(yt) {
   const firstSubsGoal = 500;
   const fullSubsGoal = 1000;
   const firstShortsViewsGoal = 3000000;
-  const fullShortsViewsGoal = 10000000;
 
   const subsPctFirst = Math.min(100, (subs / firstSubsGoal) * 100);
   const viewsPctFirst = Math.min(100, (officialViews / firstShortsViewsGoal) * 100);
-  const stageEl = document.getElementById('ypp-stage');
-  stageEl.textContent = subs >= fullSubsGoal ? 'Tier 2 Sub Goal Met' : subs >= firstSubsGoal ? 'Tier 1 Sub Goal Met' : 'Stage: Building First 500 Subs';
+  document.getElementById('ypp-stage').textContent =
+    subs >= fullSubsGoal ? 'Tier 2 Sub Goal Met' : subs >= firstSubsGoal ? 'Tier 1 Sub Goal Met' : 'Stage: Building First 500 Subs';
 
   document.getElementById('monetization-grid').innerHTML =
     '<div class="mbox">' +
-      '<div class="mbox-hdr"><span class="mlbl">Subscribers (First Goal: 500 • Full YPP: 1,000)</span><span class="mpct">' + subsPctFirst.toFixed(2) + '% of 500</span></div>' +
-      '<div class="mnum">' + subs.toLocaleString() + ' <span style="font-size:14px;color:var(--mut);font-weight:600">/ 500 (First Goal)</span></div>' +
-      '<div class="mmeta">Exact YouTube text: <b>' + (yt.subscribers || 'Unavailable') + '</b> • ' + Math.max(0, firstSubsGoal - subs).toLocaleString() + ' needed for Tier 1 • ' + Math.max(0, fullSubsGoal - subs).toLocaleString() + ' for 1,000 Ad Share</div>' +
+      '<div class="mbox-hdr"><span class="mlbl">Subscribers (First Goal: 500 • Full YPP: 1,000)</span><span class="mpct">' + subsPctFirst.toFixed(2) + '%</span></div>' +
+      '<div class="mnum">' + subs.toLocaleString() + ' <span style="font-size:14px;color:#6b7280;font-weight:600">/ 500 (First Goal)</span></div>' +
+      '<div class="mmeta">Exact YouTube count: <b>' + (yt.subscribers || 'Unavailable') + '</b> • ' + Math.max(0, firstSubsGoal - subs).toLocaleString() + ' needed for Tier 1 • ' + Math.max(0, fullSubsGoal - subs).toLocaleString() + ' for Full Ad Share</div>' +
       '<div class="pbar"><div class="pfill" style="width:' + Math.max(subs > 0 ? 2 : 0, subsPctFirst) + '%"></div></div>' +
     '</div>' +
     '<div class="mbox">' +
-      '<div class="mbox-hdr"><span class="mlbl">Total Views (First Goal: 3M Shorts Views / 90d)</span><span class="mpct">' + viewsPctFirst.toFixed(4) + '% of 3M</span></div>' +
-      '<div class="mnum">' + officialViews.toLocaleString() + ' <span style="font-size:14px;color:var(--mut);font-weight:600">/ 3,000,000 (First Goal)</span></div>' +
+      '<div class="mbox-hdr"><span class="mlbl">Total Views (First Goal: 3M Shorts Views / 90d)</span><span class="mpct">' + viewsPctFirst.toFixed(4) + '%</span></div>' +
+      '<div class="mnum">' + officialViews.toLocaleString() + ' <span style="font-size:14px;color:#6b7280;font-weight:600">/ 3,000,000 (First Goal)</span></div>' +
       '<div class="mmeta">Official /about: <b>' + (yt.channelTotalViews || 'Unavailable') + '</b> (Sum across ' + (yt.shorts || []).length + ' Shorts: <b>' + sumShorts.toLocaleString() + '</b>) • Full Ad Share: 10M</div>' +
       '<div class="pbar"><div class="pfill" style="width:' + Math.max(officialViews > 0 ? 1.5 : 0, viewsPctFirst) + '%"></div></div>' +
     '</div>';
@@ -268,35 +243,36 @@ function renderMonetization(yt) {
 function renderCrew() {
   const tiers = [...new Set(STATE.agents.map(a => a.tier))];
   document.getElementById('crew-layers').innerHTML = tiers.map(tier => {
-    const cards = STATE.agents.filter(a => a.tier === tier).map(a => {
-      const act = a.id === STATE.selectedId ? 'active' : '';
-      return '<button class="acard ' + act + '" style="--ac:' + a.color + '" data-id="' + a.id + '" onclick="selectAgent(this.dataset.id)">' +
-        '<div class="acard-top"><span class="aname">' + a.name + '</span><span class="abadge">' + a.badge + '</span></div>' +
-        '<div class="asummary">' + a.summary + '</div>' +
-        '<div class="aclick">' + (act ? '▼ Viewing details below' : 'Click to inspect →') + '</div>' +
-      '</button>';
+    const group = STATE.agents.filter(a => a.tier === tier);
+    const cards = group.map(a => {
+      const open = a.id === STATE.selectedId;
+      return '<div class="acard ' + (open ? 'active' : '') + '">' +
+        '<div>' +
+          '<div class="acard-top"><span class="aname">' + a.name + '</span><span class="abadge">' + a.badge + '</span></div>' +
+          '<div class="asummary">' + a.summary + '</div>' +
+        '</div>' +
+        '<button class="vbtn ' + (open ? 'open' : '') + '" onclick="toggleAgent(\'' + a.id + '\')">' + (open ? 'Hide Details' : 'View') + '</button>' +
+      '</div>';
     }).join('');
-    return '<div class="tier-wrap"><div class="tier-hdr"><span>' + tier + '</span><span class="tier-bar"></span></div><div class="tier-grid">' + cards + '</div></div>';
+
+    const activeInRow = group.find(a => a.id === STATE.selectedId);
+    const inspHtml = activeInRow
+      ? '<div class="inspector">' +
+          '<div class="insp-head"><span class="insp-title">' + activeInRow.name + ' — Details</span><button class="btn" onclick="toggleAgent(null)">Close</button></div>' +
+          '<div class="insp-stack">' +
+            '<div class="ibox"><h3>Doing Right Now</h3><p>' + activeInRow.now + '</p></div>' +
+            '<div class="ibox"><h3>Did In The Past</h3><ul>' + activeInRow.past.map(p => '<li>' + p + '</li>').join('') + '</ul></div>' +
+            '<div class="ibox"><h3>Why It Matters</h3><p>' + activeInRow.why + '</p></div>' +
+          '</div>' +
+        '</div>'
+      : '';
+
+    return '<div class="tier-wrap"><div class="tier-hdr"><span>' + tier + '</span><span class="tier-bar"></span></div><div class="tier-grid">' + cards + '</div>' + inspHtml + '</div>';
   }).join('');
-  renderInspector();
 }
 
-function renderInspector() {
-  const a = STATE.agents.find(x => x.id === STATE.selectedId) || STATE.agents[0];
-  if (!a) return;
-  const insp = document.getElementById('inspector');
-  insp.style.borderLeftColor = a.color;
-  document.getElementById('insp-title').textContent = a.name;
-  const b = document.getElementById('insp-badge');
-  b.textContent = a.badge;
-  b.style.color = a.color;
-  document.getElementById('insp-now').textContent = a.now;
-  document.getElementById('insp-past').innerHTML = a.past.map(p => '<li>' + p + '</li>').join('');
-  document.getElementById('insp-why').textContent = a.why;
-}
-
-function selectAgent(id) {
-  STATE.selectedId = id;
+function toggleAgent(id) {
+  STATE.selectedId = (id === STATE.selectedId || id === null) ? null : id;
   renderCrew();
 }
 
@@ -403,19 +379,9 @@ async function fetchYouTubeLive() {
   const seen = new Set();
   const itemRegex = /"entityId"\s*:\s*"shorts-shelf-item-([^"]+)"[\s\S]{0,1200}?"accessibilityText"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
   let m;
-  while ((m = itemRegex.exec(shortsHtml)) !== null) {
-    const id = m[1];
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const acc = m[2].replace(/\\"/g, '"').replace(/\\u0026/g, "&");
-    const vm = acc.match(/^(.*),\s*(No views|[\d.,]+\s*[KMBkmb]?\s*views?)\s*-\s*play Short$/i);
-    const title = vm ? vm[1].trim() : acc.replace(/\s*-\s*play Short$/i, "");
-    const viewsText = vm ? vm[2].trim() : "0 views";
-    shorts.push({ id, title, viewsText, views: parseViewNum(viewsText) });
-  }
-
-  if (shorts.length === 0) {
-    while ((m = itemRegex.exec(aboutHtml)) !== null) {
+  for (const src of [shortsHtml, aboutHtml]) {
+    if (src === aboutHtml && shorts.length > 0) break;
+    while ((m = itemRegex.exec(src)) !== null) {
       const id = m[1];
       if (seen.has(id)) continue;
       seen.add(id);
