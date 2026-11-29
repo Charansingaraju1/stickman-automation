@@ -28,6 +28,16 @@ const BLOCK_RULES = [
     id: 'windows-root-delete',
     pattern: /remove-item\b[^\n]*-(?:recurse|r)\b[^\n]*-(?:force|fo)\b[^\n]*(?:[A-Za-z]:\\(?:\s|$)|[A-Za-z]:\\\*)/i,
     message: 'recursive deletion of a Windows drive root'
+  },
+  {
+    id: 'git-force-push-main',
+    pattern: /\bgit\s+push\b[^\n]*(?:--force(?:-with-lease)?|-f)\b[^\n]*\bmain\b/i,
+    message: 'force-push targeting main branch (high-stakes checkpoint required)'
+  },
+  {
+    id: 'remote-pipe-to-shell',
+    pattern: /\b(?:curl|wget|irm|invoke-webrequest)\b[^\n]*\|\s*(?:sh|bash|zsh|pwsh|powershell|iex)\b/i,
+    message: 'unverified remote script piped directly to shell execution'
   }
 ];
 

@@ -41,3 +41,7 @@
   - Added SHA-256 `uploads_ledger`, ambiguous-response upload verification before retry, daily YouTube quota budget (`YT_DAILY_QUOTA_LIMIT`), exponential backoff for idempotent/metadata requests, and `containsSyntheticMedia` verification.
   - Added `analytics_sync.yml`, disabled scheduled `weekly_compilations.yml` cron (`AUD-01`), and upgraded workflows to `fetch-depth: 1`, `python-version: '3.12'`, `concurrency` groups, QC/report artifact uploads, and failure alerts.
 - **Section 25 Documentation:** Added/updated `memory/ARCHITECTURE.md`, `memory/COST_TRACKER.md`, `memory/MONETIZATION_ROADMAP.md`, `memory/QUALITY_CONTROL.md`, `memory/POLICY_COMPLIANCE.md`, `ANALYTICS_REPORT.md`, and `CHANGELOG.md`.
+
+## [VERIFIED] GRAVITAS Workspace Brain Reframe (`dev/v2-foundation`)
+- **Project-Scoped Gravitas Runtime:** Installed `gravitas`, `gravitas-highstakes`, `gravitas-python`, and `gravitas-typescript` cleanly inside `.agents/skills/` (`SHA-256: 093c91dd...`).
+- **Workspace Rules, Prompts & Growth Alignment:** Reframed `AGENTS.md`, `agents/prompts.py` (fixed stale `19:30 UTC` -> `01:00 / 17:00 UTC`, enforced grounded sourcing + non-self QC), `.agents/roles/STUDIO_TEAM.md`, `.agents/skills/stickman-master-orchestrator/SKILL.md`, `memory/CONTENT_STRATEGY.md` (aligned to 60-day V2.0 + banned stitched compilations), `memory/DECISIONS.md` (`ADR-005`), `.agents/hooks/validate-tool-call.mjs` (added `git-force-push-main` + `remote-pipe-to-shell` guards), and `agents/run_agents.py` (`verdict` field).

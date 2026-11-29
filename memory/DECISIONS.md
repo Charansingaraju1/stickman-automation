@@ -15,3 +15,7 @@
 ## ADR-004: Safety Gate Before Auto-Publishing
 - **Decision:** Scheduled crons default to `--dry-run` unless GitHub Repo Variable `AUTO_PUBLISH_ENABLED=true` is explicitly set (manual `workflow_dispatch` also allowed).
 - **Why:** Honors pre-authorization publishing policy and prevents untested drafts from publishing.
+
+## ADR-005: Reframe Studio Brain Under GRAVITAS (`udaysharmadev/Gravitas`)
+- **Decision:** Adopt **GRAVITAS Core** (6 kernel invariants, risk-calibrated policy records, Read-Before-Write grounding, fresh post-mutation verification hierarchy, no exact retries, honest `confirmed`/`probable`/`insufficient_evidence` confidence reporting) globally (`~/.gemini/config/`) and at project scope (`.agents/skills/gravitas*`, `AGENTS.md`, `agents/prompts.py`, `.agents/roles/STUDIO_TEAM.md`, `memory/CONTENT_STRATEGY.md`), reinforcing `.agents/hooks/validate-tool-call.mjs` safely without activating fail-closed Windows global hooks (`gravitas-native`).
+- **Why:** Prevents ungrounded edits, stale green checks, blind duplicate API retries, templated content regressions, and dishonest performance claims while preserving 100% compatibility with Remotion, EdgeTTS, YouTube OAuth, and `$0.00` strict limits.

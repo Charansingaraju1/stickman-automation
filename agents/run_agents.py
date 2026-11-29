@@ -294,12 +294,14 @@ def run_crew(scenario: str, offline: bool = False, notify: bool = False) -> dict
     approved = bool(det_audit["approved"] and pub_review.get("approved", True))
 
     sec = audit_security()
+    passed = bool(approved and sec["ok"])
     result = {
         "scout": scout_out,
         "script_agent": script_out,
         "publisher_review": det_audit,
         "security_audit": sec,
-        "approved": approved and sec["ok"],
+        "approved": passed,
+        "verdict": "VERDICT: PASS" if passed else "VERDICT: FAIL",
     }
     out_dir = ROOT / "agents" / "out"
     out_dir.mkdir(parents=True, exist_ok=True)

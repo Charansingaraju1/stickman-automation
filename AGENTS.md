@@ -1,16 +1,19 @@
-# Autonomous AI Stickman YouTube Studio — Workspace Instructions
+# The Stick Nation — Autonomous YouTube Growth System V2.0 (GRAVITAS Brain)
 
-## Core Engineering Discipline
-- Follow **Superpowers** (`.agents/skills/using-superpowers/SKILL.md`) as primary engineering methodology: brainstorm -> write plan -> TDD -> independent review -> verify before claiming done.
-- Respect `$0.00` operational lock (`agents/run_agents.py` `assert_zero_cost`). Never activate paid services or publish content without explicit user authorization.
-- Never store credentials in tracked files or `memory/`. Keep secrets strictly in `.env` (gitignored), `token.json`, `client_secret.json`, or GitHub Secrets.
-- Preserve existing working pipelines (`renderers/`, `upload_to_youtube.py`, `upload_to_instagram.py`, Remotion `src/`).
+## Core Engineering & Studio Discipline (GRAVITAS Runtime)
+Operate under **GRAVITAS Core** (`.agents/skills/gravitas/SKILL.md`, plus `gravitas-python`, `gravitas-typescript`, `gravitas-highstakes` when relevant, and `.agents/skills/using-superpowers/SKILL.md` workflows). Enforce these **6 non-negotiable invariants** on every code, content, CI, and analytics task:
+1. **Ground before mutating:** Read target files, callers, `memory/PROGRESS.md`, `memory/TASKS.md`, `memory/BUGS.md`, and live API state before editing or recommending creative changes. Never assume file state or invent metrics.
+2. **Stay in declared scope:** Only edit files inside the active task's declared scope (keep `main` untouched until verified on dev branch). Amend scope explicitly rather than routing around it.
+3. **Completion needs fresh evidence:** Claim done, fixed, or approved ONLY from validators executed *after* the last relevant mutation (`tsc --noEmit`, `unittest`, `--self-test`, `--qc-full`, `--dry-run`, `audit_security()`). End verification summaries with `VERDICT: PASS` or `VERDICT: FAIL`.
+4. **Never exact-retry a failure:** Change diagnosis, strategy, or context before retrying any failed script, render, upload, or hook. Duplicate YouTube uploads on ambiguous responses are blocked via SHA-256 `uploads_ledger`.
+5. **Satisfy the contract:** Meet every explicit requirement across YPP policy, US English retention hooks (`20–35s`, `0–2s` mistake opener), synchronized subtitles, and non-self critic review (`>= 85/100`).
+6. **Say what you cannot verify:** Classify analytics findings strictly (`confirmed`, `probable`, `insufficient_evidence` `< 50` views) and mark unexposed YouTube Studio metrics as manual/unavailable.
 
-## Workspace Architecture & Memory
-Always read `memory/PROGRESS.md`, `memory/TASKS.md`, and `memory/BUGS.md` before starting multi-step tasks, and update them ONLY after tool verification:
-- Specialist Team (18 roles): `.agents/roles/STUDIO_TEAM.md`
-- Project Memory Files: `memory/PROJECT.md`, `memory/ARCHITECTURE.md`, `memory/PROGRESS.md`, `memory/TASKS.md`, `memory/DECISIONS.md`, `memory/CHARACTER_BIBLE.md`, `memory/CONTENT_STRATEGY.md`, `memory/VIDEO_HISTORY.json`, `memory/ANALYTICS_HISTORY.json`, `memory/EXPERIMENTS.md`, `memory/LESSONS_LEARNED.md`, `memory/BUGS.md`, `memory/COST_TRACKER.md`
-- Safety Gate Hook: `.agents/hooks.json` -> `.agents/hooks/validate-tool-call.mjs`
+## Hard Guardrails & $0.00 Lock
+- **Planning Policy:** Match effort to blast radius (`direct` / `compact` / `deep` / `replan`) before multi-file or high-stakes changes.
+- **Cost Lock:** Strict `$0.00` compute/AI ceiling (`agents/run_agents.py` `assert_zero_cost` / `BillingHaltError`). Never activate paid APIs or publish content without explicit authorization.
+- **Credentials & Policy:** Keep `.env`, `token.json`, and `client_secret.json` strictly gitignored; run `compile_longform.py --publish` ONLY with explicit original commentary authorization (`--allow-legacy-stitch` required).
+- **Safety Hook:** `.agents/hooks.json` -> `.agents/hooks/validate-tool-call.mjs` (blocks destructive drive/root deletion, force-pushes to `main`, and remote pipe-to-shell commands).
 
-## Self-Improvement Cycle
-`Research -> 30 Ideas -> 100-Pt Score -> Fact Check -> Script -> Independent Critic -> Storyboard -> B&W Vector/Remotion Animate -> Edit & Audio (-14 LUFS) -> FFprobe Quality Check -> Gated Publish -> Analyze (24h/48h/7d) -> Learn -> Improve`
+## V2.0 Evidence-Driven Growth Loop
+`Research (25/20/15/15/15/10, NASA/NIH/CDC Sources, Dedup) -> Multi-Candidate Script (0-2s Action Hook, Plain US Speech) -> Independent Critic Gate -> Storyboard & B&W White-Head Stickman Vector/Remotion Render -> Subtitle Timing & -14 LUFS Mux -> 100-Pt QC Gate (>= 85/100, Non-Self Reviewer) -> Idempotent Gated Publish (01:00 / 17:00 UTC US Windows) -> Multi-Window Analytics Sync (24h/72h/7d/28d) -> Root-Cause Diagnosis -> 60/30/10 Continuous Learning`
