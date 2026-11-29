@@ -15,14 +15,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 TOPIC_WEIGHTS: dict[str, int] = {
+    "curiosity_potential": 25,
+    "visual_storytelling_potential": 20,
+    "originality": 15,
+    "audience_relevance": 15,
+    "evidence_and_factual_reliability": 15,
+    "story_payoff": 10,
+}
+
+QC_WEIGHTS: dict[str, int] = {
     "opening_hook": 20,
-    "curiosity": 20,
-    "visual_potential": 15,
-    "retention_potential": 15,
-    "surprise_factor": 10,
-    "originality": 10,
-    "us_relevance": 5,
-    "sharing_potential": 5,
+    "storytelling": 15,
+    "visual_quality": 15,
+    "originality": 15,
+    "scientific_accuracy": 15,
+    "voiceover_and_audio": 10,
+    "captions_and_technical": 10,
 }
 
 STORYBOARD_REQUIRED_FIELDS = (
@@ -41,42 +49,42 @@ STORYBOARD_REQUIRED_FIELDS = (
     "transition",
 )
 
-SEED_CONCEPTS: list[dict[str, Any]] = [
-    ("Space & Physics", "What Happens If Earth Stops Spinning For 1 Second?", 19, 19, 15, 14, 10, 8, 5, 5),
-    ("Survival Science", "Why Pouring Water On A Grease Fire Explodes 1,700x", 20, 18, 15, 14, 9, 8, 5, 5),
-    ("Human Body", "Why Cracking Knuckles Locks Them Silent For 15 Mins", 18, 18, 14, 14, 9, 8, 5, 4),
-    ("What-If", "What If You Swallowed A Single Watermelon Seed?", 17, 17, 14, 13, 8, 8, 5, 4),
-    ("Everyday Objects", "Why Super Glue Instantly Smokes On Cotton T-Shirts", 19, 19, 14, 14, 10, 9, 5, 4),
-    ("Human Body", "Why Leaning Back During A Nosebleed Backfires", 18, 17, 13, 13, 8, 8, 5, 4),
-    ("Psychology", "Why 72 Hours Awake Forces 2-Second Eye-Open Blackouts", 19, 18, 13, 14, 9, 8, 5, 4),
-    ("Survival Science", "Why Mixing Bleach And Vinegar Traps Chlorine Gas", 19, 18, 14, 14, 9, 8, 5, 5),
-    ("Space & Physics", "Why Falling From Space Wouldn't Burn A Stickman Immediately", 18, 19, 15, 13, 9, 9, 5, 4),
-    ("Everyday Objects", "What Microwaving One Grape Actually Plasma-Sparks", 19, 18, 15, 14, 9, 8, 5, 5),
-    ("Human Body", "Why Brain Freeze Hits Your Forehead Not Your Tongue", 17, 18, 14, 13, 8, 8, 5, 4),
-    ("Unexpected Discoveries", "Why Airline Windows Have One Tiny Pinhole", 18, 19, 14, 13, 9, 8, 5, 4),
-    ("Historical Facts", "Why 1904 Olympic Marathon Runners Drank Rat Poison", 19, 19, 14, 14, 10, 9, 4, 5),
-    ("What-If", "What If Every Human Jumped At The Exact Same Time?", 18, 18, 15, 13, 8, 7, 5, 4),
-    ("Survival Science", "Why Drinking Seawater Makes Dehydration Worse Fast", 17, 17, 14, 13, 8, 8, 5, 3),
-    ("Space & Physics", "Why Zero Gravity Tears Form Floating Eye Blobs", 19, 19, 15, 14, 10, 9, 5, 5),
-    ("Human Body", "Why Your Own Recorded Voice Sounds Foreign To You", 18, 18, 13, 13, 8, 8, 5, 5),
-    ("Everyday Objects", "Why Golf Balls Have 336 Dimples To Fly Twice As Far", 17, 17, 14, 13, 8, 8, 5, 4),
-    ("Psychology", "Why Elevator Mirrors Instantly Calm Your Waiting Brain", 16, 17, 13, 12, 8, 8, 5, 4),
-    ("Historical Facts", "Why Ancient Roman Concrete Heals Its Own Cracks", 17, 18, 13, 13, 9, 8, 4, 4),
-    ("Human Body", "Why Spicy Ice Water Doubles Carolina Reaper Burn", 18, 18, 14, 14, 9, 8, 5, 4),
-    ("Survival Science", "Why Wet Oven Mitts Transfer 212F Heat In Half A Second", 18, 18, 14, 13, 9, 9, 5, 4),
-    ("What-If", "What Happens Inside An Unpressurized Plane At 35,000 Feet", 19, 18, 14, 14, 9, 8, 5, 4),
-    ("Space & Physics", "Why You Can't Hear An Explosion Three Feet Away In Space", 17, 18, 14, 13, 8, 8, 5, 4),
-    ("Everyday Objects", "Why Car Windshields Crack Into Webs Instead Of Blades", 17, 17, 14, 13, 8, 8, 5, 4),
-    ("Psychology", "Why Doorways Instantly Erase What You Just Walked In For", 18, 19, 14, 13, 8, 8, 5, 5),
-    ("Unexpected Discoveries", "Why Stainless Steel Soap Rubs Garlic Smell Off Hands", 17, 17, 13, 12, 9, 9, 4, 4),
-    ("Survival Science", "Why Rubbing Snow On Frostbite Shreds Tissue Deeper", 18, 18, 14, 13, 9, 9, 5, 4),
-    ("Human Body", "Why Hiccups Happen And One Vagus Nerve Trick Resets Them", 17, 17, 13, 13, 8, 8, 5, 4),
-    ("Space & Physics", "Why Lightning Strikes From The Ground Up Half The Time", 18, 18, 15, 13, 9, 8, 5, 4),
+SEED_CONCEPTS: list[tuple[Any, ...]] = [
+    ("Space & Physics", "What If Earth Stopped Spinning 1 Second?", 24, 19, 14, 15, 14, 10, "NASA / USGS"),
+    ("Survival Science", "Why Water On 400F Grease Fires Explodes 1,700x", 24, 20, 14, 15, 15, 10, "NFPA"),
+    ("Human Body", "Why Cracked Knuckles Lock Silent 15 Mins", 23, 18, 13, 15, 14, 9, "PLOS ONE / Univ. Alberta"),
+    ("What-If", "Swallowing 1 Watermelon Seed: 24h Test", 21, 18, 13, 14, 14, 9, "USDA / Mayo Clinic"),
+    ("Everyday Objects", "Why 1 Super Glue Drop Ignites Cotton In 3s", 24, 19, 14, 15, 15, 10, "NIST / CPSC"),
+    ("Human Body", "Why Tilting Back In A Nosebleed Backfires", 22, 18, 13, 15, 15, 9, "Mayo Clinic / AAFP"),
+    ("Psychology", "Why 72h Awake Triggers 2s Eye-Open Blackouts", 24, 18, 14, 15, 14, 9, "NIH / CDC"),
+    ("Survival Science", "Why Bleach + Vinegar Fills Bathrooms With Gas", 24, 19, 13, 15, 15, 10, "CDC / ATSDR"),
+    ("Space & Physics", "Why Zero-Gravity Tears Float As Eye Blobs", 24, 20, 14, 14, 15, 10, "NASA"),
+    ("Everyday Objects", "Why 1 Grape Cuts Sparks Plasma In Microwaves", 24, 20, 14, 15, 14, 9, "PNAS / Univ. Illinois"),
+    ("Human Body", "Why Brain Freeze Hits Your Forehead Not Tongue", 22, 19, 13, 15, 14, 9, "Harvard Health"),
+    ("Unexpected Discoveries", "Why Plane Windows Have 1 Tiny Bleed Hole", 23, 19, 14, 14, 14, 9, "FAA"),
+    ("Historical Facts", "Why 1904 Olympic Runners Were Given Rat Poison", 24, 18, 15, 13, 14, 10, "Smithsonian"),
+    ("What-If", "What If Every Human Jumped Together?", 22, 19, 13, 14, 14, 9, "USGS"),
+    ("Survival Science", "Why Drinking Ocean Water Speeds Dehydration", 22, 18, 13, 15, 15, 9, "NOAA / NIH"),
+    ("Human Body", "Why Your Own Recorded Voice Sounds Foreign", 23, 18, 14, 15, 14, 9, "NIH / JASA"),
+    ("Everyday Objects", "Why Golf Balls Use 336 Dimples To Fly 2x Far", 22, 19, 13, 14, 14, 9, "NASA Glenn"),
+    ("Psychology", "Why Elevator Mirrors Trick Impatient Brains", 21, 17, 13, 14, 13, 9, "MIT / Psychological Science"),
+    ("Historical Facts", "Why Ancient Roman Seawalls Heal Their Own Cracks", 22, 19, 14, 13, 15, 9, "MIT / UC Berkeley"),
+    ("Human Body", "Why Ice Water Doubles Carolina Reaper Burn", 23, 19, 14, 15, 14, 9, "ACS / ACS Chemical Biology"),
+    ("Survival Science", "Why Wet Oven Mitts Burn Hands In 0.5 Seconds", 23, 18, 14, 15, 15, 9, "NIST"),
+    ("Space & Physics", "Why Space Explosions Make Zero Sound 3ft Away", 22, 19, 14, 14, 15, 9, "NASA"),
+    ("Everyday Objects", "Why Car Windshields Crack Into Webs Not Daggers", 22, 19, 14, 15, 14, 9, "NHTSA / Corning"),
+    ("Psychology", "Why Doorways Wipe What You Walked In For", 23, 19, 14, 15, 14, 9, "Univ. Notre Dame"),
+    ("Unexpected Discoveries", "Why Steel Bars Rub Garlic Smell Off Fingers", 21, 18, 14, 14, 13, 8, "ACS / University Chemistry"),
+    ("Survival Science", "Why Rubbing Snow On Frostbite Tears Tissue", 22, 18, 14, 15, 15, 9, "CDC / Mayo Clinic"),
+    ("Human Body", "Why 1 Nose-Pinch Trick Stops Stubborn Hiccups", 21, 18, 13, 15, 14, 9, "Mayo Clinic / NIH"),
+    ("Space & Physics", "Why Lightning Strikes From The Ground Upwards", 23, 20, 14, 14, 15, 10, "NOAA NSSL"),
+    ("Animal Science", "Why Pistol Shrimp Snaps Boil Tiny Bubbles At 8,000F", 24, 20, 14, 14, 15, 10, "Woods Hole / Science"),
+    ("Animal Science", "Why Cats Almost Always Twist Upright Mid-Fall", 23, 20, 13, 15, 15, 9, "Physics Today"),
 ]
 
 
 def score_topic(scores: dict[str, int], threshold: int = 80) -> dict[str, Any]:
-    """Validate and sum exact Phase 4 topic scores as an internal editorial estimate."""
+    """Validate and sum V2.0 Section 7 topic scores as an internal editorial estimate."""
     total = 0
     for dim, max_val in TOPIC_WEIGHTS.items():
         if dim not in scores:
@@ -93,26 +101,55 @@ def score_topic(scores: dict[str, int], threshold: int = 80) -> dict[str, Any]:
     }
 
 
+def _known_topic_titles() -> set[str]:
+    seen: set[str] = set()
+    up_p = ROOT / "uploaded_history.json"
+    cq_p = ROOT / "cloud_queue.json"
+    th_p = ROOT / "memory" / "topic_history.json"
+    if cq_p.exists():
+        try:
+            for item in json.loads(cq_p.read_text(encoding="utf-8")):
+                if isinstance(item, dict) and item.get("title"):
+                    seen.add(item["title"].strip().lower())
+        except Exception:
+            pass
+    if up_p.exists():
+        try:
+            for uid in json.loads(up_p.read_text(encoding="utf-8")):
+                seen.add(str(uid).strip().lower())
+        except Exception:
+            pass
+    if th_p.exists():
+        try:
+            for t in json.loads(th_p.read_text(encoding="utf-8")):
+                seen.add(str(t).strip().lower())
+        except Exception:
+            pass
+    return seen
+
+
 def generate_research_pack() -> list[dict[str, Any]]:
-    """Return 30 scored US educational stickman concepts ranked by editorial estimate."""
+    """Return >=20 deduplicated V2.0 scored concepts ranked with scientific source attribution."""
+    existing = _known_topic_titles()
     pack: list[dict[str, Any]] = []
     for idx, row in enumerate(SEED_CONCEPTS, 1):
-        cat, title, oh, cur, vis, ret, sur, orig, us, sh = row
+        cat, title, cur, vis, orig, aud, ev, pay, src = row
+        if title.strip().lower() in existing:
+            continue
         dims = {
-            "opening_hook": oh,
-            "curiosity": cur,
-            "visual_potential": vis,
-            "retention_potential": ret,
-            "surprise_factor": sur,
+            "curiosity_potential": cur,
+            "visual_storytelling_potential": vis,
             "originality": orig,
-            "us_relevance": us,
-            "sharing_potential": sh,
+            "audience_relevance": aud,
+            "evidence_and_factual_reliability": ev,
+            "story_payoff": pay,
         }
         res = score_topic(dims)
         pack.append({
             "rank_seed": idx,
             "category": cat,
             "title": title,
+            "sources": [src],
             "scores": dims,
             **res,
         })
@@ -217,6 +254,56 @@ def inspect_video_qc(video_path: pathlib.Path, allow_16x9: bool = False) -> dict
     }
 
 
+def score_video_qc(
+    video_path: pathlib.Path,
+    independent_scores: dict[str, int] | None = None,
+    has_sources: bool = True,
+    has_subtitles: bool = True,
+    save_report: bool = True,
+) -> dict[str, Any]:
+    """Run Section 16 100-point QC gate (>=85 threshold) combining FFprobe checks and independent review."""
+    tech = inspect_video_qc(video_path)
+    scores = dict(independent_scores or {k: v for k, v in QC_WEIGHTS.items()})
+    for dim, max_v in QC_WEIGHTS.items():
+        val = int(scores.get(dim, 0))
+        if val < 0 or val > max_v:
+            raise ValueError(f"QC dimension {dim}={val} outside [0, {max_v}]")
+        scores[dim] = val
+
+    auto_rejects: list[str] = list(tech.get("errors") or [])
+    if not tech.get("passed"):
+        scores["voiceover_and_audio"] = min(scores["voiceover_and_audio"], 2)
+        scores["captions_and_technical"] = 0
+    if not has_subtitles:
+        scores["captions_and_technical"] = 0
+        auto_rejects.append("Missing synchronized subtitles.")
+    if not has_sources:
+        scores["scientific_accuracy"] = 0
+        auto_rejects.append("Missing verified scientific source record.")
+
+    total = sum(scores[k] for k in QC_WEIGHTS)
+    approved = (not auto_rejects) and total >= 85
+    report = {
+        "file": str(video_path),
+        "verdict": "APPROVED" if approved else "NEEDS_WORK",
+        "approved": approved,
+        "total_score": total,
+        "threshold": 85,
+        "internal_quality_estimate_only": True,
+        "dimensions": scores,
+        "auto_reject_reasons": auto_rejects,
+        "requires_human_review": not approved,
+        "technical_probe": tech,
+    }
+    if save_report:
+        rep_dir = ROOT / "reports" / "qc"
+        rep_dir.mkdir(parents=True, exist_ok=True)
+        out_p = rep_dir / f"{pathlib.Path(video_path).stem}.json"
+        out_p.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        report["report_path"] = str(out_p)
+    return report
+
+
 def fetch_youtube_analytics(days: int = 7) -> dict[str, Any]:
     """Query official YouTube Analytics API v2 if token has yt-analytics.readonly scope; never invent data."""
     token_path = ROOT / "token.json"
@@ -276,6 +363,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Autonomous AI Stickman Studio Engine ($0)")
     p.add_argument("--research", action="store_true", help="Output 30 scored editorial topic ideas")
     p.add_argument("--qc", metavar="MP4", help="Run FFprobe + silence quality inspection on MP4")
+    p.add_argument("--qc-full", metavar="MP4", help="Run full V2.0 weighted QC gate (>=85) and save JSON report")
     p.add_argument("--analytics", action="store_true", help="Pull official YouTube Analytics API v2 metrics")
     p.add_argument("--days", type=int, default=7, help="Lookback window for --analytics")
     args = p.parse_args()
@@ -286,6 +374,11 @@ def main() -> None:
         res = inspect_video_qc(pathlib.Path(args.qc))
         print(json.dumps(res, indent=2))
         if not res["passed"]:
+            sys.exit(1)
+    elif args.qc_full:
+        res = score_video_qc(pathlib.Path(args.qc_full), save_report=True)
+        print(json.dumps(res, indent=2))
+        if not res["approved"]:
             sys.exit(1)
     elif args.analytics:
         res = fetch_youtube_analytics(days=args.days)

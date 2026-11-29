@@ -65,10 +65,10 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "DO NOT",
         "thumbHeadline": "TASTE IT!",
         "custom_lines": [
-            ("NARRATOR", "Stop before you touch 1 hotel kettle—did you notice why your midnight coffee tastes weirdly savory?", "1", "alert", 0.05, "HOLD THAT SIP"),
-            ("NARRATOR", "Wait before dumping tea bags inside that harmless pot—something nasty soaked there overnight yesterday.", "2", "doc", 0.05, "ROOM 204 RISK"),
-            ("NARRATOR", "Guests routinely boil dirty travel socks and underwear inside cheap motel kettles after dark.", "3", "panic", 0.06, "BIOFILM COIL"),
-            ("NARRATOR", "Slimy scales glue onto that steel heater element and flake straight back into cup two before...", "4", "loop", 0.00, "LOOP CUT"),
+            ("NARRATOR", "Bro knocks back one fresh motel kettle coffee—why does cup one taste weirdly savory?", "1", "alert", 0.05, "HOLD THAT SIP"),
+            ("NARRATOR", "Right before pouring your morning tea bags, ask what boiled inside room 204 overnight.", "2", "doc", 0.05, "ROOM 204 RISK"),
+            ("NARRATOR", "Some guests literally boil dirty travel socks and underwear inside cheap motel kettles after dark.", "3", "panic", 0.06, "SOCK SOUP"),
+            ("NARRATOR", "Sticky scum bakes onto that metal coil and flakes straight back into cup two before...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
             ("pull_door", "hook_punch", "scenes/hotel_kettle/scene_1_kettle_hook.jpg", "steam", ""),
@@ -121,10 +121,10 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "TOXIC",
         "thumbHeadline": "SPICY AIR!",
         "custom_lines": [
-            ("NARRATOR", "Stop scrubbing your shower if the air stings—why do 2 safe bottles turn deadly in 10 seconds?", "1", "alert", 0.05, "10s WARNING"),
-            ("NARRATOR", "Splash bleach onto acidic vinegar and your closed bathroom fills fast with stinging yellow fog.", "2", "doc", 0.05, "SHOWER TRAP"),
-            ("NARRATOR", "Hot chlorine vapor torches wet lung tissue hard while squeezing chest ribs tighter every breath.", "3", "panic", 0.06, "GAS CLOUD"),
-            ("NARRATOR", "Drop that mop and bolt outdoors for cold air the exact second...", "4", "loop", 0.00, "LOOP CUT"),
+            ("NARRATOR", "Bro proudly plays bathtub chemist with 2 safe cleaners—why do both eyes sting in 10 seconds?", "1", "alert", 0.05, "10s WARNING"),
+            ("NARRATOR", "Splashing bleach onto sour vinegar turns your closed shower into a stinging yellow cloud trap.", "2", "doc", 0.05, "SHOWER TRAP"),
+            ("NARRATOR", "Sharp chlorine fumes scorch wet airways hard while squeezing ribs tighter every breath.", "3", "panic", 0.06, "GAS CLOUD"),
+            ("NARRATOR", "Drop that scrub brush and bolt outside for fresh cold air the exact second...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
             ("pull_door", "hook_punch", None, "toxic", "DIY CHEMIST?"),
@@ -149,10 +149,10 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "WRONG",
         "thumbHeadline": "LEAN DOWN!",
         "custom_lines": [
-            ("NARRATOR", "Never tip your head up during a 10-second nosebleed—what hidden risk hits your throat before you stop?", "1", "alert", 0.05, "WRONG MOVE"),
-            ("NARRATOR", "Leaning skyward keeps crimson stains off white hoodies, fooling you into thinking bleeding slowed down.", "2", "doc", 0.05, "HIDDEN DRIP"),
-            ("NARRATOR", "Instead warm blood floods straight down backward toward your stomach and blocks air fast.", "3", "panic", 0.06, "NAUSEA WAVE"),
-            ("NARRATOR", "Pinch soft nostrils forward for 10 calm minutes unless you want to...", "4", "loop", 0.00, "LOOP CUT"),
+            ("NARRATOR", "Bro tips his chin sky-high to save his white hoodie—why does blood rush backward instead?", "1", "alert", 0.05, "WRONG MOVE"),
+            ("NARRATOR", "Leaning back hides red drips off clean sleeves for 10 seconds, fooling everyone watching.", "2", "doc", 0.05, "HIDDEN DRIP"),
+            ("NARRATOR", "Meanwhile gravity drains warm blood straight down toward his stomach, triggering instant nausea.", "3", "panic", 0.06, "NAUSEA WAVE"),
+            ("NARRATOR", "Pinch soft nostrils leaning forward for 10 calm minutes unless you want to...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
             ("pull_door", "hook_punch", None, "chill", "SAVE HOODIE?"),
@@ -177,9 +177,9 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "MICRO",
         "thumbHeadline": "SLEEP TRAP!",
         "custom_lines": [
-            ("NARRATOR", "Never force your body 72 hours without sleep—why does your brain fail for 2 seconds with eyes open?", "1", "alert", 0.05, "HOUR 72"),
-            ("NARRATOR", "Five strong espressos pry both tired eyelids wide at 3 AM while toxic proteins flood every wire.", "2", "doc", 0.05, "CAFFEINE MASK"),
-            ("NARRATOR", "Suddenly your cortex pulls the plug in 2-second micro-sleeps, freezing your hands blind mid-scroll.", "3", "panic", 0.06, "2S BLACKOUT"),
+            ("NARRATOR", "Bro lines up 5 strong espressos to skip sleep 72 hours—why do his hands freeze eyes open?", "1", "alert", 0.05, "HOUR 72"),
+            ("NARRATOR", "Caffeine props both tired eyelids open at 3 AM while sleep junk clogs his tired brain.", "2", "doc", 0.05, "CAFFEINE MASK"),
+            ("NARRATOR", "Suddenly his brain forces silent 2-second blackouts right in the middle of scrolling.", "3", "panic", 0.06, "2S BLACKOUT"),
             ("NARRATOR", "Coffee hides exhaustion right up until your brain force-reboots over the desk and says...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
@@ -205,10 +205,10 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "NEVER POUR",
         "thumbHeadline": "WATER!",
         "custom_lines": [
-            ("NARRATOR", "Stop holding that water cup over 400F pan flames—why does 1 splash fail inside seconds?", "1", "alert", 0.05, "400F PAN"),
-            ("NARRATOR", "Tap water sinks straight beneath hot cooking oil right onto blazing stove steel underneath.", "2", "doc", 0.05, "1700X STEAM"),
-            ("NARRATOR", "It flashes instantly into expanding gas, launching burning oil droplets across your hood until...", "3", "panic", 0.06, "OIL VOLCANO"),
-            ("NARRATOR", "you forget a flat metal lid sits right beside your stove hand when...", "4", "loop", 0.00, "LOOP CUT"),
+            ("NARRATOR", "Bro grabs 1 cup of cold water for a 400F pan flame—easy fix until his stove explodes.", "1", "alert", 0.05, "400F PAN"),
+            ("NARRATOR", "Tap water sinks straight beneath hot cooking oil right onto blazing metal underneath.", "2", "doc", 0.05, "1700X STEAM"),
+            ("NARRATOR", "Every drop flashes 1,700 times bigger into steam, firing a burning oil cloud overhead until...", "3", "panic", 0.06, "OIL VOLCANO"),
+            ("NARRATOR", "you spot a flat metal lid sitting two inches from your hand when...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
             ("pull_door", "hook_punch", None, "fire", "PAN FIRE"),
@@ -233,10 +233,10 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "ZERO",
         "thumbHeadline": "RELIEF!",
         "custom_lines": [
-            ("NARRATOR", "Never chug cold water after burning spices hit your tongue—what makes mouth heat spike 2 times worse?", "1", "alert", 0.05, "2X WORSE"),
-            ("NARRATOR", "Ice water feels helpful for one quick blink while stubborn pepper oil refuses to budge.", "2", "doc", 0.05, "OIL TRAP"),
-            ("NARRATOR", "Each gulp splashes spicy oil straight backward across double the throat nerves while...", "3", "panic", 0.06, "THROAT FIRE"),
-            ("NARRATOR", "cold whole milk waits untouched right beside your burning plate until...", "4", "loop", 0.00, "LOOP CUT"),
+            ("NARRATOR", "Sweating Bro chugs an entire pitcher of ice water after a Carolina Reaper—oh, bad call.", "1", "alert", 0.05, "2X WORSE"),
+            ("NARRATOR", "Ice water cools his tongue half a second while spicy pepper oil sticks tighter than glue.", "2", "doc", 0.05, "OIL TRAP"),
+            ("NARRATOR", "Each cold gulp splashes oily fire backward across twice as many pain nerves while...", "3", "panic", 0.06, "THROAT FIRE"),
+            ("NARRATOR", "a cold glass of whole milk waits right beside his plate untouched until...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
             ("pull_door", "hook_punch", None, "fire", "SPICY TRAP"),
@@ -261,10 +261,10 @@ CLOUD_PROFILES: dict[str, dict] = {
         "topBadge": "200F",
         "thumbHeadline": "SHIRT BURN!",
         "custom_lines": [
-            ("NARRATOR", "Stop wiping 1 sticky glue spill off cotton tees—why does cloth risk smoking past 200F?", "1", "alert", 0.05, "200F SPARK"),
-            ("NARRATOR", "Tight cotton fibers drink liquid glue instantly while tissue wiping doubles every reaction surface.", "2", "doc", 0.05, "HEAT WAVE"),
-            ("NARRATOR", "Sudden chemical energy heats fabric past boiling water, blistering chest skin fast until...", "3", "panic", 0.06, "CLOTH CHAR"),
-            ("NARRATOR", "your instinct still grabs another dry napkin to scrub faster while...", "4", "loop", 0.00, "LOOP CUT"),
+            ("NARRATOR", "Bro bites open 1 super glue tube—why does a tiny drip smoke straight through his cotton tee?", "1", "alert", 0.05, "200F SPARK"),
+            ("NARRATOR", "Cotton threads drink wet glue fast while panic wiping with tissue heats it twice as hard.", "2", "doc", 0.05, "HEAT WAVE"),
+            ("NARRATOR", "Runaway heat climbs past boiling water in 3 seconds, scorching fabric over his chest until...", "3", "panic", 0.06, "CLOTH CHAR"),
+            ("NARRATOR", "his first instinct grabs another dry paper towel to scrub faster while...", "4", "loop", 0.00, "LOOP CUT"),
         ],
         "custom_scenes": [
             ("pull_door", "hook_punch", None, "toxic", "GLUE DROP"),

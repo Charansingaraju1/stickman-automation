@@ -36,12 +36,12 @@ SHORT_CONFIGS = {
         "assets_subdir": "fish_bone",
         # (speaker, text, scene_id, mode, gap_s, ref_tag_color, ref_tag_text)
         "lines": [
-            ("NARRATOR", "A tiny fish bone wedged in your throat can slice straight through your esophagus if you swallow the wrong food.", "1", "alert", 0.08, "&H003838FF&", "EMERGENCY: PHARYNGEAL BONE LODGED"),
-            ("NARRATOR", "Most people panic and force down balls of dry bread or rice, thinking it washes the needle into the stomach.", "2", "doc", 0.08, "&H0000E6FF&", "FATAL MYTH: BREAD BOLUS HAMMERING"),
-            ("NARRATOR", "Instead, dense food acts like a solid hammer, slamming into the trapped bone and snapping it sideways.", "3", "alert", 0.08, "&H003838FF&", "MECHANISM: HORIZONTAL TISSUE LOCK"),
-            ("NARRATOR", "Violent throat spasms drive its razor tip deeper through muscle, dangerously close to major neck arteries.", "4", "panic", 0.10, "&H003838FF&", "TRAUMA: ESOPHAGEAL PERFORATION"),
-            ("NARRATOR", "Instead of pushing it down, cough gently and let an ENT specialist lift it out cleanly under scope guidance.", "5", "doc", 0.08, "&H0000FFF0&", "SAFE PROTOCOL: ENT ENDOSCOPIC REMOVAL"),
-            ("NARRATOR", "So the next time you feel a sharp poke at dinner...", "6", "loop", 0.05, None, None),
+            ("NARRATOR", "Bro swallowed 1 sharp fish bone at dinner—what happens inside his throat if he chases it with bread?", "1", "alert", 0.06, "&H003838FF&", "BONE STUCK IN THROAT"),
+            ("NARRATOR", "Most people panic and force down balls of dry bread or rice, thinking it pushes the spike down safely.", "2", "doc", 0.06, "&H0000E6FF&", "BREAD HAMMER MYTH"),
+            ("NARRATOR", "Instead, dense bread acts like a solid plunger, slamming straight into the sharp bone and pinning it sideways.", "3", "alert", 0.06, "&H003838FF&", "SIDEWAYS LOCK"),
+            ("NARRATOR", "Every tight swallow drives its razor tip deeper toward soft neck muscle right next to major blood vessels.", "4", "panic", 0.08, "&H003838FF&", "DEEP TEAR RISK"),
+            ("NARRATOR", "Cough gently instead and let an ear-nose-throat doctor lift it clean under a tiny scope.", "5", "doc", 0.06, "&H0000FFF0&", "SAFE SCOPE FIX"),
+            ("NARRATOR", "Because forcing food behind a trapped bone turns...", "6", "loop", 0.00, None, None),
         ],
         # Frame-0 internal anatomy hook (scene_3_perforation first, NEVER slow exterior table opening!)
         "visuals": [
@@ -61,12 +61,12 @@ SHORT_CONFIGS = {
         "output_mp4": "stickman_qtip_viral.mp4",
         "assets_subdir": "qtip_ear",
         "lines": [
-            ("NARRATOR", "Every twist of a cotton swab acts like a piston, slamming hardened earwax deeper against your delicate eardrum.", "1", "alert", 0.08, "&H003838FF&", "HAZARD: PISTON CERUMEN IMPACTION"),
-            ("NARRATOR", "Instead of lifting debris out, the blunt tip seals a tight concrete wall inside a dead-end bone tunnel.", "2", "doc", 0.08, "&H0000E6FF&", "ANATOMY: EXTERNAL AUDITORY CANAL"),
-            ("NARRATOR", "As pressure builds, compacted wax traps bacteria in place and bends your paper-thin membrane inward.", "3", "alert", 0.08, "&H003838FF&", "PRESSURE: TYMPANIC STRETCH LIMIT"),
-            ("NARRATOR", "Pushing one millimeter too far tears the membrane open, rattling middle-ear bones and risking permanent hearing loss.", "4", "panic", 0.10, "&H003838FF&", "INJURY: MEMBRANE PERFORATION"),
-            ("NARRATOR", "Instead, warm saline ear drops liquefy trapped wax so your canal flushes itself clean without trauma.", "5", "doc", 0.08, "&H0000FFF0&", "SAFE PROTOCOL: WARM SALINE DROPS"),
-            ("NARRATOR", "So tomorrow morning right after your shower...", "6", "loop", 0.05, None, None),
+            ("NARRATOR", "Bro twists a cotton swab deep inside his ear—like a plunger packing wax straight against his eardrum.", "1", "alert", 0.06, "&H003838FF&", "WAX PACKED LIKE CONCRETE"),
+            ("NARRATOR", "Instead of scooping debris out, the blunt tip seals a hard plug inside a dead-end bone tunnel.", "2", "doc", 0.06, "&H0000E6FF&", "SEALED TUNNEL"),
+            ("NARRATOR", "As pressure builds, trapped germs swell behind it and bend that paper-thin drum tight inward.", "3", "alert", 0.06, "&H003838FF&", "DRUM STRETCH LIMIT"),
+            ("NARRATOR", "Shoving one millimeter too far punches straight through, rattling tiny hearing bones.", "4", "panic", 0.08, "&H003838FF&", "EARDRUM TEAR"),
+            ("NARRATOR", "Warm salty ear drops soften sticky wax so your canal clears itself without poking inside.", "5", "doc", 0.06, "&H0000FFF0&", "WARM SALINE DROPS"),
+            ("NARRATOR", "Because twisting a stick where you cannot see always...", "6", "loop", 0.00, None, None),
         ],
         "visuals": [
             ("scene_1_macro.jpg", "1", "hook_punch"),
@@ -83,8 +83,8 @@ SHORT_CONFIGS = {
         "title": "StickNation 3D Mentos + Cola Explosion",
         "output_mp4": "stickman_mentos_cola_viral.mp4",
         "assets_subdir": "mentos_cola",
-        "voice": "en-US-AndrewMultilingualNeural",
-        "voice_rate": "+3%",
+        "voice": "en-US-ChristopherNeural",
+        "voice_rate": "+5%",
         "sub_margin_v": 480,
         "loop_visual_tail": True,
         "lines": [

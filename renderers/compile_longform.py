@@ -68,7 +68,11 @@ def _select_theme(theme_key: str | None = None) -> dict:
     return next((t for t in THEMES if t["key"] not in done), THEMES[0])
 
 
-def build_compilation(theme_key: str | None = None, publish: bool = False, dry_run: bool = False) -> tuple[pathlib.Path, pathlib.Path]:
+def build_compilation(theme_key: str | None = None, publish: bool = False, dry_run: bool = False, allow_legacy_stitch: bool = False) -> tuple[pathlib.Path, pathlib.Path]:
+    if publish and not allow_legacy_stitch:
+        raise ValueError(
+            "YPP Inauthentic Content Block: publish disabled for plain stitched compilations without new educational commentary (--allow-legacy-stitch required)."
+        )
     theme = _select_theme(theme_key)
     by_id = {q["id"]: q for q in load_viral_queue()}
     ordered_ids = theme["order"] + [qid for qid in by_id if qid not in theme["order"]]
@@ -177,5 +181,6 @@ if __name__ == "__main__":
     ap.add_argument("--theme", choices=[t["key"] for t in THEMES], default=None)
     ap.add_argument("--publish", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--allow-legacy-stitch", action="store_true")
     args = ap.parse_args()
-    build_compilation(theme_key=args.theme, publish=(args.publish and not args.dry_run), dry_run=args.dry_run)
+    build_compilation(theme_key=args.theme, publish=(args.publish and not args.dry_run), dry_run=args.dry_run, allow_legacy_stitch=args.allow_legacy_stitch)

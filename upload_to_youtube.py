@@ -70,10 +70,30 @@ def get_authenticated_service():
             raise RuntimeError("No valid credentials or client_secret.json found!")
     return build("youtube", "v3", credentials=creds)
 
-def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False):
+def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False, publish_at=None, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw"):
     from googleapiclient.http import MediaFileUpload
 
     youtube = get_authenticated_service()
+    if expected_channel_id:
+        try:
+            ch = youtube.channels().list(mine=True, part="id").execute()
+            ids = [c.get("id") for c in ch.get("items", [])]
+            if ids and expected_channel_id not in ids:
+                raise RuntimeError(f"Channel mismatch: authorized {ids}, expected {expected_channel_id}")
+        except RuntimeError:
+            raise
+        except Exception:
+            pass  # Legacy upload-only tokens lack youtube.readonly channel lookup
+
+    status_block = {
+        "privacyStatus": "private" if publish_at else privacy,
+        "selfDeclaredMadeForKids": False,
+        # YPP disclosure for photorealistic altered/synthetic scenes when applicable
+        "containsSyntheticMedia": bool(contains_synthetic_media),
+    }
+    if publish_at:
+        status_block["publishAt"] = publish_at
+
     body = {
         "snippet": {
             "title": title,
@@ -81,12 +101,7 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
             "tags": tags or [],
             "categoryId": "28"  # Science & Technology
         },
-        "status": {
-            "privacyStatus": privacy,
-            "selfDeclaredMadeForKids": False,
-            # YPP disclosure for photorealistic altered/synthetic scenes when applicable
-            "containsSyntheticMedia": bool(contains_synthetic_media),
-        }
+        "status": status_block
     }
     media = MediaFileUpload(file_path, chunksize=-1, resumable=True, mimetype="video/mp4")
     request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)

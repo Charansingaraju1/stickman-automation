@@ -1,6 +1,7 @@
 node_modules/
 out/
 agents/out/
+reports/
 .DS_Store
 *.log
 

@@ -2,10 +2,14 @@ name: Daily Automated YouTube Shorts
 
 on:
   schedule:
-    # 2 peak US uploads/day aligned with top channel window (15:00 & 22:00 UTC = 10:00 AM & 5:00 PM EST)
-    - cron: '0 15 * * *'
-    - cron: '0 22 * * *'
+    # Section 17 US audience test slots: 01:00 UTC (8 PM prev EST / 6:30 AM IST) & 17:00 UTC (12 PM EST / 10:30 PM IST)
+    - cron: '0 1 * * *'
+    - cron: '0 17 * * *'
   workflow_dispatch: # Allows manual 1-click trigger anytime from GitHub UI
+
+concurrency:
+  group: daily-shorts-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   upload_short:
@@ -19,10 +23,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check runner location
+        run: curl -fsSL --max-time 5 https://ipinfo.io/json | jq -c '{city,region,country,timezone}' || echo "ipinfo unavailable"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install Python dependencies
         run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2

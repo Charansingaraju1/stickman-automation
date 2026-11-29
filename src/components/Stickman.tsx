@@ -28,6 +28,7 @@ export interface StickmanProps {
   sweat?: boolean;
   dizzy?: boolean;
   scale?: number;
+  whiteHead?: boolean;
 }
 
 export const Stickman: React.FC<StickmanProps> = ({
@@ -40,6 +41,7 @@ export const Stickman: React.FC<StickmanProps> = ({
   sweat = false,
   dizzy = false,
   scale = 1,
+  whiteHead = false,
 }) => {
   const dir = facing === "right" ? 1 : -1;
   const headRadius = 38;
@@ -395,7 +397,9 @@ export const Stickman: React.FC<StickmanProps> = ({
         cx={headX}
         cy={headY}
         r={headRadius}
-        fill="#000000"
+        fill={whiteHead ? "#FFFFFF" : "#000000"}
+        stroke={whiteHead ? "#000000" : undefined}
+        strokeWidth={whiteHead ? 10 : undefined}
       />
 
       {/* Minimal expressive eyes/mouth strictly when expression != neutral */}
@@ -407,6 +411,8 @@ export const Stickman: React.FC<StickmanProps> = ({
             rx={7}
             ry={expression === "shock" || expression === "panic" ? 10 : 7}
             fill="#FFFFFF"
+            stroke={whiteHead ? "#000000" : undefined}
+            strokeWidth={whiteHead ? 2.5 : undefined}
           />
           <ellipse
             cx={10}
@@ -414,15 +420,23 @@ export const Stickman: React.FC<StickmanProps> = ({
             rx={7}
             ry={expression === "shock" || expression === "panic" ? 10 : 7}
             fill="#FFFFFF"
+            stroke={whiteHead ? "#000000" : undefined}
+            strokeWidth={whiteHead ? 2.5 : undefined}
           />
           <circle cx={-9} cy={-2} r={3} fill="#000000" />
           <circle cx={11} cy={-2} r={3} fill="#000000" />
           {expression === "shock" || expression === "panic" ? (
-            <ellipse cx={0} cy={17} rx={8} ry={6} fill="#FFFFFF" />
+            <ellipse
+              cx={0}
+              cy={17}
+              rx={8}
+              ry={6}
+              fill={whiteHead ? "#000000" : "#FFFFFF"}
+            />
           ) : expression === "pain" ? (
-            <path d="M-9 18 Q0 12 9 18" fill="none" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
+            <path d="M-9 18 Q0 12 9 18" fill="none" stroke={whiteHead ? "#000000" : "#FFFFFF"} strokeWidth={3} strokeLinecap="round" />
           ) : (
-            <line x1={-6} y1={16} x2={8} y2={15} stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
+            <line x1={-6} y1={16} x2={8} y2={15} stroke={whiteHead ? "#000000" : "#FFFFFF"} strokeWidth={3} strokeLinecap="round" />
           )}
         </g>
       )}

@@ -65,7 +65,7 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
   }, [words, t]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#FAFAFA", overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #FAFAFA 0%, #EFEFEF 100%)", overflow: "hidden" }}>
       <svg
         width={1080}
         height={1920}
@@ -84,6 +84,7 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
           walkCycle={localFrame * 0.24}
           scale={1.35}
           sweat={scene.expression === "panic"}
+          whiteHead
         />
         <StickmanPhysicsStage
           kind={scene.module}

@@ -1,5 +1,6 @@
 """TDD verification suite for studio_engine.py, security audit, and pipeline contracts."""
 
+import inspect
 import json
 import pathlib
 import sys
@@ -14,12 +15,14 @@ sys.path.insert(0, str(ROOT))
 
 from agents.run_agents import audit_script, audit_security
 from agents.studio_engine import (
+    QC_WEIGHTS,
     TOPIC_WEIGHTS,
     build_flow_prompts,
     fetch_youtube_analytics,
     generate_research_pack,
     inspect_video_qc,
     score_topic,
+    score_video_qc,
     validate_storyboard,
 )
 
@@ -85,15 +88,50 @@ class StudioEngineTests(unittest.TestCase):
         self.assertTrue(good["passes_editorial_gate"])
 
         bad_scores = dict(TOPIC_WEIGHTS)
-        bad_scores["opening_hook"] = 25
+        bad_scores["curiosity_potential"] = 30
         with self.assertRaises(ValueError):
             score_topic(bad_scores)
 
-    def test_research_pack_generates_30_ranked_ideas(self):
+    def test_research_pack_generates_ranked_deduped_ideas(self):
         pack = generate_research_pack()
-        self.assertEqual(len(pack), 30)
+        self.assertGreaterEqual(len(pack), 20)
         self.assertTrue(all(item["editorial_estimate_only"] for item in pack))
+        self.assertTrue(all(item.get("sources") for item in pack))
         self.assertGreaterEqual(pack[0]["total"], pack[-1]["total"])
+
+    def test_score_video_qc_gate_and_auto_rejects(self):
+        self.assertEqual(sum(QC_WEIGHTS.values()), 100)
+        passing_probe = {"passed": True, "errors": [], "width": 1080, "height": 1920, "duration_sec": 38.0}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = pathlib.Path(tmp)
+            fake_mp4 = tmp_root / "sample_short.mp4"
+            fake_mp4.write_bytes(b"")
+            with mock.patch.object(studio_engine, "ROOT", tmp_root), mock.patch.object(
+                studio_engine, "inspect_video_qc", return_value=passing_probe
+            ):
+                approved = score_video_qc(fake_mp4, save_report=True)
+                self.assertTrue(approved["approved"])
+                self.assertEqual(approved["verdict"], "APPROVED")
+                self.assertEqual(approved["total_score"], 100)
+                self.assertTrue(pathlib.Path(approved["report_path"]).exists())
+
+                no_sources = score_video_qc(fake_mp4, has_sources=False, save_report=False)
+                self.assertFalse(no_sources["approved"])
+                self.assertIn("Missing verified scientific source record.", no_sources["auto_reject_reasons"])
+
+                no_subs = score_video_qc(fake_mp4, has_subtitles=False, save_report=False)
+                self.assertFalse(no_subs["approved"])
+                self.assertIn("Missing synchronized subtitles.", no_subs["auto_reject_reasons"])
+
+    def test_compile_longform_blocks_publish_by_default_and_upload_supports_schedule(self):
+        from renderers.compile_longform import build_compilation
+        from upload_to_youtube import upload_video
+
+        with self.assertRaises(ValueError):
+            build_compilation(publish=True, dry_run=True)
+        params = inspect.signature(upload_video).parameters
+        self.assertIn("publish_at", params)
+        self.assertIn("expected_channel_id", params)
 
     def test_storyboard_and_flow_continuity(self):
         sb = _sample_storyboard()

@@ -20,3 +20,13 @@
 - **[VERIFIED]** Re-authorized local `token.json` with all 4 scopes (`youtube.upload`, `youtube.force-ssl`, `youtube.readonly`, `yt-analytics.readonly`); detected Google Cloud project `357861823913` needs `youtubeanalytics.googleapis.com` enabled once in Cloud Console (`ANALYTICS_API_ERROR` handled cleanly without crashing).
 - **[VERIFIED]** Enabled YouTube Analytics API in Google Cloud (`357861823913`) and pulled first live 7-day YouTube Analytics API v2 snapshot (`ANALYTICS_EXIT:0`, `7` rows saved to `ANALYTICS_HISTORY.json`; top loop performer `wbI9xb7hWdw` at `204.29%` APV).
 - **[VERIFIED]** Restored clean White (`#fafafa`/`#ffffff`/`#fff7ed`) & Cloudflare Orange (`#f38020`) dashboard UI in `cloudflare_worker/worker.js` with inline per-row `View`/`Hide Details` cards and top Monetization Goal Tracker, and redeployed live to `sticknation-bot.sticknation.workers.dev`.
+
+## [VERIFIED] Stage A — Autonomous Growth System V2.0 Foundation (`dev/v2-foundation`)
+- **Branch Safety:** `main` remains untouched at `2c837eb`; all Stage A work isolated on `dev/v2-foundation`.
+- **Visual Brand Identity (`src/components/Stickman.tsx`, `src/ZackStickmanShort.tsx`):** Added `whiteHead` (`#FFFFFF` fill + black outline, black eyes/mouth) on clean `#FAFAFA -> #EFEFEF` vertical stage (`out/zack_bw_pilot_preview.png` rendered via Remotion and visually inspected).
+- **YPP Monetization & Content Quality Gates (`renderers/compile_longform.py`, `renderers/short_builder.py`, `renderers/cloud_short_factory.py`, `agents/studio_engine.py`):**
+  - Blocked `compile_longform.py` `--publish` by default (`--allow-legacy-stitch` required) at entry of `build_compilation()` to prevent non-transformative stitched uploads.
+  - Replaced medical/clinical jargon in `short_builder.py` / `cloud_short_factory.py` and upgraded 7 queued `CLOUD_PROFILES` to 0-2s character-mistake hooks.
+  - Updated `TOPIC_WEIGHTS` (25/20/15/15/15/10), added verified-org source tags + queue/history deduplication in `generate_research_pack()`, and added `QC_WEIGHTS` / `score_video_qc()` (>=85 gate + `--qc-full` writing to `reports/qc/`).
+- **Publishing & CI Safety (`upload_to_youtube.py`, `.github/workflows/daily_shorts.yml`):** Added optional `publish_at` scheduling + pre-upload channel ID guard (`UCEg6_uGfdPwTKVCsmWF23Sw`); updated US cron windows (`0 1 * * *`, `0 17 * * *`), added workflow `concurrency`, Python 3.12, and non-fatal `Check runner location` (`ipinfo.io` with `--max-time 5`).
+- **Checks Passed:** `npx tsc --noEmit`, `10/10` `unittest` tests (`tests/test_studio_engine.py`), `--self-test`, `upload_to_youtube.py --dry-run`, `compile_longform.py --dry-run`, `--research` (30 ideas), `--qc-full` (`100/100`, exit 0), `audit_security()` (`ok: true`, zero leaks).
