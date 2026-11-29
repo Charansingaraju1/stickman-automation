@@ -245,15 +245,18 @@ def fetch_youtube_analytics(days: int = 7) -> dict[str, Any]:
     yt_analytics = build("youtubeAnalytics", "v2", credentials=creds)
     end_d = datetime.date.today()
     start_d = end_d - datetime.timedelta(days=max(1, days))
-    resp = yt_analytics.reports().query(
-        ids="channel==MINE",
-        startDate=start_d.isoformat(),
-        endDate=end_d.isoformat(),
-        metrics="views,engagedViews,averageViewDuration,averageViewPercentage,subscribersGained,likes,comments,shares",
-        dimensions="video",
-        sort="-views",
-        maxResults=25,
-    ).execute()
+    try:
+        resp = yt_analytics.reports().query(
+            ids="channel==MINE",
+            startDate=start_d.isoformat(),
+            endDate=end_d.isoformat(),
+            metrics="views,engagedViews,averageViewDuration,averageViewPercentage,subscribersGained,likes,comments,shares",
+            dimensions="video",
+            sort="-views",
+            maxResults=25,
+        ).execute()
+    except Exception as exc:
+        return {"ok": False, "error": "ANALYTICS_API_ERROR", "detail": str(exc)[:400]}
     snapshot = {
         "fetched_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "window_days": days,

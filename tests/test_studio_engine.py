@@ -1,8 +1,13 @@
 """TDD verification suite for studio_engine.py, security audit, and pipeline contracts."""
 
+import json
 import pathlib
 import sys
+import tempfile
 import unittest
+from unittest import mock
+
+import agents.studio_engine as studio_engine
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -107,9 +112,15 @@ class StudioEngineTests(unittest.TestCase):
         self.assertTrue(sec["ok"], sec)
 
     def test_analytics_does_not_fabricate_when_scope_missing(self):
+        with tempfile.TemporaryDirectory() as td:
+            td_p = pathlib.Path(td)
+            with mock.patch.object(studio_engine, "ROOT", td_p):
+                self.assertEqual(fetch_youtube_analytics(days=7)["error"], "MISSING_TOKEN_JSON")
+                (td_p / "token.json").write_text(json.dumps({"scopes": ["https://www.googleapis.com/auth/youtube.upload"]}), encoding="utf-8")
+                self.assertEqual(fetch_youtube_analytics(days=7)["error"], "MISSING_ANALYTICS_SCOPE")
         res = fetch_youtube_analytics(days=7)
         if not res["ok"]:
-            self.assertIn(res["error"], ("MISSING_ANALYTICS_SCOPE", "MISSING_TOKEN_JSON"))
+            self.assertIn(res["error"], ("MISSING_ANALYTICS_SCOPE", "MISSING_TOKEN_JSON", "ANALYTICS_API_ERROR"))
 
     def test_qc_gate_on_real_video(self):
         sample_mp4 = ROOT / "videos" / "stickman_knuckle_cracking_viral.mp4"
