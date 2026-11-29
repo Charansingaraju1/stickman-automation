@@ -188,26 +188,54 @@ def call_free_llm(role: str, user_msg: str, token: str | None) -> dict[str, Any]
         raise
 
 
+def _line_text(entry: Any) -> str:
+    if isinstance(entry, dict):
+        return str(entry.get("text") or entry.get("line") or entry.get("narration") or "")
+    if isinstance(entry, (list, tuple)) and len(entry) >= 2:
+        return str(entry[1])
+    return str(entry or "")
+
+
+def _visual_key(entry: Any) -> str:
+    if isinstance(entry, dict):
+        return str(entry.get("scene") or entry.get("visual") or entry.get("id") or "")
+    if isinstance(entry, (list, tuple)) and len(entry) >= 1:
+        return str(entry[0])
+    return str(entry or "")
+
+
 def audit_script(script_data: dict[str, Any]) -> dict[str, Any]:
     """Deterministic retention, Studio, and YPP Inauthentic Content compliance check."""
     issues: list[str] = []
-    lines = script_data.get("lines", [])
-    visuals = script_data.get("visuals", [])
-    title = script_data.get("title", "").lower()
+    lines = script_data.get("lines") or []
+    visuals = script_data.get("visuals") or []
+    title = str(script_data.get("title", "")).lower()
     if not lines or len(lines) < 4:
         issues.append("Need at least 4 brisk visual beats.")
-    if visuals and visuals[0][0] == "diagram_only":
+    vis_keys = [_visual_key(v) for v in visuals]
+    if vis_keys and vis_keys[0] == "diagram_only":
         issues.append("Frame 0 must open on character action, not anatomy diagram.")
-    if any(visuals[i][0] == visuals[i + 1][0] for i in range(len(visuals) - 1)):
+    if any(vis_keys[i] and vis_keys[i] == vis_keys[i + 1] for i in range(len(vis_keys) - 1)):
         issues.append("Avoid adjacent repeated visual assets (YPP variety rule).")
     if title.startswith("why you should never"):
         issues.append("Vary title hook; avoid repeating 'Why You Should NEVER...' template.")
-    last_text = (lines[-1][1] if lines else "").lower()
+    line_texts = [_line_text(x) for x in lines]
+    last_text = line_texts[-1].lower() if line_texts else ""
     if any(b in last_text for b in ("so next time", "before you", "don't forget to")):
         issues.append("Remove trailing generic outro; end mid-clause for loop.")
-    jargon = ("macrophage", "cerumen", "nucleation", "cyanoacrylate", "subdermal")
+    jargon = (
+        "macrophage",
+        "cerumen",
+        "nucleation",
+        "cyanoacrylate",
+        "subdermal",
+        "esophagus",
+        "hydrostatic pressure",
+        "renal tissue",
+        "muscular walls",
+    )
     boilerplate = ("spikes violently with nowhere to escape",)
-    full_txt = " ".join(x[1].lower() for x in lines)
+    full_txt = " ".join(t.lower() for t in line_texts)
     if any(j in full_txt for j in jargon):
         issues.append("Replace clinical jargon with plain deadpan speech.")
     if any(b in full_txt for b in boilerplate):
@@ -220,12 +248,12 @@ def build_offline_script(brief: dict[str, str]) -> dict[str, Any]:
     """Zero-token deterministic script matching WriterAgent rules (no shared boilerplate)."""
     return {
         "title": brief["title"],
-        "voice": "en-US-AndrewMultilingualNeural",
-        "voice_rate": "+3%",
+        "voice": "en-US-ChristopherNeural",
+        "voice_rate": "+5%",
         "lines": [
-            ["NARRATOR", f"{brief['mistake_hook']} \"{brief['deadpan_line']}\"", "1", "alert", 0.10, "&H003838FF&", "BAD IDEA"],
-            ["NARRATOR", brief["twist_7s"], "2", "doc", 0.08, "&H0000E6FF&", "0:07 TWIST"],
-            ["NARRATOR", brief["peak_beat"], "3", "panic", 0.08, "&H003838FF&", "PEAK RISK"],
+            ["NARRATOR", f"{brief['mistake_hook']} \"{brief['deadpan_line']}\"", "1", "alert", 0.08, "&H003838FF&", "BAD IDEA"],
+            ["NARRATOR", brief["twist_7s"], "2", "doc", 0.06, "&H0000E6FF&", "0:07 TWIST"],
+            ["NARRATOR", brief["peak_beat"], "3", "panic", 0.06, "&H003838FF&", "PEAK RISK"],
             ["NARRATOR", brief["loop_bridge"], "4", "panic", 0.00, "&H003838FF&", "LOOP"],
         ],
         "visuals": [
@@ -239,16 +267,30 @@ def build_offline_script(brief: dict[str, str]) -> dict[str, Any]:
 
 def run_crew(scenario: str, offline: bool = False, notify: bool = False) -> dict[str, Any]:
     token = None if offline else os.environ.get("GITHUB_TOKEN")
+    scout_out = STUDIO_VALIDATED_BRIEFS.get(scenario, STUDIO_VALIDATED_BRIEFS["hotel_kettle"])
+    script_out: dict[str, Any]
+    pub_review: dict[str, Any]
 
     if token:
-        script_out = call_free_llm("script_agent", f"Create a deadpan script & brief for: {scenario}", token)
-        scout_out = STUDIO_VALIDATED_BRIEFS.get(scenario, STUDIO_VALIDATED_BRIEFS["hotel_kettle"])
+        try:
+            script_out = call_free_llm("script_agent", f"Create a deadpan script & brief for: {scenario}", token)
+            det_audit = audit_script(script_out)
+            if not det_audit["approved"]:
+                script_out = build_offline_script(scout_out)
+                det_audit = audit_script(script_out)
+            pub_review = call_free_llm("publisher", json.dumps(script_out), token)
+        except BillingHaltError:
+            raise
+        except Exception as exc:
+            print(f"[WARN] Free LLM fallback used for scenario={scenario}: {exc}")
+            script_out = build_offline_script(scout_out)
+            det_audit = audit_script(script_out)
+            pub_review = {"approved": det_audit["approved"]}
     else:
-        scout_out = STUDIO_VALIDATED_BRIEFS.get(scenario, STUDIO_VALIDATED_BRIEFS["hotel_kettle"])
         script_out = build_offline_script(scout_out)
+        det_audit = audit_script(script_out)
+        pub_review = {"approved": det_audit["approved"]}
 
-    det_audit = audit_script(script_out)
-    pub_review = call_free_llm("publisher", json.dumps(script_out), token) if token else {"approved": det_audit["approved"]}
     approved = bool(det_audit["approved"] and pub_review.get("approved", True))
 
     sec = audit_security()
@@ -265,7 +307,7 @@ def run_crew(scenario: str, offline: bool = False, notify: bool = False) -> dict
 
     if notify:
         send_telegram_alert(
-            f"🤖 5-Agent Draft Ready ($0 Cloud)\n\n"
+            f"🤖 5-Agent Core Crew Draft Ready ($0 Cloud)\n\n"
             f"🎬 {scout_out['title']}\n"
             f"💬 Hook: {scout_out['deadpan_line']}\n"
             f"✅ Publisher Review: {det_audit['score']}/100\n\n"

@@ -7,7 +7,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from agents.run_agents import audit_security
+from agents.run_agents import audit_script, audit_security
 from agents.studio_engine import (
     TOPIC_WEIGHTS,
     build_flow_prompts,
@@ -118,6 +118,32 @@ class StudioEngineTests(unittest.TestCase):
             self.assertEqual(qc["width"], 1080)
             self.assertEqual(qc["height"], 1920)
             self.assertTrue(qc["has_audio"])
+
+    def test_audit_script_catches_studio_jargon_and_handles_dict_llm_shapes(self):
+        bad_jargon = audit_script({
+            "title": "Just 5 More Minutes?!",
+            "lines": [
+                {"text": "Bro holds his pee."},
+                {"text": "Hydrostatic pressure hits muscular walls near the esophagus."},
+                {"text": "Kidney reflux kicks in fast."},
+                {"text": "So always go right when..."},
+            ],
+            "visuals": [{"scene": "a"}, {"scene": "b"}, {"scene": "c"}, {"scene": "d"}],
+        })
+        self.assertFalse(bad_jargon["approved"])
+        self.assertTrue(any("clinical jargon" in i for i in bad_jargon["issues"]))
+
+        clean_dict = audit_script({
+            "title": "Just 5 More Minutes At Work?!",
+            "lines": [
+                {"text": "Bro crosses his legs at his desk for five more minutes."},
+                {"text": "His bladder balloon stretches tight like a water bomb."},
+                {"text": "Back-pressure shoots germs straight toward both kidneys."},
+                {"text": "Which is why waiting too long turns tiny relief into..."},
+            ],
+            "visuals": [{"scene": "s1"}, {"scene": "s2"}, {"scene": "s3"}, {"scene": "s4"}],
+        })
+        self.assertTrue(clean_dict["approved"], clean_dict["issues"])
 
 
 if __name__ == "__main__":

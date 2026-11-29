@@ -1,10 +1,59 @@
 {
   "channel": "@StickNationDaily",
-  "analytics_status": "awaiting_oauth_scope_reauth",
+  "analytics_status": "manual_studio_paste_logged; api_v2_awaiting_oauth_scope_reauth",
   "required_scopes": [
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/yt-analytics.readonly"
   ],
-  "api_caveat": "YouTube Analytics API v2 supports views, engagedViews, averageViewDuration, averageViewPercentage, audienceRetention, subscribersGained, likes, comments, shares, country, and insightTrafficSourceType. Studio UI 'Viewed vs. Swiped Away' is not directly exposed in Analytics API v2 and must never be fabricated.",
-  "snapshots": []
+  "api_caveat": "YouTube Analytics API v2 supports views, engagedViews, averageViewDuration, averageViewPercentage, audienceRetention, subscribersGained, likes, comments, shares, country, and insightTrafficSourceType. Studio UI 'Viewed vs. Swiped Away' (Stayed to watch) is not directly exposed in Analytics API v2 and is only recorded when pasted by the channel owner or read from Studio.",
+  "snapshots": [
+    {
+      "recorded_at": "2026-11-29",
+      "source": "youtube_studio_ui_paste_by_owner",
+      "channel_launch_date": "2026-11-17",
+      "shorts_uploaded_count": 12,
+      "lifetime_views": 1214,
+      "lifetime_engaged_views": 506,
+      "last_7d_views": 741,
+      "prev_7d_views": 476,
+      "last_7d_engaged_views": 276,
+      "prev_7d_engaged_views": 230,
+      "shorts_feed_share_pct": 87.6,
+      "last_7d_stayed_to_watch_pct": 40.4,
+      "prev_7d_stayed_to_watch_pct": 51.9,
+      "runtime_retention_observation": "27-34s Shorts achieved 55%-72% APV vs 26%-48% APV for 41-58s Shorts",
+      "videos": [
+        {
+          "video_id": "8x8oMuuP1Xo",
+          "title": "What Happens If You Hold Your Pee?! 🚽💀 #shorts",
+          "engaged_views": 213,
+          "stayed_to_watch_pct": 42.2,
+          "avg_percentage_viewed_pct": 48.6,
+          "retention_note": "Sharp drop 0:05-0:08 when narration shifts from relatable setup to 'muscular walls' and 'hydrostatic pressure'."
+        },
+        {
+          "video_id": "YMyQIyYzmb8",
+          "title": "Bro Thought It Was a Mint… 😱💀 #shorts",
+          "engaged_views": 207,
+          "stayed_to_watch_pct": 44.8,
+          "avg_percentage_viewed_pct": 55.0,
+          "retention_note": "Character-driven 'Ooh, shiny mint' opening beat plain warning templates."
+        },
+        {
+          "video_id": "lS36-QgDdaU",
+          "title": "Why You Should NEVER Clean Ears With Q-Tips 👂😱 #shorts",
+          "engaged_views": 138,
+          "stayed_to_watch_pct": 42.4,
+          "avg_percentage_viewed_pct": 59.1
+        },
+        {
+          "video_id": "P02Qlwz36F0",
+          "title": "Why You Should NEVER Eat Bread for a Fish Bone 🦴😱 #shorts",
+          "engaged_views": 40,
+          "stayed_to_watch_pct": 54.1,
+          "avg_percentage_viewed_pct": 55.6
+        }
+      ]
+    }
+  ]
 }

@@ -1,16 +1,16 @@
 # CONTENT STRATEGY (90-Day Organic US Growth Plan)
 
 ## Channel Positioning
-- **Audience:** United States (`en-US`, casual plain American English).
-- **Duration Target:** Dynamic **15–30 seconds** adjusted by observed `averageViewPercentage` and retention curve data.
+- **Audience:** United States (`en-US`, plain 5th-grade visual American English — zero medical textbook jargon).
+- **Duration Target:** Strict **`20–29s` (`< 30s`)** — Studio baseline proved `27–34s` Shorts hold `55%–72%` APV vs `26%–48%` for `41–58s`.
 - **Topic Pillars (10):** Scientific facts, impossible hypotheticals, what-if experiments, human body mysteries, space & physics, survival science, unexpected discoveries, everyday objects explained, psychology, surprising history.
 
-## 5-Beat Story Architecture
-1. `0–2s`: Frame-0 visual danger/question hook (no greetings, no subscribe beg).
-2. `2–7s`: Familiar setup & scenario stakes.
-3. `7–15s`: Escalate mechanism & clear scientific visual cutaway.
-4. `15–25s`: Surprising consequence / counter-intuitive reveal.
-5. `Final 1–2s`: Natural resolution or seamless cut into Frame 0.
+## 5-Beat Story Architecture (Studio-Calibrated)
+1. `0–2s`: Immediate character mistake/action scenario (`"Ooh, shiny mint"`, `"Bro: just 5 more minutes..."`) — NEVER start with `"Why You Should NEVER..."` or dry medical warnings.
+2. `2–6s`: Relatable comedy reaction + quick visual stakes.
+3. `6–15s`: Visual cutaway in plain everyday words (`"stretchy bag"`, `"acid spark"`) with character gag still active — prevents the `0:05–0:08` jargon drop-off seen in `8x8oMuuP1Xo`.
+4. `15–26s`: Surprising consequence + fast practical fix under 30s.
+5. `Final 1–2s`: Mid-clause seamless cut back into Frame 0 (zero trailing outro lines).
 
 ## 90-Day Execution Windows (No Fake Engagement)
 - **Days 1–14:** Baseline data collection after analytics OAuth upgrade; test pure B&W vector stickman vs hybrid visual cuts.
