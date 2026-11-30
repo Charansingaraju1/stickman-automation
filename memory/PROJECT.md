@@ -1,8 +1,8 @@
-# PROJECT — Autonomous AI Stickman YouTube Studio
+# PROJECT — The Stick Nation Autonomous YouTube Growth System
 
 - **Workspace:** `stickman-daily` (`Charansingaraju1/stickman-automation`)
-- **Mission:** Build a sustainable organic US-targeted educational stickman animation Shorts studio inspired by Zack D. Films storytelling principles (curiosity-first visuals, zero plagiarism).
-- **Target Audience:** United States (`en-US`, natural American English).
-- **Visual Identity:** Minimalist B&W vector stickman + high-contrast educational diagrams + selective accent color strictly on focal objects, smooth camera motion, 15–30s vertical `1080×1920` (plus weekly 16:9 watch-hour compilations).
-- **Primary Methodology:** `obra/superpowers` + `$0.00` compute/AI default lock (no paid billing or live auto-publishing without explicit user sign-off).
+- **Primary Mission Goal:** Achieve **YouTube Partner Program (YPP) Full Advertising Monetization** (`1,000` subscribers + `10,000,000` 90-day qualified Shorts views or `4,000` annual public watch hours; Tier 1 milestone `500` subs + `3M`/`3,000h`) organically at **`$0.00` operating cost**.
+- **Target Audience:** United States (`en-US`, plain visual American English).
+- **Visual Identity:** Black stickman body, white round head (`#FFFFFF` + black outline), `#FAFAFA` clean white/gray environments, selective red (`#FF3B30`), blue (`#2563EB`), and yellow (`#EAB308`) accents (`ZackStickmanShort`, `1080×1920`, `17–29s`), zero stitched compilation spam.
+- **Primary Methodology:** **GRAVITAS Core** (6 kernel invariants, scoped changes, fresh post-mutation verification) + strict `$0.00` cost lock (`BillingHaltError`).
 - **Explicit Boundary:** Completely separate from *Cooking Clip US* (`cooking-clip-us`).

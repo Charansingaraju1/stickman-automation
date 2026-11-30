@@ -18,3 +18,8 @@
 ### GRAVITAS Brain & Growth Strategy Reframe
 - **Project Skills:** Added `.agents/skills/gravitas`, `gravitas-highstakes`, `gravitas-python`, and `gravitas-typescript` (`udaysharmadev/Gravitas @ e0d22cd`).
 - **Workspace Brain & Strategy Sync:** Reframed `AGENTS.md`, `agents/prompts.py`, `.agents/roles/STUDIO_TEAM.md`, `.agents/skills/stickman-master-orchestrator/SKILL.md`, `memory/CONTENT_STRATEGY.md` (60-day V2.0 plan), `memory/DECISIONS.md` (`ADR-005`), `.agents/hooks/validate-tool-call.mjs`, and `agents/run_agents.py` around GRAVITAS's 6 invariants and post-mutation verification hierarchy.
+
+### YPP Monetization Pipeline Upgrade & Automated Publishing Activation (`2026-11-30`)
+- Anchored primary project mission on YPP Tier 2 (`1,000` subs + `10M` Shorts / `4,000h` Dual-Engine strategy) across `AGENTS.md`, `memory/PROJECT.md`, `memory/CONTENT_STRATEGY.md`, `memory/MONETIZATION_ROADMAP.md`.
+- Upgraded `cloud_queue.json` & `renderers/cloud_short_factory.py` titles/queue order (`bleach_vinegar_gas` `17.27s` first) and tightened `src/ZackStickmanShort.tsx` captions to 2-word bursts.
+- Added `fetch_live_us_trending_topics()` (`--trending`) in `agents/studio_engine.py`, `analyze_stagnation()` in `agents/growth_intelligence.py`, pre-upload `inspect_video_qc()` + `#shorts`/anti-repetition gates in `upload_to_youtube.py`, and switched `.github/workflows/daily_shorts.yml` to live US slots (with `AUTO_PUBLISH_ENABLED=false` opt-out kill switch) and `.github/workflows/cloud_auto_stock.yml` to `--visual-style bw`.

@@ -407,6 +407,37 @@ def compute_monetization_status(subs: int, shorts_views_90d: int, watch_hours_36
     }
 
 
+def analyze_stagnation(videos: list[dict[str, Any]], now_utc: datetime.datetime | None = None) -> dict[str, Any]:
+    """Detect upload-cadence stalls and consecutive title template fatigue causing view stagnation."""
+    now = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    dated: list[tuple[datetime.datetime, dict[str, Any]]] = []
+    for v in videos:
+        raw = str(v.get("published_at") or "").strip()
+        if not raw:
+            continue
+        try:
+            dt = datetime.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            dated.append((dt, v))
+        except Exception:
+            continue
+    dated.sort(key=lambda x: x[0], reverse=True)
+    hours_since = round((now - dated[0][0]).total_seconds() / 3600.0, 1) if dated else None
+    recent_titles = [str(v.get("title") or "").lower() for _, v in dated[:5]]
+    never_streak = sum(1 for t in recent_titles if t.startswith("why you should never") or t.startswith("never "))
+    causes: list[str] = []
+    if hours_since is not None and hours_since >= 36.0:
+        causes.append(f"UPLOAD_STALL: {hours_since}h since last public upload (Shorts feed velocity drops without fresh releases).")
+    if never_streak >= 2:
+        causes.append(f"TEMPLATE_FATIGUE: {never_streak} recent uploads used 'Why You Should NEVER'/'Never' titles.")
+    return {
+        "latest_upload_utc": dated[0][0].isoformat() if dated else None,
+        "hours_since_last_upload": hours_since,
+        "recent_never_prefix_count": never_streak,
+        "stagnation_risk": "HIGH" if causes else "LOW",
+        "causes": causes or ["Upload cadence and title variety within healthy targets."],
+    }
+
+
 def generate_daily_report(write_files: bool = True, notify: bool = False) -> dict[str, Any]:
     """Assemble Section 26 Daily Growth Report + root ANALYTICS_REPORT.md purely from recorded JSON state."""
     ah = _load_json(ROOT / "memory" / "ANALYTICS_HISTORY.json", {"snapshots": []})
@@ -427,6 +458,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         videos = [{"video_id": vid, **info} for vid, info in studio_by_vid.items()]
 
     diag = diagnose_videos(videos, an_by_vid, studio_by_vid)
+    stagnation = analyze_stagnation(videos)
     learn = compute_learning_plan(diag)
 
     ch_stats = vh.get("channel_stats") or ah.get("latest_channel_stats") or {}
@@ -452,6 +484,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         "## 1. Production & Pipeline Status",
         f"- **Published Queue IDs Recorded:** `{len(uploaded_hist)}`",
         f"- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `{len(ready_queued)}` (`{', '.join(ready_queued[:8])}`)",
+        f"- **Upload Stagnation Check:** `{stagnation['stagnation_risk']}` ({stagnation['hours_since_last_upload']}h since last upload; {'; '.join(stagnation['causes'])})",
         "- **Legacy Compilation Auto-Publish:** Blocked by YPP Inauthentic Content guard (`compile_longform.py` `--allow-legacy-stitch` required)",
         "",
         "## 2. Channel Performance & Audience Mix",
@@ -487,6 +520,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         "total_views": total_views,
         "subscribers": subs,
         "ready_queued": len(ready_queued),
+        "stagnation": stagnation,
         "monetization": monetization,
         "learning_plan": learn,
         "diagnosis_count": len(diag["findings"]),

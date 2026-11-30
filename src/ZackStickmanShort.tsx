@@ -55,7 +55,7 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
     let cur: VectorWordTiming[] = [];
     for (const w of words) {
       cur.push(w);
-      if (cur.length >= 3) {
+      if (cur.length >= 2) {
         out.push(cur);
         cur = [];
       }

@@ -1,19 +1,19 @@
-# CONTENT STRATEGY & 60-DAY ORGANIC GROWTH PLAN (V2.0 + GRAVITAS)
+# CONTENT STRATEGY & 60-DAY MONETIZATION GROWTH PLAN (V2.0 + GRAVITAS)
 
-## Channel Positioning
-- **Audience:** United States (`en-US`, plain 5th-grade visual American English — zero clinical textbook jargon).
-- **Brand Identity:** Black stickman body, white round head (`#FFFFFF` + black outline), clean `#FAFAFA` white/gray environments, selective accents (`#FF3B30` red danger, `#2563EB` blue science, `#EAB308` yellow electricity/emphasis) via `ZackStickmanShort` (`--visual-style bw`).
-- **Duration Target:** Strict **`20–35s`** (`20–29s` preferred) — verified live telemetry proved `<35s` Shorts average **`90.09%` APV** vs **`40.12%`** for `>35s`.
-- **10 Content Pillars:** Human body mysteries, strange scientific phenomena, everyday survival science, physics experiments, space mysteries, psychological phenomena, hypothetical What-If scenarios, everyday objects explained, animal science, unusual verified historical facts.
+## Primary Goal: YouTube Partner Program (YPP) Full Monetization
+- **Target Thresholds:** `1,000` subscribers + (`10,000,000` qualified 90d Shorts views **OR** `4,000` annual public watch hours); Tier 1 unlocks at `500` subscribers + (`3M` 90d Shorts views **OR** `3,000` watch hours).
+- **Honest Assessment:** At the early baseline (`1,233` views, `7` subs), hitting `10M` Shorts views in 60 days requires lifting `stayed_to_watch` from `40%–45%` to `>=70%` and capturing breakout Shorts (`50k–1M+` views) OR combining Shorts discovery with original `16:9` Watch-Hour deep dives (`4,000` hours is ~`200x` lower volume risk and higher RPM once monetized). Zero fake views or bots ever.
 
-## 5-Beat Story Architecture (Evidence-Backed)
-1. `0–2s`: Immediate character mistake/action scenario (`"Bro thought..."`, `"Just 5 more minutes..."`) — never open with repetitive `"Why You Should NEVER..."` lectures.
-2. `2–6s`: Establish visual stakes with character expression & reaction.
-3. `6–15s`: Plain-language cause-and-effect cutaway (zero medical jargon; eliminate `0:05–0:08` retention dips).
-4. `15–26s`: Surprising verified science explanation (`NASA`/`NIH`/`CDC`/`NFPA`/university source).
-5. `Final 1–2s`: Clean payoff or natural mid-clause loop back to Frame 0 only when it helps story clarity.
+## Dual-Engine Content & Distribution Architecture
+1. **Engine A — US Shorts Feed Velocity (`17–28s`, `01:00` & `17:00 UTC`):**
+   - **Audience:** United States (`en-US`, plain visual American English — zero clinical jargon).
+   - **Brand Identity:** White-head (`#FFFFFF` + black outline) B&W stickman on `#FAFAFA` stages with `#FF3B30` red, `#2563EB` blue, `#EAB308` yellow focal cues via `ZackStickmanShort` (`--visual-style bw`, 2-word punch captions).
+   - **Hook Formula:** Frame-0 mistake/curiosity action + story titles (`Bro Mixed...`, `72 Hours Awake...`, `#shorts`), blocking consecutive `"Never"` / `"Why You Should NEVER"` templates (`validate_ypp_compliance`).
+   - **Duration Rule:** Keep Shorts strictly in **`17–29s`** (`<35s` Shorts averaged **`90.09%` APV** vs **`40.12%`** for `>35s`).
+2. **Engine B — Shorts -> Original 16:9 Watch-Hour Funnel (Optional Scale Track):**
+   - Plain stitched Shorts compilations stay blocked (`compile_longform.py` `--allow-legacy-stitch` guard). Any future `16:9` upload must feature original `16:9` narrative commentary and deep-dive explanations linking related Shorts.
 
-## 60-Day Monetization & Continuous Learning Allocation (No False Guarantees)
-- **Portfolio Rule (`growth_intelligence.py`):** **60%** proven formats (`0–2s` mistake hooks), **30%** single-variable experiments (`EXP-001` B&W Vector vs Dark Hybrid, `EXP-002` `16–20s` vs `24–28s`, `EXP-003` curiosity titles), **10%** new high-evidence pillars.
-- **YPP Compliance:** Never publish plain stitched Shorts compilations (`compile_longform.py` blocked by default without original `16:9` VO commentary); track Tier 1 (`500` subs + `3M` 90d Shorts views OR `3,000` hrs) and Tier 2 Full Ads (`1,000` subs + `10M` 90d Shorts views OR `4,000` hrs) honestly in `ANALYTICS_REPORT.md` & `memory/MONETIZATION_ROADMAP.md`.
-- **Evidence Discipline (GRAVITAS):** Judge Shorts after `24h/72h/7d/28d` windows (`>= 50` views sample guard), labeling diagnoses `confirmed`, `probable`, or `insufficient_evidence`.
+## Live Trend & 60/30/10 Continuous Learning Loop
+- Harvest real US Science & Tech trends via `studio_engine.py --trending` (`YouTube Data API v3` `mostPopular` US Category 28) + competitor structure checks (`growth_intelligence.py --competitors`).
+- Maintain **60%** proven mistake-hook formats, **30%** single-variable tests (`EXP-001` B&W Vector vs Dark Hybrid, `EXP-002` `17–20s` vs `24–28s`, `EXP-003` story titles), **10%** new trend pillars.
+- Trigger `analyze_stagnation()` automatically whenever `>= 36h` elapses between uploads or title repetition occurs.

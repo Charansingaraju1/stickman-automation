@@ -80,6 +80,11 @@ SEED_CONCEPTS: list[tuple[Any, ...]] = [
     ("Space & Physics", "Why Lightning Strikes From The Ground Upwards", 23, 20, 14, 14, 15, 10, "NOAA NSSL"),
     ("Animal Science", "Why Pistol Shrimp Snaps Boil Tiny Bubbles At 8,000F", 24, 20, 14, 14, 15, 10, "Woods Hole / Science"),
     ("Animal Science", "Why Cats Almost Always Twist Upright Mid-Fall", 23, 20, 13, 15, 15, 9, "Physics Today"),
+    ("Everyday Objects", "Why Microwaves Leave Ice-Cold Centers Inside Hot Food", 23, 19, 14, 15, 14, 9, "FDA / NSF"),
+    ("Human Body", "How Tightly Folded DNA In 1 Cell Stretches 6 Feet", 24, 19, 14, 14, 15, 10, "NIH / NHGRI"),
+    ("Everyday Objects", "Why Drawing With A Pencil On Chips Conducts Electricity", 23, 19, 15, 15, 14, 9, "NIST / MIT"),
+    ("Psychology", "Why Half-Done Tasks Hijack Your Memory Until Finished", 23, 18, 14, 15, 14, 9, "APA / NIH"),
+    ("Survival Science", "How A 1-Second Photo Can Clone A Physical House Key", 24, 19, 15, 15, 14, 10, "NIST / USENIX Security"),
 ]
 
 
@@ -472,9 +477,63 @@ def fetch_youtube_analytics(days: int = 7) -> dict[str, Any]:
     return {"ok": True, "snapshot_rows": len(snapshot["rows"]), "snapshot": snapshot}
 
 
+def fetch_live_us_trending_topics(max_results: int = 10) -> dict[str, Any]:
+    """Query US Science & Tech mostPopular charts via Data API v3 (1 quota unit) with clean fallback."""
+    token_path = ROOT / "token.json"
+    if not token_path.exists():
+        return {"ok": False, "error": "MISSING_TOKEN_JSON", "items": []}
+    token_info = json.loads(token_path.read_text(encoding="utf-8"))
+    granted = set(token_info.get("scopes") or [])
+    if "https://www.googleapis.com/auth/youtube.readonly" not in granted:
+        return {"ok": False, "error": "MISSING_YOUTUBE_READONLY", "items": []}
+
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    from googleapiclient.discovery import build
+
+    creds = Credentials.from_authorized_user_info(token_info, scopes=list(granted))
+    if creds.expired and creds.refresh_token:
+        creds.refresh(Request())
+        token_path.write_text(creds.to_json(), encoding="utf-8")
+
+    yt = build("youtube", "v3", credentials=creds)
+    try:
+        resp = yt.videos().list(
+            part="snippet,statistics,contentDetails",
+            chart="mostPopular",
+            regionCode="US",
+            videoCategoryId="28",
+            maxResults=max(1, min(25, max_results)),
+        ).execute()
+    except Exception as exc:
+        return {"ok": False, "error": "TRENDS_API_ERROR", "detail": str(exc)[:300], "items": []}
+
+    items = [
+        {
+            "video_id": v.get("id"),
+            "title": v.get("snippet", {}).get("title"),
+            "channel": v.get("snippet", {}).get("channelTitle"),
+            "duration": v.get("contentDetails", {}).get("duration"),
+            "views": int(v.get("statistics", {}).get("viewCount", 0)),
+        }
+        for v in resp.get("items", [])
+    ]
+    out = {
+        "fetched_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "region": "US",
+        "category_id": "28",
+        "items": items,
+    }
+    snap_p = ROOT / "memory" / "TREND_SNAPSHOT.json"
+    snap_p.parent.mkdir(parents=True, exist_ok=True)
+    snap_p.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return {"ok": True, "count": len(items), "path": str(snap_p), "items": items}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Autonomous AI Stickman Studio Engine ($0)")
-    p.add_argument("--research", action="store_true", help="Output 30 scored editorial topic ideas")
+    p.add_argument("--research", action="store_true", help="Output scored editorial topic ideas")
+    p.add_argument("--trending", action="store_true", help="Fetch live US Science & Tech trending chart via Data API v3")
     p.add_argument("--qc", metavar="MP4", help="Run FFprobe + silence quality inspection on MP4")
     p.add_argument("--qc-full", metavar="MP4", help="Run full V2.0 weighted QC gate (>=85) and save JSON report")
     p.add_argument("--analytics", action="store_true", help="Pull official YouTube Analytics API v2 metrics")
@@ -484,6 +543,8 @@ def main() -> None:
 
     if args.research:
         print(json.dumps(generate_research_pack(), indent=2))
+    elif args.trending:
+        print(json.dumps(fetch_live_us_trending_topics(), indent=2))
     elif args.titles:
         print(json.dumps(build_metadata_candidates(args.titles, args.titles), indent=2))
     elif args.qc:

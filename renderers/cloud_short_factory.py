@@ -39,7 +39,7 @@ _MODE_EXPRS = {"alert": "shock", "panic": "panic", "doc": "curious", "loop": "ne
 CLOUD_PROFILES: dict[str, dict] = {
     "knuckle_cracking": {
         "queue_id": "knuckle_cracking",
-        "title": "Why Knuckles Fail For 15 Mins?",
+        "title": "Why Knuckles Lock Silent For 15 Mins 🤔🦴 #shorts",
         "description": "Most people think cracking all 10 knuckles snaps cartilage bones, yet X-rays caught your joint silently locking for 15 straight minutes right after each pop. Here is what bursts inside your finger capsule in 24 seconds. #shorts #science #stickman #anatomy",
         "pinned_comment": "How long do YOUR knuckles take before they pop a second time — 15 minutes or longer? 👇",
         "tags": ["cracking knuckles", "knuckle pop 15 minutes", "stickman animation", "shorts", "medical facts", "comedy"],
@@ -69,7 +69,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "hotel_kettle": {
         "queue_id": "hotel_kettle_danger",
-        "title": "Never Drink 1st Hotel Kettle Boil?",
+        "title": "Bro Drank Cheap Hotel Kettle Coffee… ☕💀 #shorts",
         "description": "Stopping before your hand pours water inside 1 cheap motel kettle might save your stomach, especially when room 204 coffee tastes slightly off. Watch what survives even boiling temperature inside that steel element. #shorts #stickman #travel #science",
         "pinned_comment": "Be honest: do you STILL brew coffee in hotel kettles without dumping the first boil? 😭👇",
         "tags": ["hotel kettle", "hotel room mistakes", "stickman animation", "shorts", "travel gross facts", "comedy"],
@@ -97,7 +97,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "watermelon_seed": {
         "queue_id": "watermelon_seed_myth",
-        "title": "What 1 Seed Does Inside In 24h?",
+        "title": "Bro Swallowed 1 Watermelon Seed… 🍉😳 #shorts",
         "description": "Every kid panics after swallowing 1 black watermelon seed at a summer picnic, waiting 7 days to see if green sprouts show up. Follow that tough dark seed down through stomach chemistry in 22 seconds. #shorts #stickman #science #mythbusters",
         "pinned_comment": "Who else genuinely believed a whole watermelon grew in their stomach as a kid? 🍉👇",
         "tags": ["watermelon seed myth", "swallowed watermelon seed", "stickman comedy", "shorts", "science facts"],
@@ -125,7 +125,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "bleach_vinegar": {
         "queue_id": "bleach_vinegar_gas",
-        "title": "Bleach + Vinegar: 10s Lung Risk?",
+        "title": "Bro Mixed Bleach And Vinegar… 🧪💀 #shorts",
         "description": "Mixing 2 everyday bathroom bottles sounds spotless until sharp fumes burn both eyes in 10 seconds inside a closed shower stall. Watch the invisible gas trap before scrubbing tile. #shorts #stickman #chemistry #safety",
         "pinned_comment": "Wait—did anyone ever warn you NOT to mix bleach and vinegar before today? 👇",
         "tags": ["bleach and vinegar", "cleaning chemistry", "stickman animation", "shorts", "science", "safety"],
@@ -153,7 +153,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "nosebleed_tilt": {
         "queue_id": "nosebleed_tilt_mistake",
-        "title": "Nosebleed? Never Tilt Back 10m!",
+        "title": "Bro Tilted Back For A Nosebleed… 🩸😬 #shorts",
         "description": "Tipping your chin skyward keeps blood off your hoodie for 10 seconds, while gravity sends something far worse straight into your airway and stomach. Learn the real 10-minute forward pinch fix. #shorts #stickman #medical #firstaid",
         "pinned_comment": "Be honest: were you told to tilt BACK or lean FORWARD as a kid? 😬👇",
         "tags": ["nosebleed tilt back", "first aid myth", "stickman animation", "shorts", "health", "comedy"],
@@ -181,7 +181,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "stay_awake": {
         "queue_id": "stay_awake_72h",
-        "title": "72 Hours Awake? 2s Blackout!",
+        "title": "72 Hours Awake Triggers THIS 😵☕ #shorts",
         "description": "Pounding five espressos to survive 72 hours with zero sleep keeps both eyelids pried wide open while brain waste forces silent 2-second micro-sleeps mid-task. Watch what shuts down inside. #shorts #stickman #sleep #science",
         "pinned_comment": "What is the longest all-nighter streak you ever survived — 24h, 48h, or 72h? ☕👇",
         "tags": ["72 hours no sleep", "sleep deprivation", "stickman animation", "shorts", "brain science", "comedy"],
@@ -209,7 +209,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "grease_fire": {
         "queue_id": "grease_fire_volcano",
-        "title": "400F Grease Fire: 1 Cup Mistake?",
+        "title": "Bro Poured Water On 400F Oil… 🔥💀 #shorts",
         "description": "Pouring 1 plastic cup of tap water onto flaming 400F cooking oil never puts out a kitchen pan fire—trapped droplets flash 1,700 times bigger into an explosive oil cloud in under a second. #shorts #stickman #safety #physics",
         "pinned_comment": "Honest question: would your first instinct on a stove fire be water, salt, or a metal lid? 👇",
         "tags": ["grease fire water", "kitchen physics", "stickman animation", "shorts", "fire safety"],
@@ -237,7 +237,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "reaper_water": {
         "queue_id": "reaper_water_burn",
-        "title": "Carolina Reaper? Why Ice Fails 2x",
+        "title": "Ice Water Doubles Pepper Burn 🌶️💀 #shorts",
         "description": "Chugging cold water after biting a Carolina Reaper cools your lips for half a second while oily capsaicin laughs and spreads across double the pain nerves down your throat. #shorts #stickman #science #food",
         "pinned_comment": "What is the hottest pepper or dish you ever tried, and what actually saved your tongue? 🌶️👇",
         "tags": ["carolina reaper water", "spicy oil science", "stickman animation", "shorts", "biology"],
@@ -265,7 +265,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "superglue_shirt": {
         "queue_id": "superglue_cotton_fire",
-        "title": "1 Super Glue Drop Ignites In 3s?",
+        "title": "1 Drop Of Super Glue Melted This 🔥👕 #shorts",
         "description": "Spilling 1 liquid drop of super glue onto pure cotton jeans or t-shirts triggers an exothermic shock wave past 200F in 3 seconds, turning harmless craft glue into a skin burn. #shorts #stickman #chemistry #safety",
         "pinned_comment": "Wait—have you ever felt super glue suddenly get scalding hot on fabric or tissue? 😳👇",
         "tags": ["super glue cotton fire", "exothermic reaction", "stickman animation", "shorts", "chemistry"],

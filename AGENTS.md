@@ -1,5 +1,9 @@
 # The Stick Nation — Autonomous YouTube Growth System V2.0 (GRAVITAS Brain)
 
+## Primary Mission Goal (YouTube Partner Program Monetization)
+- **#1 Objective:** Grow `@StickNationDaily` (`UCEg6_uGfdPwTKVCsmWF23Sw`, US target audience) sustainably to full **YouTube Partner Program (YPP) Advertising Monetization** (`1,000` subscribers + `10,000,000` 90-day qualified Shorts views or `4,000` public watch hours; Tier 1 milestone `500` subs + `3M`/`3,000h`) under strict **`$0.00`** operating cost and zero fake engagement.
+- **Growth Levers Enforced by Pipeline:** Stop `0–2s` swipe-away (`stayed_to_watch >= 70%`), tighten pacing to `17–28s` (`<35s` averages `90.09%` APV vs `40.12%` for `>35s`), eliminate repetitive `"Never..."` / `"Why You Should NEVER..."` title spam, and ship verified daily US Shorts on schedule (`01:00` & `17:00 UTC`).
+
 ## Core Engineering & Studio Discipline (GRAVITAS Runtime)
 Operate under **GRAVITAS Core** (`.agents/skills/gravitas/SKILL.md`, plus `gravitas-python`, `gravitas-typescript`, `gravitas-highstakes` when relevant, and `.agents/skills/using-superpowers/SKILL.md` workflows). Enforce these **6 non-negotiable invariants** on every code, content, CI, and analytics task:
 1. **Ground before mutating:** Read target files, callers, `memory/PROGRESS.md`, `memory/TASKS.md`, `memory/BUGS.md`, and live API state before editing or recommending creative changes. Never assume file state or invent metrics.

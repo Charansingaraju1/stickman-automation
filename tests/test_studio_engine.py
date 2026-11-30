@@ -156,9 +156,17 @@ class StudioEngineTests(unittest.TestCase):
                 self.assertEqual(fetch_youtube_analytics(days=7)["error"], "MISSING_TOKEN_JSON")
                 (td_p / "token.json").write_text(json.dumps({"scopes": ["https://www.googleapis.com/auth/youtube.upload"]}), encoding="utf-8")
                 self.assertEqual(fetch_youtube_analytics(days=7)["error"], "MISSING_ANALYTICS_SCOPE")
-        res = fetch_youtube_analytics(days=7)
-        if not res["ok"]:
-            self.assertIn(res["error"], ("MISSING_ANALYTICS_SCOPE", "MISSING_TOKEN_JSON", "ANALYTICS_API_ERROR"))
+        # Route real token reads to temp dir so local test runs never dirty tracked memory/ANALYTICS_HISTORY.json
+        with tempfile.TemporaryDirectory() as td:
+            td_p = pathlib.Path(td)
+            real_tok = ROOT / "token.json"
+            if real_tok.exists():
+                (td_p / "token.json").write_text(real_tok.read_text(encoding="utf-8"), encoding="utf-8")
+                (td_p / "memory").mkdir(parents=True, exist_ok=True)
+            with mock.patch.object(studio_engine, "ROOT", td_p):
+                res = fetch_youtube_analytics(days=7)
+                if not res["ok"]:
+                    self.assertIn(res["error"], ("MISSING_ANALYTICS_SCOPE", "MISSING_TOKEN_JSON", "ANALYTICS_API_ERROR"))
 
     def test_qc_gate_on_real_video(self):
         sample_mp4 = ROOT / "videos" / "stickman_knuckle_cracking_viral.mp4"
@@ -295,6 +303,47 @@ class StudioEngineTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(safe_proc.returncode, 0)
+
+    def test_monetization_upgrade_trends_stagnation_and_upload_qc_gates(self):
+        import datetime
+        import agents.growth_intelligence as gi
+        import upload_to_youtube as yt_up
+
+        # Trending fetcher handles missing credentials without fabricating
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.object(studio_engine, "ROOT", pathlib.Path(td)):
+                tr = studio_engine.fetch_live_us_trending_topics()
+                self.assertFalse(tr["ok"])
+                self.assertEqual(tr["error"], "MISSING_TOKEN_JSON")
+
+        # Stagnation radar flags >36h gap and repeated Never titles
+        now = datetime.datetime(2026, 11, 30, 15, 0, tzinfo=datetime.timezone.utc)
+        stag = gi.analyze_stagnation([
+            {"published_at": "2026-11-28T11:11:58Z", "title": "Why You Should NEVER Test A"},
+            {"published_at": "2026-11-27T02:19:15Z", "title": "Never Do B"},
+        ], now_utc=now)
+        self.assertEqual(stag["stagnation_risk"], "HIGH")
+        self.assertGreaterEqual(stag["hours_since_last_upload"], 50.0)
+
+        # YPP validator enforces #shorts discovery tag and blocks consecutive Never/Stop openers
+        with self.assertRaises(ValueError):
+            yt_up.validate_ypp_compliance(
+                {"id": "x1", "title": "Missing tag entirely", "description": "Valid unique description words over a hundred characters without any tag anywhere inside text."},
+                [],
+            )
+        fake_prior = [{"id": "prev1", "title": "Never Do That #shorts", "description": "x" * 110 + " #shorts"}]
+        with mock.patch.object(yt_up, "load_viral_queue", return_value=fake_prior):
+            with self.assertRaises(ValueError):
+                yt_up.validate_ypp_compliance(
+                    {"id": "next1", "title": "Never Do This Either #shorts", "description": "Another unique long description covering physics and safety facts for testing cleanly. #shorts"},
+                    ["prev1"],
+                )
+
+        # Every ready item in cloud_queue.json passes validate_ypp_compliance against uploaded_history.json
+        uploaded = json.loads((ROOT / "uploaded_history.json").read_text(encoding="utf-8"))
+        for item in yt_up.load_viral_queue():
+            if item["id"] not in uploaded:
+                yt_up.validate_ypp_compliance(item, uploaded)
 
 
 if __name__ == "__main__":

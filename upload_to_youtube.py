@@ -451,8 +451,12 @@ def print_queue_status():
     print("=" * 70 + "\n")
 
 def validate_ypp_compliance(item, uploaded_ids):
-    """Block duplicate uploads, repetitive title templates, and thin descriptions (YPP Inauthentic Content policy)."""
+    """Block duplicate uploads, repetitive title templates, missing #shorts tags, and thin descriptions."""
     title_norm = item["title"].strip().lower()
+    if len(item["title"].strip()) > 75:
+        raise ValueError(f"YPP/Packaging Block [{item['id']}]: title exceeds 75 chars.")
+    if "#shorts" not in (title_norm + " " + item["description"].lower()):
+        raise ValueError(f"Discovery Block [{item['id']}]: missing #shorts tag in title/description.")
     desc_words = [w for w in item["description"].split() if not w.startswith("#")]
     if len(item["description"].strip()) < 100 or len(set(desc_words)) < 15:
         raise ValueError(f"YPP Compliance Block [{item['id']}]: description too thin or templated.")
@@ -461,13 +465,19 @@ def validate_ypp_compliance(item, uploaded_ids):
     if any(q["title"].strip().lower() == title_norm for q in prior_items):
         raise ValueError(f"YPP Compliance Block [{item['id']}]: duplicate title already published.")
     if prior_items:
-        prev_prefix = " ".join(prior_items[-1]["title"].lower().split()[:4])
-        cur_prefix = " ".join(title_norm.split()[:4])
+        prev_words = prior_items[-1]["title"].lower().split()
+        cur_words = title_norm.split()
+        prev_prefix = " ".join(prev_words[:4])
+        cur_prefix = " ".join(cur_words[:4])
         if cur_prefix == prev_prefix and cur_prefix == "why you should never":
             raise ValueError(f"YPP Compliance Block [{item['id']}]: consecutive 'Why You Should NEVER...' title spam.")
+        if cur_words and prev_words and cur_words[0] == prev_words[0] and cur_words[0] in ("never", "stop"):
+            raise ValueError(f"Retention Block [{item['id']}]: consecutive '{cur_words[0]}...' negative command title.")
 
 
-def upload_next_in_queue(dry_run=False):
+def upload_next_in_queue(dry_run=False, notify=True):
+    from agents.studio_engine import inspect_video_qc
+
     queue_file = os.path.join(BASE_DIR, "uploaded_history.json")
     uploaded = []
     if os.path.exists(queue_file):
@@ -483,14 +493,17 @@ def upload_next_in_queue(dry_run=False):
             validate_ypp_compliance(item, uploaded)
             target_file = find_video_file(item["filenames"])
             if target_file:
+                qc = inspect_video_qc(pathlib.Path(target_file))
+                if not qc.get("passed"):
+                    raise RuntimeError(f"Pre-Upload QC Block [{item['id']}]: {qc.get('errors')}")
                 thumb_file = find_video_file([item["thumbnail"]]) if item.get("thumbnail") else None
-                print(f"{'[DRY RUN] Would upload' if dry_run else 'Uploading'} next in queue: {item['title']} from {target_file}")
+                print(f"{'[DRY RUN] Would upload' if dry_run else 'Uploading'} next in queue: {item['title']} from {target_file} ({qc.get('duration_sec')}s, QC=PASS)")
                 if thumb_file:
                     print(f"Applying custom thumbnail: {thumb_file}")
                 
                 if dry_run:
                     print("[DRY RUN] Simulation complete. No video was published.")
-                    return {"id": "dry_run_simulation", "title": item["title"]}
+                    return {"id": "dry_run_simulation", "title": item["title"], "qc": qc}
                     
                 res = upload_video(
                     target_file,
@@ -526,7 +539,8 @@ def upload_next_in_queue(dry_run=False):
                 if count_left <= 1:
                     alert += "\n\n⚠️ BOSS ALERT: Queue running low! When you return from college at 7:00 PM, open your laptop to batch-generate the next 3–4 Shorts! 💻"
 
-                send_telegram_alert(alert)
+                if notify:
+                    send_telegram_alert(alert)
                 return res
             else:
                 print(f"Warning: Video file for {item['id']} not found in search paths.")
@@ -551,11 +565,12 @@ def refresh_auth_token():
 
 
 if __name__ == "__main__":
+    notify_flag = "--no-notify" not in sys.argv
     if "--status" in sys.argv:
         print_queue_status()
     elif "--auth" in sys.argv or "--setup-auth" in sys.argv:
         refresh_auth_token()
     elif "--dry-run" in sys.argv:
-        upload_next_in_queue(dry_run=True)
+        upload_next_in_queue(dry_run=True, notify=False)
     else:
-        upload_next_in_queue()
+        upload_next_in_queue(notify=notify_flag)
