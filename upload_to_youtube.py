@@ -34,14 +34,17 @@ def send_telegram_alert(text):
         return False
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     data = urllib.parse.urlencode({"chat_id": chat_id, "text": text}).encode("utf-8")
-    req = urllib.request.Request(url, data=data)
-    try:
-        with urllib.request.urlopen(req, timeout=10):
-            print("Telegram alert sent successfully.")
-            return True
-    except Exception as e:
-        print(f"Telegram alert error: {e}")
-        return False
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=25):
+                print("Telegram alert sent successfully.")
+                return True
+        except Exception as e:
+            if attempt == 0:
+                time.sleep(1.0)
+            else:
+                print(f"Telegram alert error: {e}")
+    return False
 
 def get_authenticated_service():
     from google.oauth2.credentials import Credentials

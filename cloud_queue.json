@@ -37,6 +37,25 @@
     ]
   },
   {
+    "id": "afterimage_dot_illusion",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_afterimage_dot_bw.mp4"
+    ],
+    "thumbnail": "stickman_afterimage_dot_thumbnail.jpg",
+    "pinned_comment": "Honest test: did the screen flash blue-green or purple for you after staring at the red dot? \ud83d\udc41\ufe0f\ud83d\udc47",
+    "title": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34",
+    "description": "Locking both eyes onto one glowing red circle for ten quiet seconds tires out the color sensors in your retina so hard that white pixels flash bright cyan the instant it vanishes. Try not to blink once. #shorts #illusion #science #stickman",
+    "tags": [
+      "optical illusion dot",
+      "afterimage trick",
+      "eye illusion",
+      "stickman animation",
+      "shorts"
+    ]
+  },
+  {
     "id": "stay_awake_72h",
     "visual_style": "bw",
     "contains_synthetic_media": false,
@@ -57,6 +76,63 @@
     ]
   },
   {
+    "id": "elevator_jump_physics",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_elevator_jump_bw.mp4"
+    ],
+    "thumbnail": "stickman_elevator_jump_thumbnail.jpg",
+    "pinned_comment": "Wait\u2014if you cannot jump out of it, would you stand upright or lie flat on the floor? \ud83d\udc47",
+    "title": "Bro Jumped in a Falling Elevator\u2026 \ud83d\uded7\ud83d\udc80",
+    "description": "Every cartoon claims jumping right before a falling elevator hits bottom cancels out a sixty mile per hour crash, except upward legs barely shave two miles an hour off lethal downward speed. See why timing misses completely. #shorts #physics #stickman #science",
+    "tags": [
+      "falling elevator jump",
+      "physics myth",
+      "stickman animation",
+      "shorts",
+      "science"
+    ]
+  },
+  {
+    "id": "foil_microwave_plasma",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_foil_microwave_bw.mp4"
+    ],
+    "thumbnail": "stickman_foil_microwave_thumbnail.jpg",
+    "pinned_comment": "Be honest: have you ever accidentally forgotten a foil wrapper inside a microwave? \u26a1\ud83d\udc47",
+    "title": "Bro Put Foil in a Microwave\u2026 \u26a1\ud83d\udca5",
+    "description": "Leaving sharp crumpled aluminum foil inside a running microwave for five seconds pushes loose electrons straight toward razor-thin tips until surrounding kitchen air breaks down into glowing purple plasma sparks. #shorts #physics #stickman #science",
+    "tags": [
+      "foil in microwave",
+      "microwave plasma",
+      "stickman animation",
+      "shorts",
+      "physics"
+    ]
+  },
+  {
+    "id": "hold_breath_brain_glitch",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_hold_breath_passout_bw.mp4"
+    ],
+    "thumbnail": "stickman_hold_breath_passout_thumbnail.jpg",
+    "pinned_comment": "How many seconds did you reach last time you tried holding your breath underwater? \ud83e\udec1\ud83d\udc47",
+    "title": "Bro Held His Breath Too Long\u2026 \ud83e\udec1\ud83d\udc80",
+    "description": "Trying to hold your breath permanently triggers an automatic brain override well before oxygen runs out, because rising carbon dioxide acid triggers panic alarms that shut down voluntary control and force an instant gasp. #shorts #biology #stickman #science",
+    "tags": [
+      "hold breath pass out",
+      "brain override",
+      "stickman animation",
+      "shorts",
+      "science"
+    ]
+  },
+  {
     "id": "hotel_kettle_danger",
     "visual_style": "bw",
     "contains_synthetic_media": false,
@@ -74,43 +150,6 @@
       "shorts",
       "travel gross facts",
       "comedy"
-    ]
-  },
-  {
-    "id": "nosebleed_tilt_mistake",
-    "contains_synthetic_media": false,
-    "filenames": [
-      "stickman_nosebleed_tilt_viral.mp4"
-    ],
-    "thumbnail": "stickman_nosebleed_tilt_thumbnail.jpg",
-    "pinned_comment": "Be honest: were you told to tilt BACK or lean FORWARD as a kid? \ud83d\ude2c\ud83d\udc47",
-    "title": "Bro Tilted Back With a Nosebleed\u2026 \ud83e\ude78\ud83d\ude2c",
-    "description": "Tipping your chin skyward keeps blood off your hoodie for 10 seconds, while gravity sends something far worse straight into your airway and stomach. Learn the real 10-minute forward pinch fix. #shorts #stickman #medical #firstaid",
-    "tags": [
-      "nosebleed tilt back",
-      "first aid myth",
-      "stickman animation",
-      "shorts",
-      "health",
-      "comedy"
-    ]
-  },
-  {
-    "id": "watermelon_seed_myth",
-    "contains_synthetic_media": true,
-    "filenames": [
-      "stickman_watermelon_seed_viral.mp4"
-    ],
-    "thumbnail": "stickman_watermelon_seed_thumbnail.jpg",
-    "pinned_comment": "Who else genuinely believed a whole watermelon grew in their stomach as a kid? \ud83c\udf49\ud83d\udc47",
-    "title": "Bro Swallowed a Watermelon Seed\u2026 \ud83c\udf49\ud83d\ude33",
-    "description": "Every kid panics after swallowing one black watermelon seed at a summer picnic, waiting seven days to see if green sprouts show up. Follow that tough seed through stomach chemistry in 19 seconds. #shorts #stickman #science #mythbusters",
-    "tags": [
-      "watermelon seed myth",
-      "swallowed watermelon seed",
-      "stickman comedy",
-      "shorts",
-      "science facts"
     ]
   },
   {
@@ -153,22 +192,40 @@
     ]
   },
   {
-    "id": "afterimage_dot_illusion",
-    "visual_style": "bw",
+    "id": "nosebleed_tilt_mistake",
     "contains_synthetic_media": false,
     "filenames": [
-      "stickman_afterimage_dot_bw.mp4"
+      "stickman_nosebleed_tilt_viral.mp4"
     ],
-    "thumbnail": "stickman_afterimage_dot_thumbnail.jpg",
-    "pinned_comment": "Honest test: did the screen flash blue-green or purple for you after staring at the red dot? \ud83d\udc41\ufe0f\ud83d\udc47",
-    "title": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34",
-    "description": "Locking both eyes onto one glowing red circle for ten quiet seconds tires out the color sensors in your retina so hard that white pixels flash bright cyan the instant it vanishes. Try not to blink once. #shorts #illusion #science #stickman",
+    "thumbnail": "stickman_nosebleed_tilt_thumbnail.jpg",
+    "pinned_comment": "Be honest: were you told to tilt BACK or lean FORWARD as a kid? \ud83d\ude2c\ud83d\udc47",
+    "title": "Bro Tilted Back With a Nosebleed\u2026 \ud83e\ude78\ud83d\ude2c",
+    "description": "Tipping your chin skyward keeps blood off your hoodie for 10 seconds, while gravity sends something far worse straight into your airway and stomach. Learn the real 10-minute forward pinch fix. #shorts #stickman #medical #firstaid",
     "tags": [
-      "optical illusion dot",
-      "afterimage trick",
-      "eye illusion",
+      "nosebleed tilt back",
+      "first aid myth",
       "stickman animation",
-      "shorts"
+      "shorts",
+      "health",
+      "comedy"
+    ]
+  },
+  {
+    "id": "watermelon_seed_myth",
+    "contains_synthetic_media": true,
+    "filenames": [
+      "stickman_watermelon_seed_viral.mp4"
+    ],
+    "thumbnail": "stickman_watermelon_seed_thumbnail.jpg",
+    "pinned_comment": "Who else genuinely believed a whole watermelon grew in their stomach as a kid? \ud83c\udf49\ud83d\udc47",
+    "title": "Bro Swallowed a Watermelon Seed\u2026 \ud83c\udf49\ud83d\ude33",
+    "description": "Every kid panics after swallowing one black watermelon seed at a summer picnic, waiting seven days to see if green sprouts show up. Follow that tough seed through stomach chemistry in 19 seconds. #shorts #stickman #science #mythbusters",
+    "tags": [
+      "watermelon seed myth",
+      "swallowed watermelon seed",
+      "stickman comedy",
+      "shorts",
+      "science facts"
     ]
   }
 ]

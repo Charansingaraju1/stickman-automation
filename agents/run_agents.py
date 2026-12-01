@@ -8,6 +8,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from typing import Any
@@ -177,17 +178,21 @@ def call_free_llm(role: str, user_msg: str, token: str | None) -> dict[str, Any]
             "User-Agent": "StickNation-FreeAgents/1.0",
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        return json.loads(body["choices"][0]["message"]["content"])
-    except urllib.error.HTTPError as exc:
-        err_txt = exc.read().decode("utf-8", errors="ignore")
-        low = err_txt.lower()
-        if exc.code == 402 or "billing" in low or "spending" in low:
-            _halt_billing(f"HTTP {exc.code} from {FREE_ENDPOINT}: {err_txt[:160]}")
-        # HTTP 429 on GitHub Models free tier triggers safe deterministic fallback inside run_crew()
-        raise
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            return json.loads(body["choices"][0]["message"]["content"])
+        except urllib.error.HTTPError as exc:
+            err_txt = exc.read().decode("utf-8", errors="ignore")
+            low = err_txt.lower()
+            if exc.code == 402 or "billing" in low or "spending" in low:
+                _halt_billing(f"HTTP {exc.code} from {FREE_ENDPOINT}: {err_txt[:160]}")
+            if exc.code == 429 and attempt == 0:
+                time.sleep(1.5)
+                continue
+            # HTTP 429 on GitHub Models free tier triggers safe deterministic fallback inside run_crew()
+            raise
 
 
 def _line_text(entry: Any) -> str:

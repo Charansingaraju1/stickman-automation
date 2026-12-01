@@ -374,6 +374,7 @@ class StudioEngineTests(unittest.TestCase):
             with (
                 mock.patch.dict(os.environ, {"GITHUB_TOKEN": "dummy-gh-tok"}, clear=False),
                 mock.patch.object(run_agents, "ROOT", pathlib.Path(td)),
+                mock.patch("time.sleep"),
                 mock.patch("urllib.request.urlopen", side_effect=err_429),
             ):
                 res = run_agents.run_crew("hotel_kettle", offline=False, notify=False)
@@ -390,6 +391,18 @@ class StudioEngineTests(unittest.TestCase):
             with self.assertRaises(run_agents.BillingHaltError):
                 run_agents.call_free_llm("script_agent", "test", "dummy-gh-tok")
             self.assertTrue(tg_mock.called)
+
+    def test_custom_props_and_queue_contract(self):
+        from renderers.cloud_short_factory import CLOUD_PROFILES
+
+        stage_txt = (ROOT / "src" / "components" / "StickmanPhysicsStage.tsx").read_text(encoding="utf-8")
+        for kind in ("illusion", "sleep", "microwave", "elevator", "kettle"):
+            self.assertIn(f'"{kind}"', stage_txt)
+
+        for key, prof in CLOUD_PROFILES.items():
+            self.assertLessEqual(len(prof["title"]), 45, f"Title exceeds 45 chars for {key}")
+            self.assertNotIn("#shorts", prof["title"].lower(), f"Remove #shorts from visible title for {key}")
+            self.assertIn("#shorts", prof["description"].lower(), f"Missing #shorts tag in description for {key}")
 
 
 if __name__ == "__main__":

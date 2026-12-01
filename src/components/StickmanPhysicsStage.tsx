@@ -7,6 +7,10 @@ export type PhysicsModuleKind =
   | "space"
   | "anatomy"
   | "illusion"
+  | "sleep"
+  | "microwave"
+  | "elevator"
+  | "kettle"
   | "diagram";
 
 interface StageProps {
@@ -122,6 +126,92 @@ export const StickmanPhysicsStage: React.FC<StageProps> = ({
         <circle cx={0} cy={0} r={8} fill="#FFFFFF" />
         {callout && (
           <text x={0} y={-205} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "sleep") {
+    const jitter = Math.sin(frame * 0.9) * 6;
+    const rise = (frame * 3) % 70;
+    return (
+      <g transform={`translate(${755 + jitter}, 950)`}>
+        <rect x={-75} y={-55} width={150} height={155} rx={18} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <path d="M 75 -20 C 125 -20 125 65 75 65" fill="none" stroke="#000000" strokeWidth={10} />
+        <rect x={-62} y={-15} width={124} height={95} rx={8} fill="#000000" />
+        <path d="M -30 -75 Q -15 -105 -30 -135" fill="none" stroke={accentHex} strokeWidth={7} strokeLinecap="round" transform={`translate(0, ${-rise * 0.25})`} />
+        <path d="M 20 -75 Q 35 -105 20 -135" fill="none" stroke="#000000" strokeWidth={7} strokeLinecap="round" transform={`translate(0, ${-rise * 0.35})`} />
+        <polygon points="0,-165 -26,-115 2,-115 -14,-70 32,-125 4,-125" fill={accentHex} />
+        {callout && (
+          <text x={0} y={-195} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "microwave") {
+    const arc = frame % 10 < 5;
+    return (
+      <g transform="translate(755, 940)">
+        <rect x={-160} y={-105} width={320} height={210} rx={22} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <rect x={-135} y={-75} width={205} height={150} rx={10} fill="#111111" stroke="#000000" strokeWidth={5} />
+        <rect x={85} y={-65} width={52} height={130} rx={8} fill="#E5E7EB" stroke="#000000" strokeWidth={4} />
+        <polygon points="-75,20 -45,-15 -20,10 10,-25 35,25 -15,35" fill="#9CA3AF" stroke="#FFFFFF" strokeWidth={4} />
+        <polyline
+          points={arc ? "-45,-10 -5,-55 25,-15 55,-50" : "-55,-45 -10,-15 15,-55 45,-5"}
+          fill="none"
+          stroke={accentHex}
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {callout && (
+          <text x={0} y={-140} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "elevator") {
+    const dropOffset = (frame * 5) % 90;
+    const shakeX = Math.sin(frame * 1.4) * 5;
+    return (
+      <g transform="translate(755, 920)">
+        <line x1={-125} y1={-220} x2={-125} y2={230} stroke="#000000" strokeWidth={6} strokeDasharray="14 10" />
+        <line x1={125} y1={-220} x2={125} y2={230} stroke="#000000" strokeWidth={6} strokeDasharray="14 10" />
+        <path d="M 0 -220 Q -25 -180 18 -145" fill="none" stroke={accentHex} strokeWidth={7} strokeLinecap="round" />
+        <g transform={`translate(${shakeX}, ${-60 + dropOffset})`}>
+          <rect x={-95} y={-110} width={190} height={220} rx={14} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+          <line x1={0} y1={-110} x2={0} y2={110} stroke="#000000" strokeWidth={5} />
+          <polygon points="-135,-30 -135,55 -155,55 -125,95 -95,55 -115,55 -115,-30" fill={accentHex} />
+        </g>
+        {callout && (
+          <text x={0} y={-245} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "kettle") {
+    const bubbleY = (frame * 3) % 48;
+    return (
+      <g transform="translate(755, 945)">
+        <path d="M -90 -90 L 75 -90 L 95 100 L -105 100 Z" fill="#FFFFFF" stroke="#000000" strokeWidth={8} strokeLinejoin="round" />
+        <path d="M 80 -45 C 135 -45 135 55 88 65" fill="none" stroke="#000000" strokeWidth={10} />
+        <path d="M -92 -40 L -145 -65 L -120 0 Z" fill="#000000" />
+        <rect x={-70} y={55} width={135} height={22} rx={8} fill={accentHex} />
+        <circle cx={-20} cy={35 - bubbleY} r={12} fill="none" stroke={accentHex} strokeWidth={5} />
+        <circle cx={25} cy={45 - ((bubbleY + 22) % 48)} r={10} fill="none" stroke="#000000" strokeWidth={5} />
+        {callout && (
+          <text x={0} y={-130} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
             {callout}
           </text>
         )}
