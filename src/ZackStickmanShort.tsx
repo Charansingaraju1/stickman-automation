@@ -86,7 +86,7 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
           expression={scene.expression}
           walkCycle={localFrame * 0.38}
           scale={1.35}
-          sweat={scene.expression === "panic"}
+          sweat={scene.expression === "panic" || scene.expression === "shock"}
           whiteHead
         />
         <StickmanPhysicsStage
@@ -96,10 +96,13 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
           callout={scene.callout}
         />
         {shockBurst && (
-          <g stroke={scene.accentHex || "#FF3B30"} strokeWidth={6} strokeLinecap="round" opacity={Math.max(0.2, 1 - localFrame / 16)}>
+          <g stroke={scene.accentHex || "#FF3B30"} strokeWidth={6} strokeLinecap="round" opacity={Math.max(0.25, 1 - localFrame / 16)}>
             <line x1={charX - 135} y1={960} x2={charX - 85} y2={985} />
             <line x1={charX - 150} y1={1035} x2={charX - 95} y2={1035} />
             <line x1={charX + 95} y1={965} x2={charX + 145} y2={935} />
+            <line x1={charX + 115} y1={1035} x2={charX + 168} y2={1035} />
+            <line x1={charX - 10} y1={850} x2={charX - 20} y2={900} />
+            <line x1={charX + 55} y1={865} x2={charX + 35} y2={910} />
           </g>
         )}
       </svg>

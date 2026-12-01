@@ -415,6 +415,28 @@ class StudioEngineTests(unittest.TestCase):
         self.assertIn("#reels", cap)
         self.assertIn("#sciencefacts", cap)
 
+    def test_beat_prosody_and_bespoke_props(self):
+        from renderers.short_builder import beat_prosody
+        from renderers.cloud_short_factory import CLOUD_PROFILES, _FX_TO_PHYSICS_MODULE
+
+        self.assertEqual(beat_prosody("alert", "+8%"), ("+11%", "+5Hz"))
+        self.assertEqual(beat_prosody("panic", "+8%"), ("+12%", "+6Hz"))
+        self.assertEqual(beat_prosody("doc", "+8%"), ("+8%", "+0Hz"))
+        self.assertEqual(beat_prosody("loop", "+8%"), ("+10%", "+3Hz"))
+        self.assertEqual(beat_prosody("alert", "bad"), ("+11%", "+5Hz"))
+
+        self.assertEqual(_FX_TO_PHYSICS_MODULE["chill"], "nosebleed")
+        self.assertEqual(_FX_TO_PHYSICS_MODULE["seed"], "seed")
+        self.assertEqual(_FX_TO_PHYSICS_MODULE["pan_fire"], "pan_fire")
+        self.assertEqual(_FX_TO_PHYSICS_MODULE["bubble"], "explosion_safe")
+        self.assertEqual(CLOUD_PROFILES["grease_fire"]["custom_scenes"][0][3], "pan_fire")
+
+        stage_src = pathlib.Path("src/components/StickmanPhysicsStage.tsx").read_text(encoding="utf-8")
+        for kind in ("nosebleed", "seed", "pan_fire"):
+            self.assertIn(f'kind === "{kind}"', stage_src)
+        short_src = pathlib.Path("src/ZackStickmanShort.tsx").read_text(encoding="utf-8")
+        self.assertIn('scene.expression === "shock"', short_src)
+
 
 if __name__ == "__main__":
     unittest.main()

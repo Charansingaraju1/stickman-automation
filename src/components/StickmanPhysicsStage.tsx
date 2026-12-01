@@ -11,6 +11,9 @@ export type PhysicsModuleKind =
   | "microwave"
   | "elevator"
   | "kettle"
+  | "nosebleed"
+  | "seed"
+  | "pan_fire"
   | "diagram";
 
 interface StageProps {
@@ -212,6 +215,98 @@ export const StickmanPhysicsStage: React.FC<StageProps> = ({
         <circle cx={25} cy={45 - ((bubbleY + 22) % 48)} r={10} fill="none" stroke="#000000" strokeWidth={5} />
         {callout && (
           <text x={0} y={-130} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "nosebleed") {
+    const dripY = (frame * 3.5) % 48;
+    const tiltDeg = callout === "LEAN FORWARD" ? 18 : -28;
+    return (
+      <g transform="translate(755, 950)">
+        <g transform={`rotate(${tiltDeg})`}>
+          <circle cx={0} cy={-25} r={58} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+          <path d="M 52 -25 L 74 -15 L 55 -5" fill="#FFFFFF" stroke="#000000" strokeWidth={6} strokeLinejoin="round" />
+          <circle cx={26} cy={-40} r={6} fill="#000000" />
+        </g>
+        <path
+          d={tiltDeg < 0 ? "M 18 -18 Q 2 35 -10 85" : "M 55 -20 L 55 85"}
+          fill="none"
+          stroke={accentHex}
+          strokeWidth={8}
+          strokeDasharray="10 8"
+          strokeLinecap="round"
+        />
+        <circle cx={tiltDeg < 0 ? -4 : 55} cy={12 + dripY} r={11} fill={accentHex} />
+        {tiltDeg < 0 && (
+          <g stroke="#EF4444" strokeWidth={9} strokeLinecap="round">
+            <line x1={-110} y1={-95} x2={-70} y2={-55} />
+            <line x1={-70} y1={-95} x2={-110} y2={-55} />
+          </g>
+        )}
+        {callout && (
+          <text x={0} y={-130} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "seed") {
+    const wave = Math.sin(frame * 0.25) * 10;
+    const bob = Math.sin(frame * 0.18) * 14;
+    return (
+      <g transform="translate(755, 955)">
+        <path
+          d="M -65 -105 C -120 -65 -135 95 -10 110 C 105 120 120 10 55 -40 C 15 -70 15 -105 15 -105"
+          fill="#FFFFFF"
+          stroke="#000000"
+          strokeWidth={8}
+          strokeLinejoin="round"
+        />
+        <path
+          d={`M -90 25 Q -20 ${10 + wave} 78 28 C 72 88 20 104 -10 104 C -70 100 -94 64 -90 25 Z`}
+          fill={accentHex}
+          opacity={0.32}
+        />
+        <g transform={`translate(-8, ${18 + bob}) rotate(-18)`}>
+          <ellipse cx={0} cy={0} rx={16} ry={26} fill="#111111" stroke="#000000" strokeWidth={4} />
+          <circle cx={-4} cy={-6} r={3} fill="#FFFFFF" />
+        </g>
+        {callout && (
+          <text x={0} y={-135} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "pan_fire") {
+    const flare = Math.sin(frame * 0.55) * 18;
+    const dropY = (frame * 5) % 70;
+    return (
+      <g transform="translate(755, 965)">
+        <path
+          d={`M -80 25 C -95 ${-65 - flare} -30 ${-115 + flare} 0 ${-45 - flare} C 25 ${-130 + flare} 85 ${-70 - flare} 70 25 Z`}
+          fill={accentHex}
+          opacity={0.85}
+        />
+        <path
+          d={`M -45 25 C -50 -25 -10 ${-60 - flare} 10 -15 C 35 -55 55 -20 45 25 Z`}
+          fill="#FFFFFF"
+          stroke="#000000"
+          strokeWidth={4}
+        />
+        <rect x={-105} y={25} width={190} height={38} rx={10} fill="#111111" stroke="#000000" strokeWidth={6} />
+        <line x1={85} y1={40} x2={155} y2={25} stroke="#000000" strokeWidth={12} strokeLinecap="round" />
+        <circle cx={-10} cy={-75 + dropY} r={8} fill="#2563EB" />
+        {callout && (
+          <text x={0} y={-145} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
             {callout}
           </text>
         )}

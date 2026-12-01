@@ -299,14 +299,14 @@ async def synthesize_master_audio(short_key, lines, cfg, work_dir):
 
     voice = cfg.get("voice") or DEFAULT_VOICES[cfg["seed"] % len(DEFAULT_VOICES)]
     rate = cfg.get("voice_rate", "+8%")
-    pitch = "+0Hz"
 
     for idx, (_spk, text, scene_id, mode, gap, rcol, rtxt) in enumerate(lines):
         mp3_p = os.path.join(work_dir, f"line_{idx:02d}.mp3")
         wav_p = os.path.join(work_dir, f"line_{idx:02d}.wav")
+        line_rate, line_pitch = beat_prosody(mode, rate)
 
-        print(f"  Synthesizing Line {idx} ({voice}): {text}")
-        raw_words = await synth_line(text, voice, rate, pitch, mp3_p)
+        print(f"  Synthesizing Line {idx} ({voice}, {line_rate}/{line_pitch}): {text}")
+        raw_words = await synth_line(text, voice, line_rate, line_pitch, mp3_p)
         await asyncio.sleep(0.08)
 
         subprocess.run(["ffmpeg", "-y", "-i", mp3_p, "-ar", str(SR), "-ac", "1", wav_p], check=True, capture_output=True)
@@ -465,6 +465,25 @@ async def render_short(short_key):
     mb = os.path.getsize(final_mp4) / (1024 * 1024)
     print(f"SUCCESS [{short_key}]: {final_mp4} ({mb:.2f} MB, {dur_out}s)")
     return final_mp4
+
+
+_BEAT_PROSODY = {
+    "alert": (3, "+5Hz"),
+    "panic": (4, "+6Hz"),
+    "loop": (2, "+3Hz"),
+    "doc": (0, "+0Hz"),
+}
+
+
+def beat_prosody(mode: str, base_rate: str = "+8%") -> tuple[str, str]:
+    """Return EdgeTTS (rate, pitch) tuned per story beat to eliminate flat TTS monotony."""
+    try:
+        base_pct = int(str(base_rate).strip().rstrip("%") or "8")
+    except ValueError:
+        base_pct = 8
+    delta, pitch = _BEAT_PROSODY.get(mode, (0, "+0Hz"))
+    pct = max(0, min(24, base_pct + delta))
+    return f"+{pct}%", pitch
 
 
 async def main():
