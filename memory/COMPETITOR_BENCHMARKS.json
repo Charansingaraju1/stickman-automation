@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-11-29T08:49:03.671733+00:00",
+  "fetched_at_utc": "2026-12-01T08:15:11.776678+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 29900000,
-      "median_recent_views": 3452372,
-      "median_short_duration_sec": 38,
+      "median_recent_views": 3124915,
+      "median_short_duration_sec": 31,
       "sample_titles": [
-        "How Gamers Ruined A Virtual Funeral \ud83d\ude22",
-        "Trapped In A Car With No Brakes \ud83d\ude31",
-        "How Your Eyes Trick You Into Eating More \ud83e\udd28",
-        "The Dog That Didn't Growl \ud83e\udd10 (murder mystery)",
-        "How The Cheerleader Effect Works \ud83d\ude2e"
+        "How Doctors Preserve Removed Skull Bone \ud83e\udd14",
+        "She Poisoned Her Opponent With Mercury \ud83d\ude31",
+        "How Chainsaw Protective Pants Work \ud83e\udd14",
+        "The Reflection \ud83d\ude28 (fiction)",
+        "Why Half-Done Tasks Stay In Your Mind \ud83d\ude2e"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 2390192,
+      "median_recent_views": 2704569,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "I Can Only See It When I Look AWAY",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 521516,
+      "median_recent_views": 525698,
       "median_short_duration_sec": 35,
       "sample_titles": [
         "We Used To Have No Idea How Sight Worked",

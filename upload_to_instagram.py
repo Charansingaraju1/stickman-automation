@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -53,6 +54,12 @@ def _graph_req(path: str, token: str, params: dict | None = None, post: bool = F
     return {}
 
 
+def build_ig_caption(item: dict) -> str:
+    clean_title = re.sub(r"\s*#shorts\b", "", str(item.get("title", "")), flags=re.IGNORECASE).strip()
+    clean_desc = re.sub(r"\s*#shorts\b", "", str(item.get("description", "")), flags=re.IGNORECASE).strip()
+    return f"{clean_title}\n\n{clean_desc}\n\n#reels #stickman #sciencefacts #weirdscience #physics #animation"[:2150]
+
+
 def upload_next_reel(dry_run: bool = False) -> dict | None:
     token, ig_id = _load_env_fallback()
     if not token:
@@ -70,7 +77,7 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             continue
 
         video_url = f"{RAW_BASE}/{urllib.parse.quote(fname)}"
-        caption = f"{item['title']}\n\n{item['description']}\n\n#reels #stickman #science #shorts"[:2150]
+        caption = build_ig_caption(item)
         head_req = urllib.request.Request(video_url, method="HEAD", headers={"User-Agent": "StickNation-IG/1.0"})
         with urllib.request.urlopen(head_req, timeout=15) as r:
             if r.status != 200:
@@ -100,6 +107,11 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             raise TimeoutError(f"IG media container timed out: {cid}")
 
         pub = _graph_req(f"{ig_id}/media_publish", token, {"creation_id": cid}, post=True)
+        if item.get("pinned_comment") and pub.get("id"):
+            try:
+                _graph_req(f"{pub['id']}/comments", token, {"message": item["pinned_comment"]}, post=True)
+            except Exception as cmt_err:
+                print(f"IG_COMMENT_WARN: {cmt_err}")
         posted.append(item["id"])
         IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
         send_telegram_alert(

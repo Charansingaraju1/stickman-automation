@@ -404,6 +404,17 @@ class StudioEngineTests(unittest.TestCase):
             self.assertNotIn("#shorts", prof["title"].lower(), f"Remove #shorts from visible title for {key}")
             self.assertIn("#shorts", prof["description"].lower(), f"Missing #shorts tag in description for {key}")
 
+    def test_instagram_native_packaging_strips_shorts_tag(self):
+        import upload_to_instagram as ig_up
+
+        cap = ig_up.build_ig_caption({
+            "title": "Bro Mixed Bleach And Vinegar… 🧪💀 #shorts",
+            "description": "Mixing bottles creates fumes. #shorts #stickman",
+        })
+        self.assertNotIn("#shorts", cap.lower())
+        self.assertIn("#reels", cap)
+        self.assertIn("#sciencefacts", cap)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -98,6 +98,17 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "4-0fHQgRcRo",
+      "title": "Bro Mixed Bleach And Vinegar\u2026 \ud83e\uddea\ud83d\udc80 #shorts",
+      "published_at": "2026-11-30T15:20:22Z",
+      "duration_sec": 18,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 258,
+      "likes_v3": 1,
+      "comments_v3": 1
+    },
+    {
       "video_id": "rMFGRzAEFzc",
       "title": "Bro Thought It Was Just A Harmless Soda Trick\u2026 \ud83e\udd64\ud83d\udc80 #shorts",
       "published_at": "2026-11-28T11:11:58Z",
@@ -126,7 +137,7 @@
       "duration_sec": 31,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 156,
+      "views_v3": 158,
       "likes_v3": 5,
       "comments_v3": 0
     },
@@ -224,10 +235,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 1233,
-    "video_count": 11
+    "total_views": 1492,
+    "video_count": 12
   },
-  "last_synced_utc": "2026-11-30T12:07:31.393041+00:00",
+  "last_synced_utc": "2026-12-01T08:14:58.881425+00:00",
   "daily_quota": {
     "date": "2026-11-30",
     "used": 1700
