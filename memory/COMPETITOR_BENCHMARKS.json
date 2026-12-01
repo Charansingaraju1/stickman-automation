@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-01T08:15:11.776678+00:00",
+  "fetched_at_utc": "2026-12-01T19:48:08.833839+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 29900000,
-      "median_recent_views": 3124915,
-      "median_short_duration_sec": 31,
+      "median_recent_views": 2503909,
+      "median_short_duration_sec": 33,
       "sample_titles": [
+        "How A Stick Reveals Earth\u2019s Shape \ud83e\udd14",
+        "They Left A Corpse In The Supermarket \ud83d\ude28",
+        "Why Denmark Grew A Forest For Warships \ud83e\udd14",
         "How Doctors Preserve Removed Skull Bone \ud83e\udd14",
-        "She Poisoned Her Opponent With Mercury \ud83d\ude31",
-        "How Chainsaw Protective Pants Work \ud83e\udd14",
-        "The Reflection \ud83d\ude28 (fiction)",
-        "Why Half-Done Tasks Stay In Your Mind \ud83d\ude2e"
+        "She Poisoned Her Opponent With Mercury \ud83d\ude31"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 2704569,
+      "median_recent_views": 2754687,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "I Can Only See It When I Look AWAY",
@@ -38,14 +38,14 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 525698,
-      "median_short_duration_sec": 35,
+      "median_recent_views": 526577,
+      "median_short_duration_sec": 44,
       "sample_titles": [
+        "Guitar Harmonics are WEIRD",
         "We Used To Have No Idea How Sight Worked",
         "What if We Can't Detect Dark Matter?",
         "Why do hot objects glow?",
-        "What if you try to sandwich a cube between two portals?",
-        "The Wavy Window Paradox"
+        "What if you try to sandwich a cube between two portals?"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
