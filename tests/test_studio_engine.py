@@ -345,6 +345,52 @@ class StudioEngineTests(unittest.TestCase):
             if item["id"] not in uploaded:
                 yt_up.validate_ypp_compliance(item, uploaded)
 
+    def test_worker_dispatch_and_rate_limit_fallback(self):
+        import io
+        import os
+        import subprocess
+        import urllib.error
+        import agents.run_agents as run_agents
+
+        worker_js = ROOT / "cloudflare_worker" / "worker.js"
+        js_check = (
+            "import { pathToFileURL } from 'url';"
+            "const m = await import(pathToFileURL(process.argv[1]).href);"
+            "if (m.parseViewNum('1.2K views') !== 1200) process.exit(2);"
+            "const r = await m.dispatchWorkflow({}, 'daily_shorts.yml', 'Upload');"
+            "if (!r.includes('GH_TOKEN') || !r.includes('01:00')) process.exit(3);"
+        )
+        proc = subprocess.run(
+            ["node", "--input-type=module", "-e", js_check, str(worker_js)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+
+        err_429 = urllib.error.HTTPError(
+            run_agents.FREE_ENDPOINT, 429, "Too Many Requests", {}, io.BytesIO(b"rate limit")
+        )
+        with tempfile.TemporaryDirectory() as td:
+            with (
+                mock.patch.dict(os.environ, {"GITHUB_TOKEN": "dummy-gh-tok"}, clear=False),
+                mock.patch.object(run_agents, "ROOT", pathlib.Path(td)),
+                mock.patch("urllib.request.urlopen", side_effect=err_429),
+            ):
+                res = run_agents.run_crew("hotel_kettle", offline=False, notify=False)
+                self.assertTrue(res["approved"])
+                self.assertEqual(res["verdict"], "VERDICT: PASS")
+
+        err_402 = urllib.error.HTTPError(
+            run_agents.FREE_ENDPOINT, 402, "Payment Required", {}, io.BytesIO(b"billing required")
+        )
+        with (
+            mock.patch.object(run_agents, "send_telegram_alert") as tg_mock,
+            mock.patch("urllib.request.urlopen", side_effect=err_402),
+        ):
+            with self.assertRaises(run_agents.BillingHaltError):
+                run_agents.call_free_llm("script_agent", "test", "dummy-gh-tok")
+            self.assertTrue(tg_mock.called)
+
 
 if __name__ == "__main__":
     unittest.main()

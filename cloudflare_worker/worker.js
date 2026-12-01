@@ -152,9 +152,9 @@ function buildAgents(d) {
       tier: 'Core 5 Production Agents',
       id: 'script_agent',
       name: '2. Scriptwriter',
-      badge: '20-28s Hooks',
-      summary: 'Writes 20–28s open-loop stickman hooks, <=38-char titles, and tight visual beats.',
-      now: 'Applying 100-point topic scoring and character-first 0-2s openings with zero medical jargon.',
+      badge: '17-28s Hooks',
+      summary: 'Writes 17–28s open-loop stickman hooks, curiosity #shorts titles, and plain US beats.',
+      now: 'Applying 100-point topic scoring, live US Category-28 trends, and character-first 0-2s openings with zero medical jargon.',
       past: ['Top Short performer: ' + topTitle + '.'],
       why: 'Prevents early swipes and mid-video 0:05-0:08 anatomy drop-offs.'
     },
@@ -173,10 +173,10 @@ function buildAgents(d) {
       id: 'publisher',
       name: '4. Publisher',
       badge: readyCnt ? readyCnt + ' Queued' : 'Queue Clear',
-      summary: 'Runs YPP compliance checks, de-duplicates uploads, and publishes at US peak slots.',
-      now: 'Holding ' + readyCnt + ' queued Shorts behind AUTO_PUBLISH_ENABLED safety gate (' + lastRun + ').',
+      summary: 'Runs pre-upload FFprobe QC, YPP compliance checks, and publishes at US peak slots (01:00 & 17:00 UTC).',
+      now: 'Monitoring ' + readyCnt + ' ready Shorts for live US schedule slots (' + lastRun + ').',
       past: ['Published ' + uploaded.length + ' Shorts tracked in uploaded_history.json.'],
-      why: 'Prevents duplicate templates, thin descriptions, and accidental unapproved uploads.'
+      why: 'Prevents duplicate templates, thin descriptions, and silent/corrupt uploads.'
     },
     {
       tier: 'Core 5 Production Agents',
@@ -419,11 +419,10 @@ async function fetchGitHubQueue(env) {
     ghHeaders["Authorization"] = `Bearer ${env.GH_TOKEN}`;
   }
   const rawBust = Date.now();
-  const [histRes, queueRes, pyRes, vidsRes, runsRes, commitsRes] = await Promise.all([
+  const [histRes, queueRes, pyRes, runsRes, commitsRes] = await Promise.all([
     fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/uploaded_history.json?t=${rawBust}`),
     fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/cloud_queue.json?t=${rawBust}`),
     fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/upload_to_youtube.py?t=${rawBust}`),
-    fetch(`https://api.github.com/repos/${GH_REPO}/contents/videos`, { headers: ghHeaders }),
     fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=8`, { headers: ghHeaders }),
     fetch(`https://api.github.com/repos/${GH_REPO}/commits?per_page=8`, { headers: ghHeaders })
   ]);
@@ -431,26 +430,35 @@ async function fetchGitHubQueue(env) {
   const uploaded = histRes.ok ? await histRes.json() : [];
   const cloudQueue = queueRes.ok ? await queueRes.json() : [];
   const pyText = pyRes.ok ? await pyRes.text() : "";
-  const videoFiles = vidsRes.ok ? (await vidsRes.json()).map(f => f.name) : [];
   const runsJson = runsRes.ok ? await runsRes.json() : {};
   const lastRun = runsJson.workflow_runs?.[0] || null;
 
   const seenIds = new Set();
-  const queueItems = [];
+  const rawItems = [];
   const blockRegex = /\{\s*"id":\s*"([^"]+)"[\s\S]*?"filenames":\s*\[([^\]]+)\][\s\S]*?"title":\s*"([^"]+)"/g;
   let bm;
   while ((bm = blockRegex.exec(pyText)) !== null) {
     const id = bm[1];
     seenIds.add(id);
     const files = [...bm[2].matchAll(/"([^"]+)"/g)].map(x => x[1]);
-    queueItems.push({ id, files, title: bm[3], isUploaded: uploaded.includes(id), hasFile: files.some(fn => videoFiles.includes(fn)) });
+    rawItems.push({ id, files, title: bm[3], isUploaded: uploaded.includes(id) });
   }
   for (const q of (Array.isArray(cloudQueue) ? cloudQueue : [])) {
     if (!q?.id || seenIds.has(q.id)) continue;
     seenIds.add(q.id);
-    const files = q.filenames || [];
-    queueItems.push({ id: q.id, files, title: q.title, isUploaded: uploaded.includes(q.id), hasFile: files.some(fn => videoFiles.includes(fn)) });
+    rawItems.push({ id: q.id, files: q.filenames || [], title: q.title, isUploaded: uploaded.includes(q.id) });
   }
+
+  // Verify un-uploaded MP4 presence via CDN raw HEAD checks (immune to 60/hr GitHub REST API rate limits)
+  const queueItems = await Promise.all(rawItems.map(async (item) => {
+    if (item.isUploaded || !item.files.length) return { ...item, hasFile: item.isUploaded };
+    const checks = await Promise.all(item.files.map(fn =>
+      fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/videos/${encodeURIComponent(fn)}?t=${rawBust}`, { method: "HEAD" })
+        .then(r => r.ok)
+        .catch(() => false)
+    ));
+    return { ...item, hasFile: checks.some(Boolean) };
+  }));
 
   const readyOnDeck = queueItems.filter(q => !q.isUploaded && q.hasFile);
   const pendingRender = queueItems.filter(q => !q.isUploaded && !q.hasFile);
@@ -484,7 +492,27 @@ function buildDashHtml(yt, gh) {
   return msg;
 }
 
-export { buildWebDashboardHtml, parseViewNum };
+async function dispatchWorkflow(env, workflowFile, label) {
+  if (!env?.GH_TOKEN) {
+    return `⚠️ Missing Cloudflare secret <code>GH_TOKEN</code> for manual Telegram dispatches.\n\n` +
+      `• <b>Good news:</b> Your scheduled uploads (<code>01:00</code> &amp; <code>17:00 UTC</code>) still run automatically on GitHub.\n` +
+      `• To enable <code>/upload</code>, add a fine-grained GitHub token (<i>Actions: Read &amp; Write</i>) as <code>GH_TOKEN</code> in Cloudflare Worker Settings -> Variables and Secrets.`;
+  }
+  const ghResp = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/${workflowFile}/dispatches`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.GH_TOKEN}`,
+      "Accept": "application/vnd.github.v3+json",
+      "User-Agent": "StickNation-Cloudflare-Bot"
+    },
+    body: JSON.stringify({ ref: "main" })
+  });
+  return ghResp.status === 204
+    ? `🚀 <b>${esc(label)} Dispatched!</b>`
+    : `⚠️ <b>GitHub Dispatch (${esc(workflowFile)}) returned status ${ghResp.status}.</b>`;
+}
+
+export { buildWebDashboardHtml, dispatchWorkflow, parseViewNum };
 
 export default {
   async fetch(request, env) {
@@ -534,24 +562,15 @@ export default {
         replyHtml = `🎥 <b>LIVE YOUTUBE SHORTS (${esc(yt.subscribers)} | ${esc(yt.channelTotalViews)})</b>\n` +
           yt.shorts.map((s, i) => `${i + 1}. <a href="https://youtube.com/shorts/${s.id}">${esc(s.title)}</a> — <b>${esc(s.viewsText)}</b>`).join("\n");
       } else if (lower.startsWith("/upload") || lower === "upload") {
-        if (!env?.GH_TOKEN) {
-          replyHtml = `⚠️ Configure Cloudflare secret <code>GH_TOKEN</code> before triggering dispatches.`;
-        } else {
-          const ghResp = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/daily_shorts.yml/dispatches`, {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${env.GH_TOKEN}`,
-              "Accept": "application/vnd.github.v3+json",
-              "User-Agent": "StickNation-Cloudflare-Bot"
-            },
-            body: JSON.stringify({ ref: "main" })
-          });
-          replyHtml = ghResp.status === 204
-            ? `🚀 <b>Cloud Upload Dispatched to YouTube!</b>`
-            : `⚠️ <b>GitHub Dispatch returned status ${ghResp.status}.</b>`;
-        }
+        replyHtml = await dispatchWorkflow(env, "daily_shorts.yml", "Cloud Upload (YouTube + IG)");
+      } else if (lower.startsWith("/sync") || lower === "sync") {
+        replyHtml = await dispatchWorkflow(env, "analytics_sync.yml", "Analytics & Growth Sync");
+      } else if (lower.startsWith("/stock") || lower === "stock") {
+        replyHtml = await dispatchWorkflow(env, "cloud_auto_stock.yml", "B&W Short Factory");
+      } else if (lower.startsWith("/agents") || lower === "agents") {
+        replyHtml = await dispatchWorkflow(env, "agents_pipeline.yml", "7-Agent Crew + Self-Test");
       } else {
-        replyHtml = `🤖 <b>StickNation Cloud Assistant</b>\n• /dash\n• /videos\n• /status\n• /upload`;
+        replyHtml = `🤖 <b>StickNation Cloud Assistant</b>\n• /dash — Channel &amp; queue dashboard\n• /videos — Live YouTube Shorts\n• /status — System &amp; cron status\n• /upload — Trigger YouTube + IG upload\n• /sync — Pull Analytics v2 &amp; growth report\n• /stock — Build next B&amp;W Short in cloud\n• /agents — Run self-test + daily brief`;
       }
 
       await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {

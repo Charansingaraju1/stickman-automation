@@ -52,3 +52,13 @@ jobs:
           git add videos/*.mp4 || true
           git commit -m "feat(cloud-render): publish newly rendered short [skip ci]" || echo "No changes to commit"
           git push || echo "Push skipped"
+
+      - name: Notify Failure on Telegram
+        if: failure() && env.TELEGRAM_BOT_TOKEN != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ render_short.yml failed on ${{ github.ref }} (run ${{ github.run_id }})" || true

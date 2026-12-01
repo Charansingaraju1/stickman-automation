@@ -183,8 +183,10 @@ def call_free_llm(role: str, user_msg: str, token: str | None) -> dict[str, Any]
         return json.loads(body["choices"][0]["message"]["content"])
     except urllib.error.HTTPError as exc:
         err_txt = exc.read().decode("utf-8", errors="ignore")
-        if exc.code in (402, 429) or "billing" in err_txt.lower() or "quota" in err_txt.lower():
+        low = err_txt.lower()
+        if exc.code == 402 or "billing" in low or "spending" in low:
             _halt_billing(f"HTTP {exc.code} from {FREE_ENDPOINT}: {err_txt[:160]}")
+        # HTTP 429 on GitHub Models free tier triggers safe deterministic fallback inside run_crew()
         raise
 
 
