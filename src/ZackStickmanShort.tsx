@@ -47,9 +47,11 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
   const scene = scenes[activeIdx];
   const localFrame = Math.max(0, Math.round((t - scene.startSec) * fps));
   const pop = spring({ frame: localFrame, fps, config: { damping: 14, stiffness: 220 } });
-  const zoom = interpolate(pop, [0, 1], [1.0, scene.cameraZoom ?? 1.08]);
+  const targetZoom = activeIdx === 0 ? Math.max(1.15, scene.cameraZoom ?? 1.08) : (scene.cameraZoom ?? 1.08);
+  const zoom = interpolate(pop, [0, 1], [1.0, targetZoom]);
   const panY = scene.cameraPanY ?? 0;
   const charX = activeIdx === 0 ? interpolate(localFrame, [0, 16], [190, 380], { extrapolateRight: "clamp" }) : 380;
+  const shockBurst = activeIdx === 0 && localFrame < 16;
 
   const activeWords = React.useMemo(() => {
     const out: VectorWordTiming[][] = [];
@@ -93,6 +95,13 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
           accentHex={scene.accentHex || "#FF3B30"}
           callout={scene.callout}
         />
+        {shockBurst && (
+          <g stroke={scene.accentHex || "#FF3B30"} strokeWidth={6} strokeLinecap="round" opacity={Math.max(0.2, 1 - localFrame / 16)}>
+            <line x1={charX - 135} y1={960} x2={charX - 85} y2={985} />
+            <line x1={charX - 150} y1={1035} x2={charX - 95} y2={1035} />
+            <line x1={charX + 95} y1={965} x2={charX + 145} y2={935} />
+          </g>
+        )}
       </svg>
 
       {scene.label && (

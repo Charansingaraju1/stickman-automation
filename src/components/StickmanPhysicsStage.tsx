@@ -6,6 +6,7 @@ export type PhysicsModuleKind =
   | "explosion_safe"
   | "space"
   | "anatomy"
+  | "illusion"
   | "diagram";
 
 interface StageProps {
@@ -104,6 +105,23 @@ export const StickmanPhysicsStage: React.FC<StageProps> = ({
         <ellipse cx={55} cy={35} rx={44 * pulse} ry={85 * pulse} fill={accentHex} fillOpacity={0.28} stroke={accentHex} strokeWidth={8} />
         {callout && (
           <text x={0} y={160} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={28} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "illusion") {
+    const ringR = 140 - ((frame * 2.5) % 95);
+    return (
+      <g transform="translate(755, 920)">
+        <rect x={-165} y={-165} width={330} height={330} rx={28} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <circle cx={0} cy={0} r={ringR} fill="none" stroke="#000000" strokeWidth={5} strokeDasharray="12 10" opacity={0.55} />
+        <circle cx={0} cy={0} r={44} fill={accentHex} stroke="#000000" strokeWidth={6} />
+        <circle cx={0} cy={0} r={8} fill="#FFFFFF" />
+        {callout && (
+          <text x={0} y={-205} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
             {callout}
           </text>
         )}

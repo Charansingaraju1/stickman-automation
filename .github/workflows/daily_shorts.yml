@@ -2,8 +2,8 @@ name: Daily Automated YouTube Shorts
 
 on:
   schedule:
-    # Section 17 US audience test slots: 01:00 UTC (8 PM prev EST / 6:30 AM IST) & 17:00 UTC (12 PM EST / 10:30 PM IST)
-    - cron: '0 1 * * *'
+    # Calibration cadence (1/day US peak 17:00 UTC = 10:30 PM IST) while iterating Viewed% >= 65%; uncomment 01:00 UTC to restore 2/day
+    # - cron: '0 1 * * *'
     - cron: '0 17 * * *'
   workflow_dispatch: # Allows manual 1-click trigger anytime from GitHub UI
 

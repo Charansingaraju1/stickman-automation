@@ -293,7 +293,8 @@ async def synthesize_master_audio(short_key, lines, cfg, work_dir):
     audio_chunks = []
     scene_starts = []
     ref_intervals = []
-    cursor = 0.03
+    # Trigger 0.02s crunch/boom foley slightly before 0.20s EdgeTTS voice onset for instant scroll-stop impact
+    cursor = 0.20
     audio_chunks.append(np.zeros(int(cursor * SR), dtype=np.float32))
 
     voice = cfg.get("voice") or DEFAULT_VOICES[cfg["seed"] % len(DEFAULT_VOICES)]

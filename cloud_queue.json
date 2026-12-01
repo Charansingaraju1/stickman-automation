@@ -151,5 +151,24 @@
       "shorts",
       "fire safety"
     ]
+  },
+  {
+    "id": "afterimage_dot_illusion",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_afterimage_dot_bw.mp4"
+    ],
+    "thumbnail": "stickman_afterimage_dot_thumbnail.jpg",
+    "pinned_comment": "Honest test: did the screen flash blue-green or purple for you after staring at the red dot? \ud83d\udc41\ufe0f\ud83d\udc47",
+    "title": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34",
+    "description": "Locking both eyes onto one glowing red circle for ten quiet seconds tires out the color sensors in your retina so hard that white pixels flash bright cyan the instant it vanishes. Try not to blink once. #shorts #illusion #science #stickman",
+    "tags": [
+      "optical illusion dot",
+      "afterimage trick",
+      "eye illusion",
+      "stickman animation",
+      "shorts"
+    ]
   }
 ]
