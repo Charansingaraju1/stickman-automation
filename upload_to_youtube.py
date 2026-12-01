@@ -136,8 +136,6 @@ def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None):
 
 
 def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False, publish_at=None, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw", queue_id=None):
-    from googleapiclient.http import MediaFileUpload
-
     if not os.path.exists(file_path) or os.path.getsize(file_path) < 10_000:
         raise ValueError(f"Video file missing or corrupt (<10KB): {file_path}")
     file_sha = _file_sha256(file_path)
@@ -148,6 +146,8 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
         prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {}
         if prev.get("state") == "published" and prev.get("video_id"):
             raise RuntimeError(f"Idempotency Block: '{queue_id}' already published as {prev['video_id']}")
+
+    from googleapiclient.http import MediaFileUpload
 
     youtube = get_authenticated_service()
     if expected_channel_id:
