@@ -1,0 +1,57 @@
+name: Daily Instagram Reels Catch-Up ($0)
+
+on:
+  schedule:
+    # Second daily IG slot (02:00 UTC = 7:30 AM IST / 9 PM prev EST) alongside 17:00 UTC in daily_shorts.yml
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ig-reels-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish_reel:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+
+      - name: Cross-Post Next Reel on Instagram (@stick_man_nation)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID || '17841451949000745' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python upload_to_instagram.py
+
+      - name: Commit Updated Instagram History
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add ig_uploaded_history.json || true
+          git commit -m "chore(ig): record published Reel in history [skip ci]" || echo "No changes to commit"
+          git push || echo "Push skipped"
+
+      - name: Notify Failure on Telegram
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] && curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ ig_reels.yml failed on ${{ github.ref }} (run ${{ github.run_id }})" || true

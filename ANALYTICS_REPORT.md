@@ -1,13 +1,13 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-01T08:15:11.798256+00:00
+- **Generated (UTC):** 2026-12-01T08:28:03.781565+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
-- **Published Queue IDs Recorded:** `10`
-- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `10` (`afterimage_dot_illusion, stay_awake_72h, elevator_jump_physics, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano`)
-- **Upload Stagnation Check:** `HIGH` (16.9h since last upload; TEMPLATE_FATIGUE: 3 recent uploads used 'Why You Should NEVER'/'Never' titles.)
+- **Published Queue IDs Recorded:** `11`
+- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `9` (`stay_awake_72h, elevator_jump_physics, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano, nosebleed_tilt_mistake`)
+- **Upload Stagnation Check:** `HIGH` (0.1h since last upload; TEMPLATE_FATIGUE: 2 recent uploads used 'Why You Should NEVER'/'Never' titles.)
 - **Legacy Compilation Auto-Publish:** Blocked by YPP Inauthentic Content guard (`compile_longform.py` `--allow-legacy-stitch` required)
 
 ## 2. Channel Performance & Audience Mix
