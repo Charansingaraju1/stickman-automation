@@ -128,9 +128,10 @@ const Matte3DStickman: React.FC<{
   localFrame: number;
   shock?: boolean;
 }> = ({ pose, localFrame, shock = false }) => {
-  const headBob = Math.sin(localFrame * 0.35) * 10;
-  const lean = pose === "charge" || pose === "kneel" ? 14 : 0;
+  const headBob = Math.sin(localFrame * 0.35) * 14;
+  const lean = (pose === "charge" || pose === "kneel" ? 14 : 0) + Math.sin(localFrame * 0.25) * 3.5;
   const armUp = pose === "pull_door" || pose === "look_up" || shock;
+  const wave = Math.sin(localFrame * 0.42) * 26;
 
   return (
     <g transform={`translate(540, ${1140 + headBob}) rotate(${lean})`}>
@@ -156,7 +157,7 @@ const Matte3DStickman: React.FC<{
 
       {/* Arms */}
       <path
-        d={armUp ? "M-38 -310 L-105 -250 L-85 -190" : "M-38 -310 L-82 -215 L-65 -140"}
+        d={armUp ? `M-38 -310 L-105 ${-250 + wave * 0.5} L-85 ${-190 + wave}` : `M-38 -310 L-82 ${-215 + wave * 0.5} L-65 ${-140 + wave}`}
         fill="none"
         stroke="url(#stick3dLimb)"
         strokeWidth={30}
@@ -164,7 +165,7 @@ const Matte3DStickman: React.FC<{
         strokeLinejoin="round"
       />
       <path
-        d={armUp ? "M38 -310 L118 -275 L92 -215" : "M38 -310 L82 -215 L65 -140"}
+        d={armUp ? `M38 -310 L118 ${-275 - wave * 0.5} L92 ${-215 - wave}` : `M38 -310 L82 ${-215 - wave * 0.5} L65 ${-140 - wave}`}
         fill="none"
         stroke="url(#stick3dLimb)"
         strokeWidth={30}

@@ -2092,6 +2092,118 @@
         ]
       ],
       "note": "Studio 'Viewed vs Swiped Away' not directly exposed in Analytics API v2."
+    },
+    {
+      "recorded_at": "2026-12-01",
+      "source": "youtube_studio_ui_paste_by_owner",
+      "lifetime_views": 1237,
+      "AskStudio_findings": {
+        "winning_formula_YMyQIyYzmb8": "0:00-0:02 3D stickman actively putting object to mouth + first-person thought + instant visual shock + 97.1% Shorts feed",
+        "failure_mode_4_0fHQgRcRo": "Static character for first 4s on dark background during narrator PSA ('Stop scrubbing...') dropped Viewed % to 32.3%",
+        "title_rule": "Shift from 'Why You Should NEVER...' (high search, lower 39-44% Viewed) to <45-char 'Bro...' story hooks without '#shorts' in visible title"
+      },
+      "videos": [
+        {
+          "video_id": "YMyQIyYzmb8",
+          "title": "Bro Thought It Was a Mint\u2026 \ud83d\ude31\ud83d\udc80 #shorts",
+          "duration_sec": 34,
+          "views": 474,
+          "engaged_views": 230,
+          "stayed_to_watch_pct": 52.4,
+          "swiped_away_pct": 47.6,
+          "avg_percentage_viewed_pct": 60.9,
+          "avd_sec": 20,
+          "shorts_feed_pct": 97.1,
+          "subs_gained": 1,
+          "retention_note": "Drop 0:05 (-12.6% as explanation starts); flat hold 0:00-0:01 at 127%"
+        },
+        {
+          "video_id": "4-0fHQgRcRo",
+          "title": "Bro Mixed Bleach And Vinegar\u2026 \ud83e\uddea\ud83d\udc80 #shorts",
+          "duration_sec": 18,
+          "views": 258,
+          "engaged_views": 76,
+          "stayed_to_watch_pct": 32.3,
+          "swiped_away_pct": 67.7,
+          "avg_percentage_viewed_pct": 62.7,
+          "avd_sec": 11,
+          "shorts_feed_pct": 94.2,
+          "subs_gained": 0,
+          "retention_note": "Static opening 4s during narrator PSA hurt 0-2s swipe retention"
+        },
+        {
+          "video_id": "rMFGRzAEFzc",
+          "title": "Bro Thought It Was Just A Harmless Soda Trick\u2026 \ud83e\udd64\ud83d\udc80 #shorts",
+          "duration_sec": 20,
+          "views": 10,
+          "engaged_views": 5,
+          "stayed_to_watch_pct": 62.5,
+          "swiped_away_pct": 37.5,
+          "avg_percentage_viewed_pct": 55.2,
+          "avd_sec": 11,
+          "shorts_feed_pct": 0.0,
+          "search_pct": 80.0,
+          "subs_gained": 0
+        },
+        {
+          "video_id": "P02Qlwz36F0",
+          "title": "Why You Should NEVER Eat Bread for a Fish Bone \ud83e\uddb4\ud83d\ude31 #shorts",
+          "duration_sec": 30,
+          "views": 40,
+          "engaged_views": 20,
+          "stayed_to_watch_pct": 52.6,
+          "swiped_away_pct": 47.4,
+          "avg_percentage_viewed_pct": 55.6,
+          "avd_sec": 16,
+          "shorts_feed_pct": 97.5,
+          "subs_gained": 0,
+          "retention_note": "Drop 0:01 (-10.0%) & 0:06 (-10.0%); replay 0:04 (+5.0%)"
+        },
+        {
+          "video_id": "lS36-QgDdaU",
+          "title": "Why You Should NEVER Clean Ears With Q-Tips \ud83d\udc42\ud83d\ude31 #shorts",
+          "duration_sec": 31,
+          "views": 158,
+          "engaged_views": 62,
+          "stayed_to_watch_pct": 44.3,
+          "swiped_away_pct": 55.7,
+          "avg_percentage_viewed_pct": 59.3,
+          "avd_sec": 18,
+          "shorts_feed_pct": 66.5,
+          "search_pct": 31.0,
+          "subs_gained": 0,
+          "retention_note": "Drop 0:09 (-16.1% after 'dead-end bone tunnel')"
+        },
+        {
+          "video_id": "sMLHuAr5B4c",
+          "title": "Why You Should NEVER Dig Out an Ear Bug \ud83e\udeb2\ud83d\ude31 #shorts",
+          "duration_sec": 27,
+          "views": 107,
+          "engaged_views": 31,
+          "stayed_to_watch_pct": 41.7,
+          "swiped_away_pct": 58.3,
+          "avg_percentage_viewed_pct": 68.2,
+          "avd_sec": 18,
+          "shorts_feed_pct": 45.8,
+          "search_pct": 48.6,
+          "subs_gained": 0,
+          "retention_note": "Drop 0:03 (-16.1% after 'damage your hearing')"
+        },
+        {
+          "video_id": "eFCxWborPBg",
+          "title": "Why You Should NEVER Pop It \ud83e\ude78\ud83d\udc80 #shorts",
+          "duration_sec": 28,
+          "views": 57,
+          "engaged_views": 21,
+          "stayed_to_watch_pct": 39.6,
+          "swiped_away_pct": 60.4,
+          "avg_percentage_viewed_pct": 54.8,
+          "avd_sec": 15,
+          "shorts_feed_pct": 84.2,
+          "subs_gained": 0,
+          "retention_note": "Drop 0:05 (-23.8% after 'danger triangle'); replay 0:04 & 0:15 (+4.8%)"
+        }
+      ]
     }
   ],
   "latest_sync_utc": "2026-11-30T12:07:31.393041+00:00",

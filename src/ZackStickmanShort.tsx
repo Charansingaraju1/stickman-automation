@@ -49,6 +49,7 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
   const pop = spring({ frame: localFrame, fps, config: { damping: 14, stiffness: 220 } });
   const zoom = interpolate(pop, [0, 1], [1.0, scene.cameraZoom ?? 1.08]);
   const panY = scene.cameraPanY ?? 0;
+  const charX = activeIdx === 0 ? interpolate(localFrame, [0, 16], [190, 380], { extrapolateRight: "clamp" }) : 380;
 
   const activeWords = React.useMemo(() => {
     const out: VectorWordTiming[][] = [];
@@ -75,13 +76,13 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
           transformOrigin: "540px 1080px",
         }}
       >
-        <Ground groundY={1450} />
+        <Ground groundY={1370} />
         <Stickman
-          x={380}
-          y={1450}
+          x={charX}
+          y={1370}
           pose={scene.pose}
           expression={scene.expression}
-          walkCycle={localFrame * 0.24}
+          walkCycle={localFrame * 0.38}
           scale={1.35}
           sweat={scene.expression === "panic"}
           whiteHead
@@ -119,7 +120,7 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
         <div
           style={{
             position: "absolute",
-            bottom: 430,
+            bottom: 270,
             left: 56,
             right: 110,
             display: "flex",

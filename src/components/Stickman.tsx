@@ -91,18 +91,19 @@ export const Stickman: React.FC<StickmanProps> = ({
         footY: -lift,
       };
 
-      // Arms swinging naturally with offset
+      // Arms swing visibly on both sides of the spine without crossing to x=0
+      const armSwing = Math.sin((armAngle * Math.PI) / 180);
       leftArm = {
-        elbowX: (-20 + Math.sin((armAngle * Math.PI) / 180) * 45) * dir,
-        elbowY: neckY + 45,
-        handX: (-30 + Math.sin((armAngle * Math.PI) / 180) * 85) * dir,
-        handY: neckY + 95,
+        elbowX: (-34 + armSwing * 22) * dir,
+        elbowY: neckY + 46,
+        handX: (-50 + armSwing * 34) * dir,
+        handY: neckY + 92 - armSwing * 14,
       };
       rightArm = {
-        elbowX: (20 - Math.sin((armAngle * Math.PI) / 180) * 45) * dir,
-        elbowY: neckY + 45,
-        handX: (30 - Math.sin((armAngle * Math.PI) / 180) * 85) * dir,
-        handY: neckY + 95,
+        elbowX: (34 - armSwing * 22) * dir,
+        elbowY: neckY + 46,
+        handX: (50 - armSwing * 34) * dir,
+        handY: neckY + 92 + armSwing * 14,
       };
       break;
     }
@@ -337,6 +338,27 @@ export const Stickman: React.FC<StickmanProps> = ({
       rightArm = { elbowX: 48 * dir, elbowY: -225, handX: 18 * dir, handY: -305 };
       break;
     }
+  }
+
+  // Keep every stationary pose expressive from Frame 0 so feed viewers never see a frozen frame
+  if (pose !== "walk" && pose !== "casual_walk" && pose !== "run") {
+    const bob = Math.sin(walkCycle * 1.4) * 7;
+    const wave = Math.sin(walkCycle * 1.8) * 16;
+    headY += bob;
+    neckY += bob * 0.7;
+    hipY += bob * 0.35;
+    rightArm = {
+      elbowX: rightArm.elbowX,
+      elbowY: rightArm.elbowY + wave * 0.5,
+      handX: rightArm.handX + Math.cos(walkCycle * 1.8) * 10 * dir,
+      handY: rightArm.handY + wave,
+    };
+    leftArm = {
+      elbowX: leftArm.elbowX,
+      elbowY: leftArm.elbowY - wave * 0.35,
+      handX: leftArm.handX,
+      handY: leftArm.handY - wave * 0.6,
+    };
   }
 
   return (
