@@ -199,7 +199,9 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
             "title": title,
             "description": description,
             "tags": tags or [],
-            "categoryId": "28"  # Science & Technology
+            "categoryId": "28",  # Science & Technology
+            "defaultLanguage": "en",
+            "defaultAudioLanguage": "en-US",
         },
         "status": status_block
     }

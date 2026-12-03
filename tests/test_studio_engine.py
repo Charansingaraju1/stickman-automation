@@ -499,6 +499,12 @@ class StudioEngineTests(unittest.TestCase):
         self.assertTrue(ig_res["ok"])
         self.assertEqual(ig_res["followers"], 3)
 
+        # US-audience targeting: active upload cron hits 01:00 UTC (US primetime, avoids IST peak) and sets en-US audio
+        ds_yml = pathlib.Path(".github/workflows/daily_shorts.yml").read_text(encoding="utf-8")
+        self.assertIn("- cron: '0 1 * * *'", ds_yml)
+        up_src = pathlib.Path("upload_to_youtube.py").read_text(encoding="utf-8")
+        self.assertIn('"defaultAudioLanguage": "en-US"', up_src)
+
 
 if __name__ == "__main__":
     unittest.main()
