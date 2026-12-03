@@ -229,5 +229,61 @@
       "shorts",
       "science facts"
     ]
+  },
+  {
+    "id": "reaper_water_burn",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_reaper_water_bw.mp4"
+    ],
+    "thumbnail": "stickman_reaper_water_thumbnail.jpg",
+    "pinned_comment": "What is the hottest pepper or dish you ever tried, and what actually saved your tongue? \ud83c\udf36\ufe0f\ud83d\udc47",
+    "title": "Bro Chugged Ice Water After Reaper\u2026 \ud83c\udf36\ufe0f\ud83d\udc80",
+    "description": "Chugging cold water after biting a Carolina Reaper cools your lips for half a second while oily capsaicin laughs and spreads across double the pain nerves down your throat. #shorts #stickman #science #food",
+    "tags": [
+      "carolina reaper water",
+      "spicy oil science",
+      "stickman animation",
+      "shorts",
+      "biology"
+    ]
+  },
+  {
+    "id": "superglue_cotton_fire",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_superglue_shirt_bw.mp4"
+    ],
+    "thumbnail": "stickman_superglue_shirt_thumbnail.jpg",
+    "pinned_comment": "Wait\u2014have you ever felt super glue suddenly get scalding hot on fabric or tissue? \ud83d\ude33\ud83d\udc47",
+    "title": "Bro Dripped Super Glue on Cotton\u2026 \ud83d\udd25\ud83d\udc55",
+    "description": "Spilling 1 liquid drop of super glue onto pure cotton jeans or t-shirts triggers an exothermic shock wave past 200F in 3 seconds, turning harmless craft glue into a skin burn. #shorts #stickman #chemistry #safety",
+    "tags": [
+      "super glue cotton fire",
+      "exothermic reaction",
+      "stickman animation",
+      "shorts",
+      "chemistry"
+    ]
+  },
+  {
+    "id": "a_1_second_photo_can_clone_a_physi",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_a_1_second_photo_can_clone_a_physi_bw.mp4"
+    ],
+    "thumbnail": "stickman_a_1_second_photo_can_clone_a_physi_thumbnail.jpg",
+    "pinned_comment": "Did you expect that outcome for A 1-Second Photo Can Clone A Physical Hous? Yes or No \ud83d\udc47",
+    "title": "Bro Didn't Know A 1-Second Photo\u2026 \ud83e\udd2f",
+    "description": "Most viewers misread a 1-second photo can clone a physical house key, yet NIST / USENIX Security documented how a fast chain reaction flips the outcome in seconds. Watch the step-by-step stickman breakdown with zero filler. #shorts #stickman #science #survivalscience",
+    "tags": [
+      "survival science",
+      "stickman animation",
+      "science facts",
+      "shorts"
+    ]
   }
 ]

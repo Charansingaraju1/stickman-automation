@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "username": "stick_man_nation",
+  "followers": 0,
+  "media_count": 2,
+  "total_likes": 0,
+  "total_comments": 1,
+  "reels": [
+    {
+      "id": "17960604825289891",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-01T08:25:33+0000",
+      "permalink": "https://www.instagram.com/reel/DgZi4K6NTd0/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Bro Mixed Bleach And Vinegar\u2026 \ud83e\uddea\ud83d\udc80"
+    },
+    {
+      "id": "18012209673006715",
+      "media_product_type": "REELS",
+      "timestamp": "2026-11-30T15:21:01+0000",
+      "permalink": "https://www.instagram.com/reel/DgXto98JftQ/",
+      "likes": 0,
+      "comments": 0,
+      "title_line": "Bro Thought It Was Just A Harmless Soda Trick\u2026 \ud83e\udd64\ud83d\udc80 #shorts"
+    }
+  ]
+}

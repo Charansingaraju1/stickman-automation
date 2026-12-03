@@ -52,6 +52,12 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
   const panY = scene.cameraPanY ?? 0;
   const charX = activeIdx === 0 ? interpolate(localFrame, [0, 16], [190, 380], { extrapolateRight: "clamp" }) : 380;
   const shockBurst = activeIdx === 0 && localFrame < 16;
+  const isSpeaking = words.some((w) => t >= w.start && t <= w.end);
+  const isBlinking = frame % 95 >= 91;
+  const activePose =
+    activeIdx === 0 && localFrame >= 14 && (scene.pose === "walk" || scene.pose === "pull_door")
+      ? "reach"
+      : scene.pose;
 
   const activeWords = React.useMemo(() => {
     const out: VectorWordTiming[][] = [];
@@ -82,11 +88,13 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
         <Stickman
           x={charX}
           y={1370}
-          pose={scene.pose}
+          pose={activePose}
           expression={scene.expression}
           walkCycle={localFrame * 0.38}
           scale={1.35}
           sweat={scene.expression === "panic" || scene.expression === "shock"}
+          speaking={isSpeaking}
+          blink={isBlinking}
           whiteHead
         />
         <StickmanPhysicsStage

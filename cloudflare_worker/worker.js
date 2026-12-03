@@ -419,10 +419,11 @@ async function fetchGitHubQueue(env) {
     ghHeaders["Authorization"] = `Bearer ${env.GH_TOKEN}`;
   }
   const rawBust = Date.now();
-  const [histRes, queueRes, pyRes, runsRes, commitsRes] = await Promise.all([
+  const [histRes, queueRes, pyRes, igRes, runsRes, commitsRes] = await Promise.all([
     fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/uploaded_history.json?t=${rawBust}`),
     fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/cloud_queue.json?t=${rawBust}`),
     fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/upload_to_youtube.py?t=${rawBust}`),
+    fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/memory/IG_ANALYTICS.json?t=${rawBust}`),
     fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=8`, { headers: ghHeaders }),
     fetch(`https://api.github.com/repos/${GH_REPO}/commits?per_page=8`, { headers: ghHeaders })
   ]);
@@ -430,6 +431,7 @@ async function fetchGitHubQueue(env) {
   const uploaded = histRes.ok ? await histRes.json() : [];
   const cloudQueue = queueRes.ok ? await queueRes.json() : [];
   const pyText = pyRes.ok ? await pyRes.text() : "";
+  const ig = igRes.ok ? await igRes.json() : null;
   const runsJson = runsRes.ok ? await runsRes.json() : {};
   const lastRun = runsJson.workflow_runs?.[0] || null;
 
@@ -469,7 +471,7 @@ async function fetchGitHubQueue(env) {
     msg: (c.commit?.message || "").split("\n")[0],
     date: c.commit?.author?.date || ""
   })) : [];
-  return { uploaded, readyOnDeck, pendingRender, lastRun, runs: (runsJson.workflow_runs || []).slice(0, 8), commits };
+  return { uploaded, readyOnDeck, pendingRender, lastRun, runs: (runsJson.workflow_runs || []).slice(0, 8), commits, ig };
 }
 
 function buildDashHtml(yt, gh) {
@@ -482,6 +484,9 @@ function buildDashHtml(yt, gh) {
     msg += ` (Live Shorts sum: <code>${yt.sumShortsViews.toLocaleString()}</code>)`;
   }
   msg += `\n🎬 <b>Total Videos:</b> <code>${esc(yt.videoCount)}</code>\n`;
+  if (gh.ig && gh.ig.ok) {
+    msg += `📱 <b>Instagram (@${esc(gh.ig.username || "stick_man_nation")}):</b> <code>${gh.ig.followers || 0}</code> followers • <code>${gh.ig.media_count || 0}</code> Reels • <code>${gh.ig.total_likes || 0}</code> likes\n`;
+  }
   if (yt.topShort) {
     msg += `🔥 <b>Top Performer:</b> <a href="https://youtube.com/shorts/${yt.topShort.id}">${esc(yt.topShort.title)}</a> (<code>${esc(yt.topShort.viewsText)}</code>)\n`;
   }
@@ -567,10 +572,12 @@ export default {
         replyHtml = await dispatchWorkflow(env, "analytics_sync.yml", "Analytics & Growth Sync");
       } else if (lower.startsWith("/stock") || lower === "stock") {
         replyHtml = await dispatchWorkflow(env, "cloud_auto_stock.yml", "B&W Short Factory");
+      } else if (lower.startsWith("/longform") || lower === "longform") {
+        replyHtml = await dispatchWorkflow(env, "weekly_compilations.yml", "16:9 Narrated Compilation");
       } else if (lower.startsWith("/agents") || lower === "agents") {
         replyHtml = await dispatchWorkflow(env, "agents_pipeline.yml", "7-Agent Crew + Self-Test");
       } else {
-        replyHtml = `🤖 <b>StickNation Cloud Assistant</b>\n• /dash — Channel &amp; queue dashboard\n• /videos — Live YouTube Shorts\n• /status — System &amp; cron status\n• /upload — Trigger YouTube + IG upload\n• /sync — Pull Analytics v2 &amp; growth report\n• /stock — Build next B&amp;W Short in cloud\n• /agents — Run self-test + daily brief`;
+        replyHtml = `🤖 <b>StickNation Cloud Assistant</b>\n• /dash — Channel &amp; queue dashboard\n• /videos — Live YouTube Shorts\n• /status — System &amp; cron status\n• /upload — Trigger YouTube + IG upload\n• /sync — Pull Analytics v2 &amp; growth report\n• /stock — Build next B&amp;W Short in cloud\n• /longform — Trigger 16:9 narrated compilation\n• /agents — Run self-test + daily brief`;
       }
 
       await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {

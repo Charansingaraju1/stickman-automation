@@ -436,6 +436,68 @@ class StudioEngineTests(unittest.TestCase):
             self.assertIn(f'kind === "{kind}"', stage_src)
         short_src = pathlib.Path("src/ZackStickmanShort.tsx").read_text(encoding="utf-8")
         self.assertIn('scene.expression === "shock"', short_src)
+        self.assertIn("speaking={isSpeaking}", short_src)
+        self.assertIn("blink={isBlinking}", short_src)
+
+        stick_src = pathlib.Path("src/components/Stickman.tsx").read_text(encoding="utf-8")
+        self.assertIn('case "reach":', stick_src)
+        self.assertIn("speaking = false", stick_src)
+
+    def test_infinite_research_factory_comment_reply_rescue_and_narrated_longform(self):
+        import datetime
+        import agents.growth_intelligence as gi
+        import renderers.cloud_short_factory as csf
+        import renderers.compile_longform as cl
+        import upload_to_youtube as yt_up
+        import upload_to_instagram as ig_up
+
+        # Dynamic research-to-profile builds valid YPP-compliant entry when static profiles run out
+        dyn = csf.pick_dynamic_research_profile(use_free_llm=False)
+        self.assertIsNotNone(dyn)
+        slug, prof = dyn
+        self.assertTrue(len(prof["title"]) <= 50)
+        self.assertIn("#shorts", prof["description"].lower())
+        lines, scenes = csf.build_lines_and_scenes(slug, prof)
+        self.assertGreaterEqual(len(lines), 4)
+        self.assertEqual(scenes[0][0], "reach")
+
+        # Stagnant title rescue detects old low-view fatigued items and avoids repeats
+        old_ts = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=72)).isoformat()
+        cands = gi.find_stagnant_title_candidates(
+            [{"video_id": "v_old", "title": "Why You Should NEVER Swallow Watermelon Seeds", "views_v3": 25, "published_at": old_ts}],
+            rescued_ids=set(),
+        )
+        self.assertEqual(len(cands), 1)
+        self.assertFalse(cands[0]["new_title"].lower().startswith("why you should never"))
+
+        # Comment reply filter ignores spam links and self-comments
+        self.assertIn("?", yt_up._draft_comment_reply("Wait is that actually true?!", "Test"))
+        fake_yt = mock.MagicMock()
+        fake_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {"snippet": {"topLevelComment": {"id": "c_spam", "snippet": {"authorChannelId": {"value": "U1"}, "textOriginal": "visit https://spam.com now"}}}},
+                {"snippet": {"topLevelComment": {"id": "c_self", "snippet": {"authorChannelId": {"value": "UCEg6_uGfdPwTKVCsmWF23Sw"}, "textOriginal": "Great question!"}}}},
+                {"snippet": {"topLevelComment": {"id": "c_good", "snippet": {"authorChannelId": {"value": "U2"}, "textOriginal": "How fast does this happen in real life?"}}}},
+            ]
+        }
+        with mock.patch.object(yt_up, "get_authenticated_service", return_value=fake_yt):
+            replied = yt_up.reply_to_recent_comments(max_replies=2, dry_run=True)
+        self.assertEqual([r["comment_id"] for r in replied], ["c_good"])
+
+        # Narrated 16:9 dry-run works while plain legacy stitch publish remains blocked
+        mp4_p, _ = cl.build_compilation(dry_run=True, original_commentary=True)
+        self.assertEqual(mp4_p.name, "sticknation_compilation_16x9.mp4")
+
+        # IG insights handles Graph API empty insights cleanly
+        with mock.patch.object(ig_up, "_load_env_fallback", return_value=("tok", "ig1")):
+            with mock.patch.object(ig_up, "_graph_req", side_effect=[
+                {"username": "stick_man_nation", "followers_count": 3, "media_count": 2},
+                {"data": [{"id": "m1", "caption": "Bro Mixed Bleach\nBody", "like_count": 4, "comments_count": 1}]},
+                RuntimeError("insights empty"),
+            ]):
+                ig_res = ig_up.sync_instagram_insights(write_file=False)
+        self.assertTrue(ig_res["ok"])
+        self.assertEqual(ig_res["followers"], 3)
 
 
 if __name__ == "__main__":

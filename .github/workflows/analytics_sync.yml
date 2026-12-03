@@ -38,12 +38,16 @@ jobs:
           echo '${{ secrets.YOUTUBE_TOKEN_JSON }}' > token.json
           echo '${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}' > client_secret.json
 
-      - name: Pull 24h/72h/7d/28d Analytics & Generate Growth Report
+      - name: Pull 24h/72h/7d/28d Analytics, IG Insights & Generate Growth Report
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID || '17841451949000745' }}
         run: |
-          python agents/growth_intelligence.py --sync-analytics --competitors --daily-report --notify
+          python upload_to_instagram.py --sync-insights || echo "IG insights skipped cleanly"
+          python upload_to_youtube.py --reply-comments || echo "Comment replies skipped cleanly"
+          python agents/growth_intelligence.py --sync-analytics --competitors --rescue-titles --daily-report --notify
 
       - name: Upload Daily Growth Artifacts
         uses: actions/upload-artifact@v4
@@ -59,7 +63,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add memory/ANALYTICS_HISTORY.json memory/COMPETITOR_BENCHMARKS.json memory/VIDEO_HISTORY.json ANALYTICS_REPORT.md || true
+          git add memory/ANALYTICS_HISTORY.json memory/COMPETITOR_BENCHMARKS.json memory/VIDEO_HISTORY.json memory/IG_ANALYTICS.json ANALYTICS_REPORT.md || true
           git commit -m "chore(analytics): sync multi-window metrics & growth report [skip ci]" || echo "No changes"
           git push || echo "Push skipped"
 

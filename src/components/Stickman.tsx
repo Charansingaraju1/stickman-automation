@@ -5,6 +5,7 @@ export type StickmanPose =
   | "run"
   | "push"
   | "charge"
+  | "reach"
   | "ram_hold"
   | "kneel"
   | "look_up"
@@ -27,6 +28,8 @@ export interface StickmanProps {
   expression?: StickmanExpression;
   sweat?: boolean;
   dizzy?: boolean;
+  speaking?: boolean;
+  blink?: boolean;
   scale?: number;
   whiteHead?: boolean;
 }
@@ -40,6 +43,8 @@ export const Stickman: React.FC<StickmanProps> = ({
   expression = "neutral",
   sweat = false,
   dizzy = false,
+  speaking = false,
+  blink = false,
   scale = 1,
   whiteHead = false,
 }) => {
@@ -338,6 +343,17 @@ export const Stickman: React.FC<StickmanProps> = ({
       rightArm = { elbowX: 48 * dir, elbowY: -225, handX: 18 * dir, handY: -305 };
       break;
     }
+
+    case "reach": {
+      const lean = Math.sin(walkCycle * 1.4) * 5 * dir;
+      headX = 16 * dir + lean;
+      neckX = 12 * dir;
+      leftArm = { elbowX: -36 * dir, elbowY: -220, handX: -52 * dir, handY: -165 };
+      rightArm = { elbowX: 82 * dir, elbowY: -275, handX: 158 * dir, handY: -282 };
+      leftLeg = { kneeX: -28 * dir, kneeY: -92, footX: -48 * dir, footY: 0 };
+      rightLeg = { kneeX: 38 * dir, kneeY: -92, footX: 52 * dir, footY: 0 };
+      break;
+    }
   }
 
   // Keep every stationary pose expressive from Frame 0 so feed viewers never see a frozen frame
@@ -424,14 +440,14 @@ export const Stickman: React.FC<StickmanProps> = ({
         strokeWidth={whiteHead ? 10 : undefined}
       />
 
-      {/* Minimal expressive eyes/mouth strictly when expression != neutral */}
-      {expression !== "neutral" && (
+      {/* Minimal expressive eyes/mouth strictly when expression != neutral, speaking, or blinking */}
+      {(expression !== "neutral" || speaking || blink) && (
         <g transform={`translate(${headX + 8 * dir}, ${headY - 4})`}>
           <ellipse
             cx={-10}
             cy={-2}
             rx={7}
-            ry={expression === "shock" || expression === "panic" ? 10 : 7}
+            ry={blink ? 1.5 : expression === "shock" || expression === "panic" ? 10 : 7}
             fill="#FFFFFF"
             stroke={whiteHead ? "#000000" : undefined}
             strokeWidth={whiteHead ? 2.5 : undefined}
@@ -440,14 +456,22 @@ export const Stickman: React.FC<StickmanProps> = ({
             cx={10}
             cy={-2}
             rx={7}
-            ry={expression === "shock" || expression === "panic" ? 10 : 7}
+            ry={blink ? 1.5 : expression === "shock" || expression === "panic" ? 10 : 7}
             fill="#FFFFFF"
             stroke={whiteHead ? "#000000" : undefined}
             strokeWidth={whiteHead ? 2.5 : undefined}
           />
-          <circle cx={-9} cy={-2} r={3} fill="#000000" />
-          <circle cx={11} cy={-2} r={3} fill="#000000" />
-          {expression === "shock" || expression === "panic" ? (
+          {!blink && <circle cx={-9} cy={-2} r={3} fill="#000000" />}
+          {!blink && <circle cx={11} cy={-2} r={3} fill="#000000" />}
+          {speaking ? (
+            <ellipse
+              cx={0}
+              cy={17}
+              rx={7}
+              ry={3.5 + Math.abs(Math.sin(walkCycle * 1.45)) * 5.5}
+              fill={whiteHead ? "#000000" : "#FFFFFF"}
+            />
+          ) : expression === "shock" || expression === "panic" ? (
             <ellipse
               cx={0}
               cy={17}

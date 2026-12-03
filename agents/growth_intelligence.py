@@ -473,6 +473,14 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
     best = learn.get("best_performing") or {}
     weak = learn.get("weakest_performing") or {}
     geo = ah.get("latest_geography_28d") or {}
+    ig = _load_json(ROOT / "memory" / "IG_ANALYTICS.json", {})
+    ig_block: list[str] = []
+    if ig.get("ok"):
+        ig_block = [
+            "",
+            f"## 6. Instagram Reels (@{ig.get('username', 'stick_man_nation')})",
+            f"- **Followers:** `{ig.get('followers', 0)}` | **Reels Posted:** `{ig.get('media_count', 0)}` | **Likes:** `{ig.get('total_likes', 0)}` | **Comments:** `{ig.get('total_comments', 0)}`",
+        ]
 
     md = "\n".join([
         "# The Stick Nation — Analytics & Daily Growth Report",
@@ -485,7 +493,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         f"- **Published Queue IDs Recorded:** `{len(uploaded_hist)}`",
         f"- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `{len(ready_queued)}` (`{', '.join(ready_queued[:8])}`)",
         f"- **Upload Stagnation Check:** `{stagnation['stagnation_risk']}` ({stagnation['hours_since_last_upload']}h since last upload; {'; '.join(stagnation['causes'])})",
-        "- **Legacy Compilation Auto-Publish:** Blocked by YPP Inauthentic Content guard (`compile_longform.py` `--allow-legacy-stitch` required)",
+        "- **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)",
         "",
         "## 2. Channel Performance & Audience Mix",
         f"- **Public Channel Views:** `{total_views:,}` | **Subscribers:** `{subs}` | **Est. Watch Hours:** `{watch_hrs}h`",
@@ -514,6 +522,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         f"- **Tier 1 (500 subs / 3M Shorts OR 3,000 hrs) Remaining:** `{monetization['remaining_tier1_fan_funding']['subscribers']}` subs; `{monetization['remaining_tier1_fan_funding']['shorts_views_or_hours']}`",
         f"- **Tier 2 Full Ads (1,000 subs / 10M Shorts OR 4,000 hrs) Remaining:** `{monetization['remaining_tier2_full_ads']['subscribers']}` subs; `{monetization['remaining_tier2_full_ads']['shorts_views']:,}` Shorts views",
         f"- **Current Pace:** `{monetization['daily_pace']['actual_views_per_day']}` views/day vs `{monetization['daily_pace']['required_views_per_day_for_60d_tier2']:,}` views/day needed -> **`{monetization['daily_pace']['pace_assessment']}`**",
+        *ig_block,
     ]) + "\n"
 
     summary = {
@@ -524,6 +533,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         "monetization": monetization,
         "learning_plan": learn,
         "diagnosis_count": len(diag["findings"]),
+        "ig_followers": ig.get("followers"),
     }
     if write_files:
         (ROOT / "ANALYTICS_REPORT.md").write_text(md, encoding="utf-8")
@@ -542,12 +552,79 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
     return summary
 
 
+def find_stagnant_title_candidates(videos: list[dict[str, Any]], rescued_ids: set[str], min_age_hours: float = 48.0, max_views: int = 80, now_utc: datetime.datetime | None = None) -> list[dict[str, Any]]:
+    """Identify old, low-view Shorts using fatigued or overlong titles suitable for one-time rescue."""
+    from agents.studio_engine import build_metadata_candidates
+
+    now = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    out: list[dict[str, Any]] = []
+    for v in videos:
+        vid = str(v.get("video_id") or "")
+        title = str(v.get("title") or "").strip()
+        views = int(v.get("views_v3") or v.get("views") or 0)
+        raw_ts = str(v.get("published_at") or "").strip()
+        if not vid or not title or vid in rescued_ids or views >= max_views or not raw_ts:
+            continue
+        try:
+            age_h = (now - datetime.datetime.fromisoformat(raw_ts.replace("Z", "+00:00"))).total_seconds() / 3600.0
+        except Exception:
+            continue
+        low = title.lower()
+        if age_h < min_age_hours or low.startswith("bro "):
+            continue
+        if not (low.startswith(("why you should never", "what if", "does ", "how ")) or len(title) > 52):
+            continue
+        cleaned = re.sub(r"\s*#shorts\b", "", title, flags=re.IGNORECASE).rstrip(" .?!…😵☕😱💀🩸🔥🥜🍉⚡🛗🫁🔴👁️")
+        cand_raw = build_metadata_candidates(cleaned, cleaned, pillar="Science")["selected_title"]
+        cand = cand_raw[:44].rsplit(" ", 1)[0].rstrip(" .,-") if len(cand_raw) > 44 else cand_raw.rstrip(" .,-")
+        if "#shorts" not in cand.lower():
+            cand = f"{cand} #shorts" if len(cand) <= 60 else cand
+        if cand.lower() != low:
+            out.append({"video_id": vid, "old_title": title, "new_title": cand, "views": views, "age_hours": round(age_h, 1)})
+    return out
+
+
+def rescue_stagnant_titles(max_updates: int = 1, dry_run: bool = True) -> dict[str, Any]:
+    """Safely rewrite stagnant >48h low-view titles once and record in memory/VIDEO_HISTORY.json."""
+    vh_path = ROOT / "memory" / "VIDEO_HISTORY.json"
+    vh = _load_json(vh_path, {})
+    rescued = vh.get("title_rescues") or {}
+    cands = find_stagnant_title_candidates(vh.get("live_published_videos") or [], set(rescued.keys()))
+    planned = cands[:max(0, max_updates)]
+    if dry_run or not planned:
+        return {"ok": True, "dry_run": True, "candidates": planned}
+
+    from upload_to_youtube import get_authenticated_service
+
+    yt = get_authenticated_service()
+    applied = []
+    for item in planned:
+        vid = item["video_id"]
+        v_resp = yt.videos().list(id=vid, part="snippet").execute()
+        rows = v_resp.get("items") or []
+        if not rows:
+            continue
+        snip = dict(rows[0]["snippet"])
+        snip["title"] = item["new_title"]
+        if "#shorts" not in (snip.get("description") or "").lower():
+            snip["description"] = f"{(snip.get('description') or '').strip()} #shorts".strip()
+        yt.videos().update(part="snippet", body={"id": vid, "snippet": snip}).execute()
+        rescued[vid] = {**item, "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+        applied.append(item)
+    vh["title_rescues"] = rescued
+    vh_path.parent.mkdir(parents=True, exist_ok=True)
+    vh_path.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+    return {"ok": True, "dry_run": False, "applied": applied}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Stick Nation Stage C Growth Intelligence Engine ($0)")
     p.add_argument("--sync-analytics", action="store_true", help="Pull 24h/72h/7d/28d YouTube Analytics & Data API v3")
     p.add_argument("--competitors", action="store_true", help="Fetch public competitor benchmarks via YouTube Data API v3")
     p.add_argument("--daily-report", action="store_true", help="Generate ANALYTICS_REPORT.md & reports/DAILY_REPORT.md")
     p.add_argument("--notify", action="store_true", help="Send concise summary alert to Telegram")
+    p.add_argument("--rescue-titles", action="store_true", help="Preview (or with --apply-rescue, apply) low-CTR >48h title rescue")
+    p.add_argument("--apply-rescue", action="store_true", help="Execute live YouTube title update for top stagnant candidate")
     args = p.parse_args()
 
     ran = False
@@ -556,6 +633,9 @@ def main() -> None:
         ran = True
     if args.competitors:
         print(json.dumps(fetch_public_competitors(), indent=2))
+        ran = True
+    if args.rescue_titles:
+        print(json.dumps(rescue_stagnant_titles(max_updates=1, dry_run=not args.apply_rescue), indent=2))
         ran = True
     if args.daily_report:
         print(json.dumps(generate_daily_report(write_files=True, notify=args.notify), indent=2))

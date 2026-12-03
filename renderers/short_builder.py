@@ -159,6 +159,8 @@ def build_audio_mix(vo, total_dur, scene_starts, cfg):
         0.24 * np.sin(2 * np.pi * f3 * t_full) * pulse
     )
     music = varied_bed * bed_gain
+    speech_env = np.convolve(np.abs(vo), np.ones(max(1, int(SR * 0.14))) / max(1, int(SR * 0.14)), mode="same")
+    music = music * np.clip(1.0 - speech_env * 2.2, 0.58, 1.0)
 
     sfx = np.zeros(N, dtype=np.float32)
 
@@ -217,6 +219,9 @@ def build_audio_mix(vo, total_dur, scene_starts, cfg):
             # Vital 0:03.5-0:04.0 sensory reset cue
             add_sfx(t_cut, make_organic_jolt(cfg.get("hook_sfx", "crunch")), 0.60)
             add_sfx(t_cut, make_vine_boom(0.85), 0.72)
+        elif idx == 2:
+            add_sfx(t_cut, make_organic_jolt(cfg.get("hook_sfx", "crunch")), 0.45)
+            add_sfx(t_cut, make_vine_boom(0.75), 0.58)
         elif idx in (3, 5):
             add_sfx(t_cut, make_vine_boom(0.90), 0.70)
 

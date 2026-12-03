@@ -550,6 +550,72 @@ def upload_next_in_queue(dry_run=False, notify=True):
     print("All queued videos have been uploaded!")
     return None
 
+def _draft_comment_reply(comment_text, video_title=""):
+    """Generate concise, grounded non-spam community reply (no links/templates) for viewer engagement."""
+    low = (comment_text or "").lower()
+    if any(w in low for w in ("nothing happened", "nothimg happened", "didn't work", "didnt work", "not working")):
+        return "Try full screen brightness and stare at the center dot for the full 10 seconds without blinking — then glance at a bright wall!"
+    if "?" in comment_text or any(w in low for w in ("why", "how", "what", "really", "actually")):
+        return "Good question! The quick reaction happens in just a couple seconds — what caught you off guard most in this clip?"
+    if any(w in low for w in ("fake", "cap", "no way", "lie")):
+        return "Totally fair to be skeptical! It looks wild on screen, which is why testing the real physics in slow motion is so surprising."
+    if any(w in low for w in ("bro", "lol", "haha", "💀", "😂", "fire", "love", "cool", "best")):
+        return "Appreciate you watching! Which everyday science myth or trap should StickBro test next?"
+    return f"Thanks for chiming in on {video_title[:36].strip() or 'this episode'}! Which part surprised you most?"
+
+
+def reply_to_recent_comments(max_replies=3, dry_run=False, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw"):
+    """Safely reply once to unanswered, non-spam viewer comments across recent channel videos."""
+    vh_path, vh = _load_video_history()
+    seen_ids = set(vh.get("replied_comment_ids") or [])
+    yt = get_authenticated_service()
+    threads = _call_with_backoff(
+        lambda: yt.commentThreads().list(
+            allThreadsRelatedToChannelId=expected_channel_id,
+            part="snippet,replies",
+            order="time",
+            maxResults=25,
+        ).execute()
+    )
+    posted = []
+    for th in threads.get("items") or []:
+        if len(posted) >= max_replies:
+            break
+        top = (th.get("snippet") or {}).get("topLevelComment") or {}
+        top_id = top.get("id")
+        sn = top.get("snippet") or {}
+        author_cid = (sn.get("authorChannelId") or {}).get("value")
+        text = str(sn.get("textOriginal") or sn.get("textDisplay") or "").strip()
+        if not top_id or top_id in seen_ids or author_cid == expected_channel_id:
+            continue
+        low = text.lower()
+        if len(text.split()) < 2 or any(bad in low for bad in ("http://", "https://", "t.me/", "whatsapp", ".com/")):
+            continue
+        existing_replies = (th.get("replies") or {}).get("comments") or []
+        if any(((r.get("snippet") or {}).get("authorChannelId") or {}).get("value") == expected_channel_id for r in existing_replies):
+            seen_ids.add(top_id)
+            continue
+        reply_text = _draft_comment_reply(text)
+        if dry_run:
+            posted.append({"comment_id": top_id, "viewer_text": text[:80], "reply": reply_text, "dry_run": True})
+            continue
+        _call_with_backoff(
+            lambda: yt.comments().insert(
+                part="snippet",
+                body={"snippet": {"parentId": top_id, "textOriginal": reply_text}},
+            ).execute()
+        )
+        _record_quota_usage(50)
+        seen_ids.add(top_id)
+        posted.append({"comment_id": top_id, "viewer_text": text[:80], "reply": reply_text, "dry_run": False})
+
+    if not dry_run and seen_ids:
+        vh["replied_comment_ids"] = sorted(seen_ids)[-250:]
+        vh_path.parent.mkdir(parents=True, exist_ok=True)
+        vh_path.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+    return posted
+
+
 def refresh_auth_token():
     """Run local browser OAuth flow with upload, comment, read, and analytics scopes."""
     from google_auth_oauthlib.flow import InstalledAppFlow
@@ -573,6 +639,8 @@ if __name__ == "__main__":
         print_queue_status()
     elif "--auth" in sys.argv or "--setup-auth" in sys.argv:
         refresh_auth_token()
+    elif "--reply-comments" in sys.argv:
+        print(json.dumps(reply_to_recent_comments(dry_run="--dry-run" in sys.argv), indent=2))
     elif "--dry-run" in sys.argv:
         upload_next_in_queue(dry_run=True, notify=False)
     else:

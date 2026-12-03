@@ -1,7 +1,8 @@
 name: Weekly 16:9 Watch-Hour Compilations ($0 Cloud)
 
 on:
-  # Scheduled compilation publishing disabled (AUD-01 YPP Inauthentic Content guard until original 16:9 voiceover exists)
+  schedule:
+    - cron: '0 18 * * 0' # Weekly Sunday 11:30 PM IST (only publishes when AUTO_PUBLISH_ENABLED=true)
   workflow_dispatch:
 
 concurrency:
@@ -36,7 +37,7 @@ jobs:
 
       - name: Install Python & Node deps
         run: |
-          pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+          pip install google-api-python-client google-auth-oauthlib google-auth-httplib2 edge-tts numpy
           npm ci --no-audit --no-fund
 
       - name: Decode YouTube Secrets
@@ -49,7 +50,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python renderers/compile_longform.py --dry-run
+          if [ "${{ vars.AUTO_PUBLISH_ENABLED }}" = "true" ]; then
+            python renderers/compile_longform.py --publish --original-commentary
+          else
+            python renderers/compile_longform.py --original-commentary --dry-run
+          fi
 
       - name: Commit Compilation History
         run: |

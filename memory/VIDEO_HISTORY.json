@@ -104,9 +104,9 @@
       "duration_sec": 18,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 1357,
+      "views_v3": 1358,
       "likes_v3": 9,
-      "comments_v3": 2
+      "comments_v3": 3
     },
     {
       "video_id": "4-0fHQgRcRo",
@@ -246,10 +246,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 2877,
+    "total_views": 2887,
     "video_count": 12
   },
-  "last_synced_utc": "2026-12-03T00:57:20.086950+00:00",
+  "last_synced_utc": "2026-12-03T06:49:15.495352+00:00",
   "daily_quota": {
     "date": "2026-12-01",
     "used": 1700
@@ -269,5 +269,8 @@
       "video_id": "GsSDpp4Eco4",
       "updated_utc": "2026-12-01T08:24:04.176205+00:00"
     }
-  }
+  },
+  "replied_comment_ids": [
+    "UgygSwPi9IWEuYvJkDl4AaABAg"
+  ]
 }

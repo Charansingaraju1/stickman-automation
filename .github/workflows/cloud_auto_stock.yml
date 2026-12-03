@@ -48,6 +48,8 @@ jobs:
           npm ci --no-audit --no-fund
 
       - name: Render & Enqueue Next YPP-Compliant Short ($0)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -n "${{ github.event.inputs.short_key }}" ]; then
             python renderers/cloud_short_factory.py --short "${{ github.event.inputs.short_key }}" --visual-style bw --queue
@@ -68,7 +70,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add videos/* cloud_queue.json || true
+          git add videos/* cloud_queue.json memory/topic_history.json || true
           git commit -m "chore(cloud-factory): stock next compliant Short [skip ci]" || echo "Nothing new to stock"
           git push || echo "Push skipped"
 

@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -14,8 +15,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from agents.run_agents import STUDIO_VALIDATED_BRIEFS, audit_script, build_offline_script
-from agents.studio_engine import score_video_qc, validate_subtitles
+from agents.run_agents import STUDIO_VALIDATED_BRIEFS, audit_script, build_offline_script, call_free_llm
+from agents.studio_engine import build_metadata_candidates, generate_research_pack, record_approved_topic, score_video_qc, validate_subtitles
 from renderers.short_builder import OUT_ROOT, VIDEOS_DIR, synthesize_master_audio
 from upload_to_youtube import CLOUD_QUEUE_FILE, load_viral_queue, validate_ypp_compliance
 
@@ -38,7 +39,7 @@ _FX_TO_PHYSICS_MODULE = {
     "kettle": "kettle",
 }
 _VALID_POSES = {
-    "walk", "run", "push", "charge", "ram_hold", "kneel", "look_up",
+    "walk", "run", "push", "charge", "reach", "ram_hold", "kneel", "look_up",
     "fall", "jump", "point", "think", "casual_walk", "casual_stand", "pull_door",
 }
 _MODE_ACCENTS = {"alert": "#FF3B30", "panic": "#FF3B30", "doc": "#2563EB", "loop": "#EAB308"}
@@ -437,12 +438,17 @@ def build_lines_and_scenes(key: str, prof: dict):
     return lines, scenes
 
 
-async def build_cloud_short(key: str, enqueue: bool = False, visual_style: str = "cloud") -> dict:
-    if key not in CLOUD_PROFILES:
+async def build_cloud_short(
+    key: str,
+    enqueue: bool = False,
+    visual_style: str = "cloud",
+    dynamic_profile: dict | None = None,
+) -> dict:
+    if dynamic_profile is None and key not in CLOUD_PROFILES:
         raise ValueError(f"Unknown cloud profile: {key}")
     if visual_style not in ("cloud", "bw"):
         raise ValueError(f"Unsupported visual_style: {visual_style}")
-    prof = CLOUD_PROFILES[key]
+    prof = dynamic_profile if dynamic_profile is not None else CLOUD_PROFILES[key]
     lines, scene_defs = build_lines_and_scenes(key, prof)
 
     # Compliance audit before rendering a single frame
@@ -603,6 +609,123 @@ def pick_next_unbuilt() -> str | None:
     return None
 
 
+_KEYWORD_FX_MAP = (
+    (("microwave", "grape", "plasma"), ("microwave", "fizz")),
+    (("elevator",), ("elevator", "crunch")),
+    (("kettle", "boil", "ocean", "steam", "tears"), ("kettle", "squelch")),
+    (("sleep", "awake", "memory", "doorway"), ("sleep", "crunch")),
+    (("fire", "burn", "oven", "lightning", "shrimp", "explosion"), ("pan_fire", "fizz")),
+    (("seed", "stomach", "acid"), ("seed", "squelch")),
+    (("nose", "freeze", "voice", "dna", "hiccup", "bone", "knuckle"), ("xray", "crunch")),
+    (("gravity", "spin", "jump", "space", "earth", "cat", "golf"), ("gravity", "crunch")),
+    (("illusion", "color", "eye"), ("illusion", "crunch")),
+)
+
+
+def _infer_physics_fx(title: str, category: str) -> tuple[str, str]:
+    hay = f"{title} {category}".lower()
+    for keys, val in _KEYWORD_FX_MAP:
+        if any(k in hay for k in keys):
+            return val
+    return "toxic", "fizz"
+
+
+def build_dynamic_profile_from_idea(idea: dict, use_free_llm: bool = False) -> tuple[str, dict]:
+    """Convert any high-scoring research idea into a YPP-compliant v2.2 B&W Stickman profile ($0)."""
+    raw_title = str(idea["title"]).strip()
+    cat = str(idea.get("category") or "Science").strip()
+    src = str((idea.get("sources") or ["peer-reviewed physics data"])[0]).strip()
+    core = re.sub(r"^(why|how|what happens if|what)\s+", "", raw_title.rstrip("?!."), flags=re.IGNORECASE).strip()
+    slug = re.sub(r"[^a-z0-9]+", "_", core.lower()).strip("_")[:34] or "science_mystery"
+    existing_ids = {q["id"] for q in load_viral_queue()} | {p["queue_id"] for p in CLOUD_PROFILES.values()}
+    while slug in existing_ids:
+        slug = f"{slug[:30]}_{len(existing_ids) % 97}"
+
+    meta = build_metadata_candidates(raw_title, f"Watch what really happens with {core.lower()}. Explained simply using {src} findings in 20 seconds.", pillar=cat)
+    stop_tail = {"a", "an", "the", "can", "to", "in", "on", "of", "for", "with", "and", "or", "at", "by", "as", "is"}
+    hook_title = meta["selected_title"].rstrip(" .,-")
+    if len(hook_title) > 42:
+        words_cut = hook_title[:41].rsplit(" ", 1)[0].split()
+        while len(words_cut) > 3 and words_cut[-1].lower().strip(".,!?") in stop_tail:
+            words_cut.pop()
+        hook_title = " ".join(words_cut).rstrip(" .,-") + "…"
+    if len(hook_title) <= 41:
+        hook_title = f"{hook_title} 🤯"
+    fx, hook_sfx = _infer_physics_fx(raw_title, cat)
+    seed = sum(ord(c) for c in slug) % 900 + 100
+
+    q_title = raw_title if raw_title.endswith(("?", "!")) else f"{raw_title}?"
+    topic_words = " ".join(core.split()[:5]).rstrip(".,?!").lower()
+    custom_lines = [
+        ("NARRATOR", f"\"{q_title} Wait—how is this happening right in front of me?!\"", "1", "alert", 0.05, "0:02 SHOCK"),
+        ("NARRATOR", f"At first '{topic_words}' sounds completely fake, yet {src} proved how fast physics triggers this.", "2", "doc", 0.05, src[:18].upper()),
+        ("NARRATOR", f"Once the hidden mechanics behind {cat.lower()} lock in, the chain reaction spikes hard right before...", "3", "panic", 0.06, "CHAIN PEAK"),
+        ("NARRATOR", "...that exact split-second reaction plays out all over again when...", "4", "loop", 0.00, "LOOP CUT"),
+    ]
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if use_free_llm and tok:
+        try:
+            llm_out = call_free_llm("script_agent", f"Create a 4-beat deadpan stickman short script for: {raw_title} (Source: {src})", tok)
+            if isinstance(llm_out, dict) and isinstance(llm_out.get("lines"), list) and len(llm_out["lines"]) >= 4:
+                if audit_script({"title": hook_title, "lines": llm_out["lines"], "visuals": llm_out.get("visuals", [1, 2, 3, 4])})["approved"]:
+                    parsed = []
+                    modes = ("alert", "doc", "panic", "loop")
+                    for idx, row in enumerate(llm_out["lines"][:4]):
+                        txt = str(row.get("text") if isinstance(row, dict) else (row[1] if isinstance(row, (list, tuple)) and len(row) > 1 else row))
+                        parsed.append(("NARRATOR", txt, str(idx + 1), modes[idx], 0.00 if idx == 3 else 0.05, ("SHOCK", "PROOF", "PEAK", "LOOP CUT")[idx]))
+                    custom_lines = parsed
+        except Exception as exc:
+            print(f"[INFO] Dynamic research script using deterministic template for {slug}: {exc}")
+
+    desc = (
+        f"Most viewers misread {core.lower()}, yet {src} documented how a fast chain reaction flips the outcome in seconds. "
+        f"Watch the step-by-step stickman breakdown with zero filler. #shorts #stickman #science #{re.sub(r'[^a-z0-9]', '', cat.lower()) or 'physics'}"
+    )
+    return slug, {
+        "queue_id": slug,
+        "title": hook_title,
+        "description": desc,
+        "pinned_comment": f"Did you expect that outcome for {core[:42]}? Yes or No 👇",
+        "tags": list(meta.get("tags") or [cat.lower(), "stickman animation", "science facts", "shorts"]),
+        "bgHex": "#090D16",
+        "accentHex": "#FFD60A",
+        "fx": fx,
+        "seed": seed,
+        "hook_sfx": hook_sfx,
+        "voice_rate": "+8%",
+        "synthetic": False,
+        "topBadge": "REAL SCIENCE",
+        "thumbHeadline": f"{cat.split('&')[0].strip().upper()[:10]}!",
+        "custom_lines": custom_lines,
+        "custom_scenes": [
+            ("reach", "hook_punch", None, fx, "TESTED LIVE"),
+            ("look_up", "zoom", None, fx, src[:18].upper()),
+            ("charge", "shake", None, fx, "CHAIN PEAK"),
+            ("walk", "push", None, fx, ""),
+        ],
+        "_research_source": idea.get("sources"),
+        "_research_title": raw_title,
+    }
+
+
+def pick_dynamic_research_profile(use_free_llm: bool = False) -> tuple[str, dict] | None:
+    """Select top unproduced research idea when all static CLOUD_PROFILES are queued."""
+    seen_txt = " ".join(
+        [
+            f"{q.get('id', '')} {q.get('title', '')} {q.get('description', '')}"
+            for q in load_viral_queue()
+        ]
+        + list(CLOUD_PROFILES.keys())
+    ).lower()
+    for idea in generate_research_pack():
+        key_words = [w for w in re.findall(r"[a-z0-9]+", idea["title"].lower()) if len(w) >= 4]
+        hits = sum(1 for w in key_words if w in seen_txt)
+        if key_words and (hits >= 2 or hits / len(key_words) >= 0.45):
+            continue
+        return build_dynamic_profile_from_idea(idea, use_free_llm=use_free_llm)
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description="Autonomous 30fps Remotion + 3D Cloud Factory")
     p.add_argument("--short", choices=list(CLOUD_PROFILES), help="Specific profile key to render")
@@ -620,10 +743,17 @@ def main():
             print(f"CLOUD_STOCK_OK: {ready_cnt} already ready (>= {args.min_ready}).")
             return
         nxt = pick_next_unbuilt()
-        if not nxt:
-            print("CLOUD_STOCK_EMPTY: All CLOUD_PROFILES already queued.")
+        if nxt:
+            asyncio.run(build_cloud_short(nxt, enqueue=args.queue, visual_style=args.visual_style))
             return
-        asyncio.run(build_cloud_short(nxt, enqueue=args.queue, visual_style=args.visual_style))
+        dyn = pick_dynamic_research_profile(use_free_llm=True)
+        if not dyn:
+            print("CLOUD_STOCK_EMPTY: All CLOUD_PROFILES and research seeds already queued.")
+            return
+        slug, dyn_prof = dyn
+        asyncio.run(build_cloud_short(slug, enqueue=args.queue, visual_style=args.visual_style, dynamic_profile=dyn_prof))
+        if args.queue:
+            record_approved_topic(dyn_prof.get("_research_title") or dyn_prof["title"], dyn_prof.get("_research_source"))
     elif args.short:
         asyncio.run(build_cloud_short(args.short, enqueue=args.queue, visual_style=args.visual_style))
     else:

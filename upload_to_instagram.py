@@ -124,6 +124,58 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
     return None
 
 
+def sync_instagram_insights(write_file: bool = True) -> dict:
+    """Fetch @stick_man_nation profile & Reel engagement stats into memory/IG_ANALYTICS.json ($0)."""
+    token, ig_id = _load_env_fallback()
+    if not token:
+        return {"ok": False, "error": "MISSING_IG_ACCESS_TOKEN"}
+
+    acct = _graph_req(ig_id, token, {"fields": "id,username,followers_count,media_count"})
+    media_resp = _graph_req(
+        f"{ig_id}/media",
+        token,
+        {"fields": "id,caption,media_product_type,like_count,comments_count,timestamp,permalink", "limit": 25},
+    )
+    reels = []
+    for m in media_resp.get("data") or []:
+        mid = m.get("id")
+        metrics: dict[str, int] = {}
+        if mid:
+            try:
+                ins = _graph_req(f"{mid}/insights", token, {"metric": "views,reach,saved,shares"})
+                for row in ins.get("data") or []:
+                    vals = row.get("values") or []
+                    if vals and row.get("name"):
+                        metrics[row["name"]] = int(vals[0].get("value") or 0)
+            except Exception:
+                pass
+        reels.append({
+            "id": mid,
+            "media_product_type": m.get("media_product_type"),
+            "timestamp": m.get("timestamp"),
+            "permalink": m.get("permalink"),
+            "likes": int(m.get("like_count") or 0),
+            "comments": int(m.get("comments_count") or 0),
+            "title_line": (m.get("caption") or "").splitlines()[0][:70],
+            **metrics,
+        })
+
+    out = {
+        "ok": True,
+        "username": acct.get("username", "stick_man_nation"),
+        "followers": int(acct.get("followers_count") or 0),
+        "media_count": int(acct.get("media_count") or len(reels)),
+        "total_likes": sum(r["likes"] for r in reels),
+        "total_comments": sum(r["comments"] for r in reels),
+        "reels": reels,
+    }
+    if write_file:
+        mem_p = ROOT / "memory" / "IG_ANALYTICS.json"
+        mem_p.parent.mkdir(parents=True, exist_ok=True)
+        mem_p.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
     if "--status" in sys.argv:
@@ -132,5 +184,7 @@ if __name__ == "__main__":
             f = (q.get("filenames") or [""])[0]
             if (ROOT / "videos" / f).exists():
                 print(("IG_POSTED " if q["id"] in posted else "IG_READY  "), q["id"], "|", q["title"])
+    elif "--sync-insights" in sys.argv:
+        print(json.dumps(sync_instagram_insights(write_file=not dry), indent=2))
     else:
         upload_next_reel(dry_run=dry)
