@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-01T19:48:08.833839+00:00",
+  "fetched_at_utc": "2026-12-03T00:57:22.630429+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 29900000,
-      "median_recent_views": 2503909,
-      "median_short_duration_sec": 33,
+      "median_recent_views": 2378831,
+      "median_short_duration_sec": 36,
       "sample_titles": [
-        "How A Stick Reveals Earth\u2019s Shape \ud83e\udd14",
-        "They Left A Corpse In The Supermarket \ud83d\ude28",
-        "Why Denmark Grew A Forest For Warships \ud83e\udd14",
-        "How Doctors Preserve Removed Skull Bone \ud83e\udd14",
-        "She Poisoned Her Opponent With Mercury \ud83d\ude31"
+        "Why Fewer Choices Sell More \ud83e\udd14",
+        "Inside An Armored Executive Car \ud83d\ude2e",
+        "How A Cat\u2019s Tongue Cleans Its Fur \ud83d\ude2e",
+        "The Chef Who Served Nothing \ud83e\udd14 (folktale)",
+        "How To Make A Cardboard Jerboa \ud83e\udd14"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,14 +22,14 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 2754687,
+      "median_recent_views": 2601388,
       "median_short_duration_sec": 0,
       "sample_titles": [
+        "The Weirdest And Greatest NFL Cards Ever Made",
         "I Can Only See It When I Look AWAY",
         "Ohio Is A Piano",
         "Trophies From The Hunt For Knowledge",
-        "The Most Incredible Footnote Ever?",
-        "What I Found In My Safe"
+        "The Most Incredible Footnote Ever?"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -38,10 +38,10 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 526577,
+      "median_recent_views": 529650,
       "median_short_duration_sec": 44,
       "sample_titles": [
-        "Guitar Harmonics are WEIRD",
+        "String Harmonics are WEIRD",
         "We Used To Have No Idea How Sight Worked",
         "What if We Can't Detect Dark Matter?",
         "Why do hot objects glow?",
