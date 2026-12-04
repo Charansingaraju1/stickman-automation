@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-03T00:57:22.630429+00:00",
+  "fetched_at_utc": "2026-12-04T03:30:17.974268+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 29900000,
-      "median_recent_views": 2378831,
-      "median_short_duration_sec": 36,
+      "median_recent_views": 1416110,
+      "median_short_duration_sec": 35,
       "sample_titles": [
-        "Why Fewer Choices Sell More \ud83e\udd14",
-        "Inside An Armored Executive Car \ud83d\ude2e",
-        "How A Cat\u2019s Tongue Cleans Its Fur \ud83d\ude2e",
-        "The Chef Who Served Nothing \ud83e\udd14 (folktale)",
-        "How To Make A Cardboard Jerboa \ud83e\udd14"
+        "Why This Morgue Left The Light On \ud83d\ude22",
+        "The Dog That Learned To Walk Upright \ud83d\ude22",
+        "Why You Might Sympathize With Thanos \ud83e\udd14",
+        "He Faked His Own Kidnapping To Party \ud83d\ude2c",
+        "Why Pizza Hut Removed Salad Bars In China \ud83e\udd28"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 2601388,
+      "median_recent_views": 2637709,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "The Weirdest And Greatest NFL Cards Ever Made",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 529650,
+      "median_recent_views": 531959,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",

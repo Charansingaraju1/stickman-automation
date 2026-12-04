@@ -104,8 +104,8 @@
       "duration_sec": 18,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 1358,
-      "likes_v3": 9,
+      "views_v3": 1370,
+      "likes_v3": 10,
       "comments_v3": 3
     },
     {
@@ -148,7 +148,7 @@
       "duration_sec": 31,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 167,
+      "views_v3": 168,
       "likes_v3": 5,
       "comments_v3": 1
     },
@@ -159,7 +159,7 @@
       "duration_sec": 27,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 113,
+      "views_v3": 118,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -203,7 +203,7 @@
       "duration_sec": 41,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 240,
+      "views_v3": 241,
       "likes_v3": 10,
       "comments_v3": 1
     },
@@ -246,10 +246,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 2887,
-    "video_count": 12
+    "total_views": 2907,
+    "video_count": 13
   },
-  "last_synced_utc": "2026-12-03T06:49:15.495352+00:00",
+  "last_synced_utc": "2026-12-04T03:30:16.117810+00:00",
   "daily_quota": {
     "date": "2026-12-03",
     "used": 200
