@@ -38,20 +38,29 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
 
-  // Seamless return to Frame-0 state in last 0.45s for organic loop retention
-  const loopCut = Math.max(0, durationInFrames / fps - 0.45);
+  // Seamless return to Frame-0 state in last 0.45s so final frame converges cleanly on t=0
+  const totalSec = durationInFrames / fps;
+  const loopCut = Math.max(0, totalSec - 0.45);
   let activeIdx = scenes.findIndex((s) => t >= s.startSec && t < s.endSec);
   if (activeIdx < 0) activeIdx = Math.max(0, scenes.length - 1);
-  if (t >= loopCut && scenes.length > 0) activeIdx = 0;
+  const inLoopTail = t >= loopCut && scenes.length > 0;
+  if (inLoopTail) activeIdx = 0;
 
   const scene = scenes[activeIdx];
   const localFrame = Math.max(0, Math.round((t - scene.startSec) * fps));
+  const loopProgress = inLoopTail
+    ? interpolate(t, [loopCut, totalSec], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    : 0;
   const pop = spring({ frame: localFrame, fps, config: { damping: 14, stiffness: 220 } });
   const targetZoom = activeIdx === 0 ? Math.max(1.15, scene.cameraZoom ?? 1.08) : (scene.cameraZoom ?? 1.08);
-  const zoom = interpolate(pop, [0, 1], [1.0, targetZoom]);
+  const zoom = inLoopTail ? interpolate(loopProgress, [0, 1], [targetZoom, 1.0]) : interpolate(pop, [0, 1], [1.0, targetZoom]);
   const panY = scene.cameraPanY ?? 0;
-  const charX = activeIdx === 0 ? interpolate(localFrame, [0, 16], [190, 380], { extrapolateRight: "clamp" }) : 380;
-  const shockBurst = activeIdx === 0 && localFrame < 16;
+  const charX = inLoopTail
+    ? interpolate(loopProgress, [0, 1], [380, 190])
+    : activeIdx === 0
+      ? interpolate(localFrame, [0, 16], [190, 380], { extrapolateRight: "clamp" })
+      : 380;
+  const shockBurst = inLoopTail ? loopProgress > 0.72 : activeIdx === 0 && localFrame < 16;
   const isSpeaking = words.some((w) => t >= w.start && t <= w.end);
   const isBlinking = frame % 95 >= 91;
   const activePose =

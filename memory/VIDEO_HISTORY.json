@@ -98,13 +98,24 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "lPJbESiL2aY",
+      "title": "Bro Stayed Awake 72 Hours\u2026 \ud83d\ude35\u2615",
+      "published_at": "2026-12-04T13:30:41Z",
+      "duration_sec": 18,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 474,
+      "likes_v3": 6,
+      "comments_v3": 1
+    },
+    {
       "video_id": "GsSDpp4Eco4",
       "title": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34",
       "published_at": "2026-12-01T08:24:29Z",
       "duration_sec": 18,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 1370,
+      "views_v3": 1382,
       "likes_v3": 10,
       "comments_v3": 3
     },
@@ -203,7 +214,7 @@
       "duration_sec": 41,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 241,
+      "views_v3": 240,
       "likes_v3": 10,
       "comments_v3": 1
     },
@@ -246,10 +257,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 2907,
-    "video_count": 13
+    "total_views": 3261,
+    "video_count": 14
   },
-  "last_synced_utc": "2026-12-04T03:30:16.117810+00:00",
+  "last_synced_utc": "2026-12-05T08:29:32.780760+00:00",
   "daily_quota": {
     "date": "2026-12-03",
     "used": 200

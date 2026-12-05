@@ -505,6 +505,30 @@ class StudioEngineTests(unittest.TestCase):
         up_src = pathlib.Path("upload_to_youtube.py").read_text(encoding="utf-8")
         self.assertIn('"defaultAudioLanguage": "en-US"', up_src)
 
+    def test_us_primetime_publish_at_and_loop_seam_converge(self):
+        import datetime
+        import upload_to_youtube as up
+
+        # Inside US evening window (22:00-03:59 UTC): publish immediately
+        self.assertIsNone(up.compute_us_primetime_publish_at(datetime.datetime(2026, 12, 5, 22, 5, tzinfo=datetime.timezone.utc)))
+        self.assertIsNone(up.compute_us_primetime_publish_at(datetime.datetime(2026, 12, 5, 1, 0, tzinfo=datetime.timezone.utc)))
+        # Delayed GitHub cron outside US window (e.g. 13:30 UTC / 7 PM IST): lock to next 01:00 UTC (8 PM EST)
+        self.assertEqual(
+            up.compute_us_primetime_publish_at(datetime.datetime(2026, 12, 4, 13, 30, tzinfo=datetime.timezone.utc)),
+            "2026-12-05T01:00:00Z",
+        )
+        # Before 01:00 UTC same day with >15m lead schedules same day 01:00 UTC? Hour<4 already immediate; 04:10 UTC schedules next day 01:00 UTC
+        self.assertEqual(
+            up.compute_us_primetime_publish_at(datetime.datetime(2026, 12, 5, 4, 10, tzinfo=datetime.timezone.utc)),
+            "2026-12-06T01:00:00Z",
+        )
+
+        # Seamless loop tail converges charX (380->190) and zoom (targetZoom->1.0) cleanly back onto Frame 0
+        tsx = pathlib.Path("src/ZackStickmanShort.tsx").read_text(encoding="utf-8")
+        self.assertIn("const loopProgress = inLoopTail", tsx)
+        self.assertIn("[380, 190]", tsx)
+        self.assertIn("[targetZoom, 1.0]", tsx)
+
 
 if __name__ == "__main__":
     unittest.main()

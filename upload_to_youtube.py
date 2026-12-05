@@ -480,7 +480,23 @@ def validate_ypp_compliance(item, uploaded_ids):
             raise ValueError(f"Retention Block [{item['id']}]: consecutive '{cur_words[0]}...' negative command title.")
 
 
-def upload_next_in_queue(dry_run=False, notify=True):
+def compute_us_primetime_publish_at(now_utc: datetime.datetime | None = None) -> str | None:
+    """Return next 01:00 UTC (8 PM EST) ISO timestamp if triggered outside US evening (22:00-03:59 UTC)."""
+    if now_utc is None:
+        now = datetime.datetime.now(datetime.timezone.utc)
+    elif now_utc.tzinfo is None:
+        now = now_utc.replace(tzinfo=datetime.timezone.utc)
+    else:
+        now = now_utc.astimezone(datetime.timezone.utc)
+    if now.hour >= 22 or now.hour < 4:
+        return None
+    target = now.replace(hour=1, minute=0, second=0, microsecond=0)
+    if target <= now + datetime.timedelta(minutes=15):
+        target += datetime.timedelta(days=1)
+    return target.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
     from agents.studio_engine import inspect_video_qc
 
     queue_file = os.path.join(BASE_DIR, "uploaded_history.json")
@@ -506,10 +522,12 @@ def upload_next_in_queue(dry_run=False, notify=True):
                 if thumb_file:
                     print(f"Applying custom thumbnail: {thumb_file}")
                 
+                publish_at = None if publish_now else compute_us_primetime_publish_at()
                 if dry_run:
-                    print("[DRY RUN] Simulation complete. No video was published.")
-                    return {"id": "dry_run_simulation", "title": item["title"], "qc": qc}
-                    
+                    sched_msg = publish_at or "immediate (US evening window 22:00-03:59 UTC)"
+                    print(f"[DRY RUN] Simulation complete. Schedule={sched_msg}. No video was published.")
+                    return {"id": "dry_run_simulation", "title": item["title"], "qc": qc, "publish_at": publish_at}
+
                 res = upload_video(
                     target_file,
                     item["title"],
@@ -517,6 +535,7 @@ def upload_next_in_queue(dry_run=False, notify=True):
                     item["tags"],
                     thumbnail_path=thumb_file,
                     comment_text=item.get("pinned_comment"),
+                    publish_at=publish_at,
                     contains_synthetic_media=item.get("contains_synthetic_media", False),
                     queue_id=item["id"],
                 )
@@ -524,8 +543,9 @@ def upload_next_in_queue(dry_run=False, notify=True):
                 uploaded.append(item["id"])
                 with open(queue_file, "w") as f:
                     json.dump(uploaded, f, indent=2)
+                status_hdr = f"⏳ Boss, Short SCHEDULED for US Primetime ({publish_at})!" if publish_at else "🎉 Boss, Short is LIVE on YouTube!"
                 alert = (
-                    f"🎉 Boss, Short is LIVE on YouTube!\n\n"
+                    f"{status_hdr}\n\n"
                     f"🎬 Title: {item['title']}\n"
                     f"🔗 Link: https://youtube.com/shorts/{vid_id}\n\n"
                 )
@@ -644,6 +664,6 @@ if __name__ == "__main__":
     elif "--reply-comments" in sys.argv:
         print(json.dumps(reply_to_recent_comments(dry_run="--dry-run" in sys.argv), indent=2))
     elif "--dry-run" in sys.argv:
-        upload_next_in_queue(dry_run=True, notify=False)
+        upload_next_in_queue(dry_run=True, notify=False, publish_now="--publish-now" in sys.argv)
     else:
-        upload_next_in_queue(notify=notify_flag)
+        upload_next_in_queue(notify=notify_flag, publish_now="--publish-now" in sys.argv)
