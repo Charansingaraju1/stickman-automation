@@ -1,13 +1,13 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-05T08:29:40.642007+00:00
+- **Generated (UTC):** 2026-12-05T08:48:56.025266+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
 - **Published Queue IDs Recorded:** `12`
 - **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `11` (`elevator_jump_physics, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano, nosebleed_tilt_mistake, watermelon_seed_myth`)
-- **Upload Stagnation Check:** `LOW` (19.0h since last upload; Upload cadence and title variety within healthy targets.)
+- **Upload Stagnation Check:** `LOW` (19.3h since last upload; Upload cadence and title variety within healthy targets.)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix

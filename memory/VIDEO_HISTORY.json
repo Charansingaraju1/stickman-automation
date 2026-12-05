@@ -283,5 +283,15 @@
   },
   "replied_comment_ids": [
     "UgygSwPi9IWEuYvJkDl4AaABAg"
-  ]
+  ],
+  "title_rescues": {
+    "P02Qlwz36F0": {
+      "video_id": "P02Qlwz36F0",
+      "old_title": "Why You Should NEVER Eat Bread for a Fish Bone \ud83e\uddb4\ud83d\ude31 #shorts",
+      "new_title": "Bro Didn't Know You Should NEVER Eat Bread #shorts",
+      "views": 40,
+      "age_hours": 198.3,
+      "updated_utc": "2026-12-05T08:36:23.366368+00:00"
+    }
+  }
 }

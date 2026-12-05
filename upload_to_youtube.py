@@ -28,7 +28,7 @@ def _read_env_var(name: str, default: str = "") -> str:
 
 def send_telegram_alert(text):
     bot_token = _read_env_var("TELEGRAM_BOT_TOKEN")
-    chat_id = _read_env_var("TELEGRAM_CHAT_ID")
+    chat_id = _read_env_var("TELEGRAM_CHAT_ID", "6236827164")
     if not bot_token or not chat_id:
         print("Telegram alert skipped: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured.")
         return False
