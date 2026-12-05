@@ -1,13 +1,13 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-05T08:48:56.025266+00:00
+- **Generated (UTC):** 2026-12-05T11:04:10.491674+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
-- **Published Queue IDs Recorded:** `12`
-- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `11` (`elevator_jump_physics, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano, nosebleed_tilt_mistake, watermelon_seed_myth`)
-- **Upload Stagnation Check:** `LOW` (19.3h since last upload; Upload cadence and title variety within healthy targets.)
+- **Published Queue IDs Recorded:** `13`
+- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `10` (`foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano, nosebleed_tilt_mistake, watermelon_seed_myth, reaper_water_burn`)
+- **Upload Stagnation Check:** `LOW` (2.4h since last upload; Upload cadence and title variety within healthy targets.)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix
@@ -23,7 +23,7 @@
 | Video ID | Views | Dur | APV % | Confidence | Diagnosis |
 |---|---:|---:|---:|---|---|
 | `GsSDpp4Eco4` | `1364` | `18s` | `76.56%` | `confirmed` | APV 76.56% < provisional 85% Shorts target. |
-| `lPJbESiL2aY` | `474` | `18s` | `0.0%` | `confirmed` | Meeting or beating current channel baseline. |
+| `lPJbESiL2aY` | `511` | `18s` | `0.0%` | `confirmed` | Meeting or beating current channel baseline. |
 | `YMyQIyYzmb8` | `474` | `34s` | `60.89%` | `confirmed` | Stayed-to-watch 52.4% < provisional 70% target (weak 0-2s hook).; APV 60.89% < provisional 85% Shorts target. |
 | `4-0fHQgRcRo` | `278` | `18s` | `60.4%` | `confirmed` | Stayed-to-watch 32.3% < provisional 70% target (weak 0-2s hook).; APV 60.4% < provisional 85% Shorts target. |
 | `8x8oMuuP1Xo` | `240` | `41s` | `49.47%` | `confirmed` | Duration 41s exceeds 20-35s sweet spot (mid-video drop risk).; APV 49.47% < provisional 85% Shorts target. |

@@ -1,12 +1,12 @@
 {
-  "fetched_at_utc": "2026-12-05T08:29:40.628839+00:00",
+  "fetched_at_utc": "2026-12-05T11:04:10.481457+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 29900000,
-      "median_recent_views": 3666244,
+      "median_recent_views": 3891224,
       "median_short_duration_sec": 33,
       "sample_titles": [
         "Why Your Stomach Growls \ud83e\udd14",
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 2683072,
+      "median_recent_views": 2685668,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "The Weirdest And Greatest NFL Cards Ever Made",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 534429,
+      "median_recent_views": 534599,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",
