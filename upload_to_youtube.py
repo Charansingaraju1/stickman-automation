@@ -64,7 +64,7 @@ def get_authenticated_service():
         if os.path.exists(CLIENT_SECRETS_FILE):
             flow = InstalledAppFlow.from_client_secrets_file(
                 CLIENT_SECRETS_FILE,
-                ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"],
+                SCOPES,
             )
             creds = flow.run_local_server(port=0)
             with open(TOKEN_FILE, "w") as token:
