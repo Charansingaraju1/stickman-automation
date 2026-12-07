@@ -627,6 +627,79 @@ class StudioEngineTests(unittest.TestCase):
             mp4 = ROOT / "videos" / c["filenames"][0]
             self.assertTrue(mp4.is_file())
 
+    def test_slot2_two_per_day_gate_live_id_retry_and_7d_eval(self):
+        import datetime
+        import agents.growth_intelligence as gi
+        import upload_to_youtube as yt_up
+
+        # Slot 2 US afternoon window (17:00-20:59Z immediate, else next 18:00:00Z)
+        self.assertIsNone(yt_up.compute_us_primetime_publish_at(datetime.datetime(2026, 12, 8, 18, 5, tzinfo=datetime.timezone.utc), slot=2))
+        self.assertEqual(
+            yt_up.compute_us_primetime_publish_at(datetime.datetime(2026, 12, 8, 13, 30, tzinfo=datetime.timezone.utc), slot=2),
+            "2026-12-08T18:00:00Z",
+        )
+
+        # Gate stays dormant until Slot 1 logs >=2 consecutive successes and published today
+        with tempfile.TemporaryDirectory() as tmp:
+            vh_p = pathlib.Path(tmp) / "memory" / "VIDEO_HISTORY.json"
+            vh_p.parent.mkdir(parents=True, exist_ok=True)
+            vh_p.write_text("{}", encoding="utf-8")
+            with mock.patch.object(yt_up, "BASE_DIR", tmp):
+                ok_fail, _ = yt_up.check_slot2_eligibility(
+                    datetime.datetime(2026, 12, 8, 18, 0, tzinfo=datetime.timezone.utc),
+                    slot1_runs=[("failure", "2026-12-08T01:05:00Z"), ("success", "2026-12-07T01:05:00Z")],
+                )
+                self.assertFalse(ok_fail)
+
+                ok_ready, _ = yt_up.check_slot2_eligibility(
+                    datetime.datetime(2026, 12, 8, 18, 0, tzinfo=datetime.timezone.utc),
+                    slot1_runs=[("success", "2026-12-08T01:05:00Z"), ("success", "2026-12-07T01:05:00Z")],
+                )
+                self.assertTrue(ok_ready)
+
+                # Live video ID check prevents retry after failed/ambiguous upload that actually went live
+                good_vid = pathlib.Path(tmp) / "c.mp4"
+                good_vid.write_bytes(b"live_video_bytes" * 1200)
+                vh_p.write_text(
+                    json.dumps({"uploads_ledger": {"amb_id": {"state": "ambiguous", "video_id": "YT_LIVE_123", "file_sha256": "other"}}}),
+                    encoding="utf-8",
+                )
+                mock_yt = mock.MagicMock()
+                mock_yt.channels().list().execute.return_value = {"items": [{"id": "UCEg6_uGfdPwTKVCsmWF23Sw"}]}
+                mock_yt.videos().list().execute.return_value = {"items": [{"id": "YT_LIVE_123"}]}
+                with mock.patch.object(yt_up, "get_authenticated_service", return_value=mock_yt):
+                    with self.assertRaises(RuntimeError) as dup_ctx:
+                        yt_up.upload_video(str(good_vid), "Some Title", "D" * 120, queue_id="amb_id")
+                    self.assertIn("YT_LIVE_123", str(dup_ctx.exception))
+
+        # 7d evaluation excludes <24h videos and keeps 2/day ONLY if US/subs grow without losing retention
+        vh_eval = {
+            "two_per_day_test": {"started_utc": "2026-12-14T00:00:00Z"},
+            "live_published_videos": [
+                {"video_id": "b1", "published_at": "2026-12-09T01:00:00Z", "views_v3": 500, "privacy_status": "public"},
+                {"video_id": "t1", "published_at": "2026-12-16T01:00:00Z", "views_v3": 900, "privacy_status": "public"},
+                {"video_id": "t2", "published_at": "2026-12-20T20:00:00Z", "views_v3": 10, "privacy_status": "public"},
+            ],
+        }
+        ah_eval = {"per_video_us_share": {"b1": {"us_views": 200}, "t1": {"us_views": 450}, "t2": {"us_views": 350}}}
+        an_eval = {
+            "b1": {"views": 500, "subscribersGained": 2, "averageViewPercentage": 70.0},
+            "t1": {"views": 900, "subscribersGained": 4, "averageViewPercentage": 71.0},
+            "t2": {"views": 700, "subscribersGained": 3, "averageViewPercentage": 72.0},
+        }
+        res_wait = gi.evaluate_two_per_day_test(vh_eval, ah_eval, an_eval, {}, now_utc=datetime.datetime(2026, 12, 21, 14, 0, tzinfo=datetime.timezone.utc))
+        self.assertEqual(res_wait["decision"], "IN_PROGRESS_WAITING_24H")
+        self.assertEqual(res_wait["test"]["excluded_under_24h"], 1)
+
+        now_done = datetime.datetime(2026, 12, 22, 12, 0, tzinfo=datetime.timezone.utc)
+        res_keep = gi.evaluate_two_per_day_test(vh_eval, ah_eval, an_eval, {}, now_utc=now_done)
+        self.assertEqual(res_keep["decision"], "KEEP_TWO_PER_DAY")
+        self.assertEqual(res_keep["test"]["excluded_under_24h"], 0)
+        an_eval["t1"]["averageViewPercentage"] = 50.0
+        an_eval["t2"]["averageViewPercentage"] = 50.0
+        res_rev = gi.evaluate_two_per_day_test(vh_eval, ah_eval, an_eval, {}, now_utc=now_done)
+        self.assertEqual(res_rev["decision"], "REVERT_TO_ONE_PER_DAY")
+
 
 if __name__ == "__main__":
     unittest.main()

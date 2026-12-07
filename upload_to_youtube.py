@@ -124,7 +124,7 @@ def _record_quota_usage(units_used):
     p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
 
 
-def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None):
+def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None, slot=1, publish_at=None):
     p, vh = _load_video_history()
     ledger = vh.setdefault("uploads_ledger", {})
     ledger[queue_id] = {
@@ -132,13 +132,45 @@ def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None):
         "file_sha256": file_sha,
         "title": title,
         "video_id": video_id,
+        "slot": slot,
+        **({"publish_at": publish_at} if publish_at else {}),
         "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
 
 
-def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False, publish_at=None, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw", queue_id=None):
+def _verify_live_video_ids_before_retry(youtube, ledger, queue_id, title, file_sha):
+    """Verify recorded video_id and live channel uploads playlist before retrying any upload ($0)."""
+    prev = ledger.get(queue_id) or {} if queue_id else {}
+    if prev.get("video_id"):
+        v_live = _call_with_backoff(lambda: youtube.videos().list(id=prev["video_id"], part="id,snippet").execute())
+        if v_live.get("items"):
+            live_id = v_live["items"][0]["id"]
+            if queue_id:
+                _update_upload_ledger(queue_id, "published", file_sha, title, live_id)
+            raise RuntimeError(f"Duplicate Block: live video ID {live_id} verified on channel.")
+
+    ch_pl = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="contentDetails").execute())
+    up_pl = (ch_pl.get("items") or [{}])[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
+    if not up_pl:
+        return
+    pl_items = _call_with_backoff(lambda: youtube.playlistItems().list(playlistId=up_pl, part="snippet", maxResults=25).execute())
+    live_ids = [pi.get("snippet", {}).get("resourceId", {}).get("videoId") for pi in pl_items.get("items", []) if pi.get("snippet", {}).get("resourceId", {}).get("videoId")]
+    if not live_ids:
+        return
+    details = _call_with_backoff(lambda: youtube.videos().list(id=",".join(live_ids[:25]), part="id,snippet").execute())
+    norm_title = title.strip().lower()
+    for v in details.get("items", []):
+        v_title = (v.get("snippet", {}).get("title") or "").strip().lower()
+        if v_title == norm_title:
+            found_id = v["id"]
+            if queue_id:
+                _update_upload_ledger(queue_id, "published", file_sha, title, found_id)
+            raise RuntimeError(f"Duplicate Block: '{title}' already live on YouTube as verified ID {found_id}")
+
+
+def upload_video(file_path, title, description, tags=None, privacy="public", thumbnail_path=None, comment_text=None, contains_synthetic_media=False, publish_at=None, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw", queue_id=None, slot=1):
     if not os.path.exists(file_path) or os.path.getsize(file_path) < 10_000:
         raise ValueError(f"Video file missing or corrupt (<10KB): {file_path}")
     file_sha = _file_sha256(file_path)
@@ -165,21 +197,11 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
             raise RuntimeError(f"Channel mismatch or unconfirmed destination account: authorized {ids}, expected {expected_channel_id}")
 
     _, vh = _load_video_history()
-    prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {} if queue_id else {}
+    ledger = vh.get("uploads_ledger") or {}
+    prev = ledger.get(queue_id) or {} if queue_id else {}
     if queue_id or prev.get("state") == "ambiguous":
-        # Check live channel uploads before insert so interrupted/ambiguous retries never double-post
         try:
-            ch_pl = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="contentDetails").execute())
-            up_pl = (ch_pl.get("items") or [{}])[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
-            if up_pl:
-                pl_items = _call_with_backoff(lambda: youtube.playlistItems().list(playlistId=up_pl, part="snippet", maxResults=15).execute())
-                for pi in pl_items.get("items", []):
-                    sn = pi.get("snippet", {})
-                    if (sn.get("title") or "").strip().lower() == title.strip().lower():
-                        found_id = sn.get("resourceId", {}).get("videoId")
-                        if queue_id:
-                            _update_upload_ledger(queue_id, "published", file_sha, title, found_id)
-                        raise RuntimeError(f"Duplicate Block: '{title}' already live on YouTube as {found_id}")
+            _verify_live_video_ids_before_retry(youtube, ledger, queue_id, title, file_sha)
         except RuntimeError:
             raise
         except Exception as exc:
@@ -216,12 +238,12 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
                 print(f"Uploaded {int(status.progress() * 100)}%")
     except Exception:
         if queue_id:
-            _update_upload_ledger(queue_id, "ambiguous", file_sha, title, None)
+            _update_upload_ledger(queue_id, "ambiguous", file_sha, title, None, slot=slot, publish_at=publish_at)
         raise
 
     _record_quota_usage(1600)
     if queue_id:
-        _update_upload_ledger(queue_id, "published", file_sha, title, response.get("id"))
+        _update_upload_ledger(queue_id, "published", file_sha, title, response.get("id"), slot=slot, publish_at=publish_at)
     print(f"Video uploaded successfully! Video ID: {response['id']}")
 
     try:
@@ -481,20 +503,114 @@ def validate_ypp_compliance(item, uploaded_ids):
             raise ValueError(f"Retention Block [{item['id']}]: consecutive '{cur_words[0]}...' negative command title.")
 
 
-def compute_us_primetime_publish_at(now_utc: datetime.datetime | None = None) -> str | None:
-    """Return next 01:00 UTC (8 PM EST) ISO timestamp if triggered outside US evening (22:00-03:59 UTC)."""
+def compute_us_primetime_publish_at(now_utc: datetime.datetime | None = None, slot: int = 1) -> str | None:
+    """Return target US upload ISO timestamp when triggered off-window (Slot 1=01:00Z/8PM EST, Slot 2=18:00Z/1PM EST)."""
     if now_utc is None:
         now = datetime.datetime.now(datetime.timezone.utc)
     elif now_utc.tzinfo is None:
         now = now_utc.replace(tzinfo=datetime.timezone.utc)
     else:
         now = now_utc.astimezone(datetime.timezone.utc)
+    if slot == 2:
+        if 17 <= now.hour <= 20:
+            return None
+        target = now.replace(hour=18, minute=0, second=0, microsecond=0)
+        if target <= now + datetime.timedelta(minutes=15):
+            target += datetime.timedelta(days=1)
+        return target.strftime("%Y-%m-%dT%H:%M:%SZ")
     if now.hour >= 22 or now.hour < 4:
         return None
     target = now.replace(hour=1, minute=0, second=0, microsecond=0)
     if target <= now + datetime.timedelta(minutes=15):
         target += datetime.timedelta(days=1)
     return target.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _fetch_recent_slot1_runs(limit: int = 5) -> list[tuple[str, str]]:
+    """Query public GitHub Actions workflow runs for Daily Automated YouTube Shorts ($0)."""
+    req = urllib.request.Request(
+        "https://api.github.com/repos/Charansingaraju1/stickman-automation/actions/runs?per_page=20",
+        headers={"User-Agent": "StickNation-Slot2Gate/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        runs = json.loads(resp.read().decode("utf-8")).get("workflow_runs") or []
+    return [
+        (str(w.get("conclusion") or w.get("status") or ""), str(w.get("created_at") or ""))
+        for w in runs
+        if w.get("name") == "Daily Automated YouTube Shorts" and w.get("status") == "completed"
+    ][:limit]
+
+
+def check_slot2_eligibility(
+    now_utc: datetime.datetime | None = None,
+    slot1_conclusions: list[str] | None = None,
+    slot1_runs: list[tuple[str, str]] | None = None,
+) -> tuple[bool, str]:
+    """Gate Slot 2 (18:00 UTC) so it activates for max 7 days ONLY after Slot 1 proves reliable."""
+    now = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    else:
+        now = now.astimezone(datetime.timezone.utc)
+
+    _, vh = _load_video_history()
+    test = vh.get("two_per_day_test") or {}
+    if test.get("status") == "completed":
+        return False, "7-day two-per-day test already completed."
+    if test.get("started_utc"):
+        try:
+            start_dt = datetime.datetime.fromisoformat(str(test["started_utc"]).replace("Z", "+00:00"))
+            if (now - start_dt).total_seconds() >= 7 * 86400 or len(test.get("slot2_ids") or []) >= 7:
+                return False, "7-day two-per-day test window elapsed (<=7 days)."
+        except Exception:
+            pass
+
+    if slot1_runs is None:
+        if slot1_conclusions is not None:
+            slot1_runs = [(c, now.date().isoformat()) for c in slot1_conclusions]
+        else:
+            try:
+                slot1_runs = _fetch_recent_slot1_runs()
+            except Exception as exc:
+                return False, f"Cannot verify Slot 1 reliability yet: {exc}"
+    concs = [c for c, _ in slot1_runs]
+    if len(concs) < 2 or any(c != "success" for c in concs[:2]):
+        return False, f"Existing US evening slot not yet reliable (>=2 consecutive successes required; got {concs[:3]})."
+
+    today_str = now.date().isoformat()
+    if today_str in (test.get("slot2_dates") or []):
+        return False, "Slot 2 already published today."
+    ledger = vh.get("uploads_ledger") or {}
+    today_posts = [
+        e for e in ledger.values()
+        if e.get("state") == "published" and str(e.get("updated_utc") or "").startswith(today_str)
+    ]
+    slot1_ran_today = any(c == "success" and ts.startswith(today_str) for c, ts in slot1_runs[:2])
+    if len(today_posts) < 1 and not slot1_ran_today:
+        return False, "Slot 1 has not published today yet; keeping once-per-day priority."
+    if len(today_posts) >= 2:
+        return False, "Daily cap of 2 Shorts already reached today."
+    return True, "Eligible for 7-day two-per-day US afternoon test slot."
+
+
+def _record_slot2_publish(queue_id: str, video_id: str | None) -> None:
+    p, vh = _load_video_history()
+    now_dt = datetime.datetime.now(datetime.timezone.utc)
+    now_iso = now_dt.isoformat()
+    test = vh.setdefault("two_per_day_test", {"started_utc": now_iso, "status": "active", "slot2_ids": [], "slot2_dates": []})
+    test.setdefault("started_utc", now_iso)
+    test.setdefault("status", "active")
+    ids = test.setdefault("slot2_ids", [])
+    dates = test.setdefault("slot2_dates", [])
+    if queue_id not in ids:
+        ids.append(queue_id)
+    if now_dt.date().isoformat() not in dates:
+        dates.append(now_dt.date().isoformat())
+    if len(ids) >= 7:
+        test["status"] = "completed"
+        test["completed_utc"] = now_iso
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
 
 
 def _verify_queue_item_ready(item, uploaded, check_qc_report=True):
@@ -529,7 +645,13 @@ def _verify_queue_item_ready(item, uploaded, check_qc_report=True):
     return target_file, qc_res["technical_probe"], None
 
 
-def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
+def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
+    if slot == 2:
+        ok_slot2, gate_reason = check_slot2_eligibility()
+        if not ok_slot2:
+            print(f"SLOT2_SKIP: {gate_reason}")
+            return {"skipped": True, "slot": 2, "reason": gate_reason}
+
     queue_file = os.path.join(BASE_DIR, "uploaded_history.json")
     uploaded = []
     if os.path.exists(queue_file):
@@ -572,11 +694,11 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
         if thumb_file:
             print(f"Applying custom thumbnail: {thumb_file}")
 
-        publish_at = None if publish_now else compute_us_primetime_publish_at()
+        publish_at = None if publish_now else compute_us_primetime_publish_at(slot=slot)
         if dry_run:
-            sched_msg = publish_at or "immediate (US evening window 22:00-03:59 UTC)"
-            print(f"[DRY RUN] Simulation complete. Schedule={sched_msg}. No video was published.")
-            return {"id": "dry_run_simulation", "title": item["title"], "qc": qc, "publish_at": publish_at}
+            sched_msg = publish_at or ("immediate (US afternoon Slot 2)" if slot == 2 else "immediate (US evening window 22:00-03:59 UTC)")
+            print(f"[DRY RUN] Simulation complete (slot={slot}). Schedule={sched_msg}. No video was published.")
+            return {"id": "dry_run_simulation", "title": item["title"], "qc": qc, "publish_at": publish_at, "slot": slot}
 
         res = upload_video(
             target_file,
@@ -588,8 +710,11 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
             publish_at=publish_at,
             contains_synthetic_media=item.get("contains_synthetic_media", False),
             queue_id=item["id"],
+            slot=slot,
         )
         vid_id = res.get("id")
+        if slot == 2:
+            _record_slot2_publish(item["id"], vid_id)
         uploaded.append(item["id"])
         with open(queue_file, "w") as f:
             json.dump(uploaded, f, indent=2)
@@ -704,6 +829,7 @@ def refresh_auth_token():
 
 if __name__ == "__main__":
     notify_flag = "--no-notify" not in sys.argv
+    slot_num = 2 if ("--slot=2" in sys.argv or ("--slot" in sys.argv and sys.argv[sys.argv.index("--slot") + 1] == "2")) else 1
     if "--status" in sys.argv:
         print_queue_status()
     elif "--auth" in sys.argv or "--setup-auth" in sys.argv:
@@ -711,6 +837,6 @@ if __name__ == "__main__":
     elif "--reply-comments" in sys.argv:
         print(json.dumps(reply_to_recent_comments(dry_run="--dry-run" in sys.argv), indent=2))
     elif "--dry-run" in sys.argv:
-        upload_next_in_queue(dry_run=True, notify=False, publish_now="--publish-now" in sys.argv)
+        upload_next_in_queue(dry_run=True, notify=False, publish_now="--publish-now" in sys.argv, slot=slot_num)
     else:
-        upload_next_in_queue(notify=notify_flag, publish_now="--publish-now" in sys.argv)
+        upload_next_in_queue(notify=notify_flag, publish_now="--publish-now" in sys.argv, slot=slot_num)

@@ -577,6 +577,99 @@ def build_cohort_and_earn_section(
     return lines
 
 
+def evaluate_two_per_day_test(
+    vh: dict[str, Any],
+    ah: dict[str, Any],
+    an_by_vid: dict[str, dict[str, Any]],
+    studio_by_vid: dict[str, dict[str, Any]],
+    now_utc: datetime.datetime | None = None,
+) -> dict[str, Any]:
+    """Compare 7-day 2/day test vs preceding 7-day 1/day baseline strictly using videos >=24h post-public."""
+    now = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    else:
+        now = now.astimezone(datetime.timezone.utc)
+
+    test_meta = vh.get("two_per_day_test") or {}
+    videos = vh.get("live_published_videos") or []
+    us_by_vid = ah.get("per_video_us_share") or {}
+    ledger_by_vid = {str(e.get("video_id")): e for e in (vh.get("uploads_ledger") or {}).values() if e.get("video_id")}
+
+    def _window_stats(start_dt: datetime.datetime, end_dt: datetime.datetime) -> dict[str, Any]:
+        matured, under_24h = [], 0
+        for v in videos:
+            vid = str(v.get("video_id") or "")
+            raw_pub = str((ledger_by_vid.get(vid) or {}).get("publish_at") or v.get("published_at") or "").strip()
+            if not vid or not raw_pub:
+                continue
+            try:
+                pub_dt = datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))
+            except Exception:
+                continue
+            if not (start_dt <= pub_dt < end_dt):
+                continue
+            if str(v.get("privacy_status") or "public") == "private" or (now - pub_dt).total_seconds() < 86400:
+                under_24h += 1
+                continue
+            matured.append(v)
+
+        if not matured:
+            return {"matured_count": 0, "excluded_under_24h": under_24h, "daily_views": None, "us_views": None, "subscribers_gained": None, "avg_apv_pct": None}
+
+        tot_views = sum(int((an_by_vid.get(str(v["video_id"])) or {}).get("views") or v.get("views_v3") or 0) for v in matured)
+        subs_list = [(an_by_vid.get(str(v["video_id"])) or {}).get("subscribersGained") for v in matured]
+        subs_nums = [int(x) for x in subs_list if x is not None]
+        subs_total = sum(subs_nums) if subs_nums else None
+        apvs = [float((an_by_vid.get(str(v["video_id"])) or {}).get("averageViewPercentage") or (studio_by_vid.get(str(v["video_id"])) or {}).get("avg_percentage_viewed_pct") or 0.0) for v in matured]
+        valid_apvs = [a for a in apvs if a > 0]
+        us_vals = [(us_by_vid.get(str(v["video_id"])) or {}).get("us_views") for v in matured]
+        us_total = sum(int(u) for u in us_vals) if all(u is not None for u in us_vals) else None
+        return {
+            "matured_count": len(matured),
+            "excluded_under_24h": under_24h,
+            "daily_views": round(tot_views / 7.0, 1),
+            "total_views": tot_views,
+            "us_views": us_total,
+            "subscribers_gained": subs_total,
+            "avg_apv_pct": round(statistics.mean(valid_apvs), 2) if valid_apvs else None,
+        }
+
+    started_raw = test_meta.get("started_utc")
+    if not started_raw:
+        base_stats = _window_stats(now - datetime.timedelta(days=7), now)
+        return {
+            "decision": "WAITING_SLOT1_RELIABILITY",
+            "baseline": base_stats,
+            "test": {"matured_count": 0, "excluded_under_24h": 0, "daily_views": None, "us_views": None, "subscribers_gained": None, "avg_apv_pct": None},
+            "note": "Slot 2 (18:00 UTC) remains armed and dormant until Slot 1 logs >=2 consecutive successes.",
+        }
+
+    start_dt = datetime.datetime.fromisoformat(str(started_raw).replace("Z", "+00:00"))
+    end_dt = start_dt + datetime.timedelta(days=7)
+    base_stats = _window_stats(start_dt - datetime.timedelta(days=7), start_dt)
+    test_stats = _window_stats(start_dt, end_dt)
+
+    if now < end_dt + datetime.timedelta(hours=24) or test_stats["excluded_under_24h"] > 0 or test_stats["matured_count"] == 0 or base_stats["matured_count"] == 0:
+        decision = "IN_PROGRESS_WAITING_24H"
+    else:
+        us_ready = test_stats["us_views"] is not None and base_stats["us_views"] is not None
+        grew_audience = (
+            (test_stats["us_views"] > base_stats["us_views"] if us_ready else (test_stats["daily_views"] or 0) > (base_stats["daily_views"] or 0))
+            and ((test_stats["subscribers_gained"] or 0) >= (base_stats["subscribers_gained"] or 0))
+        )
+        retention_ok = (test_stats["avg_apv_pct"] is not None and base_stats["avg_apv_pct"] is not None and test_stats["avg_apv_pct"] >= base_stats["avg_apv_pct"] - 3.0)
+        decision = "KEEP_TWO_PER_DAY" if (grew_audience and retention_ok) else "REVERT_TO_ONE_PER_DAY"
+
+    return {
+        "decision": decision,
+        "started_utc": started_raw,
+        "baseline": base_stats,
+        "test": test_stats,
+        "note": "Only videos >=24h post-public are counted; missing metrics marked Unavailable.",
+    }
+
+
 def generate_daily_report(write_files: bool = True, notify: bool = False) -> dict[str, Any]:
     """Assemble Section 26 Daily Growth Report + root ANALYTICS_REPORT.md purely from recorded JSON state."""
     ah = _load_json(ROOT / "memory" / "ANALYTICS_HISTORY.json", {"snapshots": []})
@@ -618,6 +711,19 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
     geo = ah.get("latest_geography_28d") or {}
     ig = _load_json(ROOT / "memory" / "IG_ANALYTICS.json", {})
     cohort_block = build_cohort_and_earn_section(queue_all, vh, ah, ig, an_by_vid, studio_by_vid)
+    two_eval = evaluate_two_per_day_test(vh, ah, an_by_vid, studio_by_vid)
+    b_ev, t_ev = two_eval["baseline"], two_eval["test"]
+    b_apv = f"{b_ev['avg_apv_pct']}%" if b_ev["avg_apv_pct"] is not None else "Unavailable"
+    t_apv = f"{t_ev['avg_apv_pct']}%" if t_ev["avg_apv_pct"] is not None else "Unavailable"
+    two_eval_block = [
+        "",
+        "## 8. Two-Per-Day (7d) Experiment vs Baseline (1/Day) Evaluation",
+        f"- **Decision:** `{two_eval['decision']}` ({two_eval['note']})",
+        "| Window | Matured (>=24h) | Excluded (<24h) | Daily Views | US Views | Subs Gained | Avg APV % |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        f"| Baseline (Prior 7d @ 1/day) | `{b_ev['matured_count']}` | `{b_ev['excluded_under_24h']}` | `{b_ev['daily_views'] if b_ev['daily_views'] is not None else 'Unavailable'}` | `{b_ev['us_views'] if b_ev['us_views'] is not None else 'Unavailable'}` | `{b_ev['subscribers_gained'] if b_ev['subscribers_gained'] is not None else 'Unavailable'}` | `{b_apv}` |",
+        f"| Test (7d @ 2/day, 18:00 UTC Slot 2) | `{t_ev['matured_count']}` | `{t_ev['excluded_under_24h']}` | `{t_ev['daily_views'] if t_ev['daily_views'] is not None else 'Unavailable'}` | `{t_ev['us_views'] if t_ev['us_views'] is not None else 'Unavailable'}` | `{t_ev['subscribers_gained'] if t_ev['subscribers_gained'] is not None else 'Unavailable'}` | `{t_apv}` |",
+    ]
     ig_block: list[str] = []
     if ig.get("ok"):
         ig_block = [
@@ -668,6 +774,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         f"- **Current Pace:** `{monetization['daily_pace']['actual_views_per_day']}` views/day vs `{monetization['daily_pace']['required_views_per_day_for_60d_tier2']:,}` views/day needed -> **`{monetization['daily_pace']['pace_assessment']}`**",
         *ig_block,
         *cohort_block,
+        *two_eval_block,
     ]) + "\n"
 
     summary = {

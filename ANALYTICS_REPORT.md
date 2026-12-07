@@ -1,13 +1,13 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-07T02:17:00.121806+00:00
+- **Generated (UTC):** 2026-12-07T02:26:11.282425+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
 - **Published Queue IDs Recorded:** `13`
 - **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `16` (`us_sleep_start_hypnic_jerk_trial, brain_freeze_slush_test, stand_up_dizzy_test, airplane_ear_pop_test, static_shock_doorknob_test, salt_ice_freeze_test, foil_microwave_plasma, hold_breath_brain_glitch`)
-- **Upload Stagnation Check:** `HIGH` (41.6h since last upload; UPLOAD_STALL: 41.6h since last public upload (Shorts feed velocity drops without fresh releases).)
+- **Upload Stagnation Check:** `HIGH` (41.7h since last upload; UPLOAD_STALL: 41.7h since last public upload (Shorts feed velocity drops without fresh releases).)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix
@@ -60,3 +60,10 @@
 | `static_shock_doorknob_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `salt_ice_freeze_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 - **YouTube Studio Earn Counters:** `Unavailable` via public API (paste YouTube Studio -> Earn tab counters into `memory/ANALYTICS_HISTORY.json` -> `studio_earn_counters` to track official YPP monetization progress).
+
+## 8. Two-Per-Day (7d) Experiment vs Baseline (1/Day) Evaluation
+- **Decision:** `WAITING_SLOT1_RELIABILITY` (Slot 2 (18:00 UTC) remains armed and dormant until Slot 1 logs >=2 consecutive successes.)
+| Window | Matured (>=24h) | Excluded (<24h) | Daily Views | US Views | Subs Gained | Avg APV % |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline (Prior 7d @ 1/day) | `3` | `1` | `307.6` | `Unavailable` | `0` | `68.48%` |
+| Test (7d @ 2/day, 18:00 UTC Slot 2) | `0` | `0` | `Unavailable` | `Unavailable` | `Unavailable` | `Unavailable` |
