@@ -57,12 +57,12 @@ jobs:
           git push || echo "Push skipped"
 
       - name: Notify Failure on Telegram
-        if: failure() && secrets.TELEGRAM_BOT_TOKEN != ''
+        if: failure()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           CHAT_ID="${TELEGRAM_CHAT_ID:-6236827164}"
-          curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+          [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${CHAT_ID}" \
             --data-urlencode "text=⚠️ daily_shorts_slot2.yml failed on ${{ github.ref }} (run ${{ github.run_id }})" || true

@@ -273,8 +273,8 @@
   },
   "last_synced_utc": "2026-12-05T11:04:08.159806+00:00",
   "daily_quota": {
-    "date": "2026-12-03",
-    "used": 200
+    "date": "2026-12-07",
+    "used": 1700
   },
   "uploads_ledger": {
     "bleach_vinegar_gas": {
@@ -290,6 +290,14 @@
       "title": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34",
       "video_id": "GsSDpp4Eco4",
       "updated_utc": "2026-12-01T08:24:04.176205+00:00"
+    },
+    "us_sleep_start_hypnic_jerk_trial": {
+      "state": "published",
+      "file_sha256": "dae5a006fc529a4ce9e9db668adeace15a52d8140204c54db66f9f8f90e06549",
+      "title": "Ever Feel Like You Fell Through Your Bed?",
+      "video_id": "Ezo2Xt80Aws",
+      "slot": 1,
+      "updated_utc": "2026-12-07T02:30:16.439850+00:00"
     }
   },
   "replied_comment_ids": [
