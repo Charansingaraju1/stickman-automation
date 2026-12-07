@@ -14,6 +14,11 @@ export type PhysicsModuleKind =
   | "nosebleed"
   | "seed"
   | "pan_fire"
+  | "brain_freeze"
+  | "gravity_blood"
+  | "ear_pressure"
+  | "static_arc"
+  | "salt_ice"
   | "diagram";
 
 interface StageProps {
@@ -307,6 +312,100 @@ export const StickmanPhysicsStage: React.FC<StageProps> = ({
         <circle cx={-10} cy={-75 + dropY} r={8} fill="#2563EB" />
         {callout && (
           <text x={0} y={-145} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "brain_freeze") {
+    const pulse = 1 + Math.sin(frame * 0.45) * 0.14;
+    return (
+      <g transform="translate(755, 935)">
+        <circle cx={0} cy={-15} r={88} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <ellipse cx={0} cy={-10} rx={26 * pulse} ry={40 * pulse} fill={accentHex} opacity={0.35} stroke={accentHex} strokeWidth={7} />
+        <path d="M -30 42 Q 0 28 30 42" fill="none" stroke="#2563EB" strokeWidth={8} strokeLinecap="round" />
+        <polyline points="-18,-85 -5,-50 -20,-42 5,-10" fill="none" stroke={accentHex} strokeWidth={6} strokeLinecap="round" />
+        {callout && (
+          <text x={0} y={-135} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "gravity_blood") {
+    const shift = Math.min(80, (frame * 3) % 85);
+    return (
+      <g transform="translate(755, 955)">
+        <rect x={-48} y={-130} width={96} height={240} rx={36} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <rect x={-38} y={-10 + shift * 0.6} width={76} height={110 - shift * 0.6} rx={22} fill={accentHex} opacity={0.82} />
+        <line x1={92} y1={-90} x2={92} y2={65} stroke={accentHex} strokeWidth={8} strokeLinecap="round" />
+        <polygon points="92,98 74,56 110,56" fill={accentHex} />
+        {callout && (
+          <text x={0} y={-165} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "ear_pressure") {
+    const bow = Math.sin(frame * 0.25) * 24;
+    return (
+      <g transform="translate(755, 950)">
+        <path d="M -130 -60 L 0 -60 L 0 60 L -130 60" fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <rect x={0} y={-85} width={115} height={170} rx={26} fill={accentHex} fillOpacity={0.22} stroke="#000000" strokeWidth={8} />
+        <path d={`M 0 -62 Q ${bow} 0 0 62`} fill="none" stroke={accentHex} strokeWidth={10} strokeLinecap="round" />
+        <line x1={35} y1={85} x2={35} y2={145} stroke="#2563EB" strokeWidth={10} strokeLinecap="round" />
+        {callout && (
+          <text x={0} y={-125} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "static_arc") {
+    const zap = frame % 8 < 4;
+    return (
+      <g transform="translate(755, 950)">
+        <circle cx={65} cy={0} r={54} fill="#FFFFFF" stroke="#000000" strokeWidth={8} />
+        <circle cx={65} cy={0} r={18} fill="#111111" />
+        <path d="M -145 0 L -50 0" fill="none" stroke="#000000" strokeWidth={14} strokeLinecap="round" />
+        <polyline
+          points={zap ? "-46,-4 -15,-34 0,10 22,-18" : "-44,4 -18,28 2,-14 20,10"}
+          fill="none"
+          stroke={accentHex}
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {callout && (
+          <text x={0} y={-110} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
+            {callout}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  if (kind === "salt_ice") {
+    const dropT = Math.min(125, (frame * 4) % 130);
+    return (
+      <g transform="translate(755, 955)">
+        <rect x={-95} y={-55} width={140} height={140} rx={18} fill="#E0F2FE" stroke="#000000" strokeWidth={8} />
+        <line x1={-60} y1={-55} x2={-10} y2={85} stroke="#2563EB" strokeWidth={6} strokeDasharray="10 8" />
+        <circle cx={-40} cy={-85 + (frame * 5) % 45} r={8} fill="#FFFFFF" stroke="#000000" strokeWidth={3} />
+        <circle cx={0} cy={-95 + (frame * 6) % 50} r={8} fill="#FFFFFF" stroke="#000000" strokeWidth={3} />
+        <rect x={85} y={-105} width={34} height={190} rx={17} fill="#FFFFFF" stroke="#000000" strokeWidth={7} />
+        <rect x={95} y={-20 + dropT * 0.45} width={14} height={95 - dropT * 0.45} rx={7} fill="#2563EB" />
+        {callout && (
+          <text x={0} y={-140} textAnchor="middle" fill={accentHex} fontFamily="Arial Black, sans-serif" fontSize={30} fontWeight={900}>
             {callout}
           </text>
         )}

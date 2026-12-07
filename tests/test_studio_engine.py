@@ -529,6 +529,104 @@ class StudioEngineTests(unittest.TestCase):
         self.assertIn("[380, 190]", tsx)
         self.assertIn("[targetZoom, 1.0]", tsx)
 
+    def test_upload_dedup_hash_account_fallback_and_24h_cohort_report(self):
+        import hashlib
+        import agents.growth_intelligence as gi
+        import upload_to_instagram as ig_up
+        import upload_to_youtube as yt_up
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = pathlib.Path(tmp)
+            (tmp_p / "memory").mkdir(parents=True, exist_ok=True)
+            vid_a = tmp_p / "a.mp4"
+            vid_a.write_bytes(b"same_mp4_bytes" * 1500)
+            sha = hashlib.sha256(vid_a.read_bytes()).hexdigest()
+            (tmp_p / "memory" / "VIDEO_HISTORY.json").write_text(
+                json.dumps({"uploads_ledger": {"old_id": {"state": "published", "video_id": "YT999", "file_sha256": sha}}}),
+                encoding="utf-8",
+            )
+            with mock.patch.object(yt_up, "BASE_DIR", tmp):
+                # Hash duplicate blocked even under a brand-new queue_id
+                with self.assertRaises(RuntimeError) as ctx:
+                    yt_up.upload_video(str(vid_a), "New Title", "D" * 120, queue_id="new_id")
+                self.assertIn("Duplicate Block", str(ctx.exception))
+
+            # Wrong YouTube destination channel rejected strictly
+            bad_yt = mock.MagicMock()
+            bad_yt.channels().list().execute.return_value = {"items": [{"id": "UCWRONGCHANNEL"}]}
+            vid_b = tmp_p / "b.mp4"
+            vid_b.write_bytes(b"unique_bytes" * 1500)
+            with mock.patch.object(yt_up, "BASE_DIR", tmp), mock.patch.object(yt_up, "get_authenticated_service", return_value=bad_yt):
+                with self.assertRaises(RuntimeError) as ch_err:
+                    yt_up.upload_video(str(vid_b), "Unique Title", "D" * 120)
+                self.assertIn("Channel mismatch", str(ch_err.exception))
+
+            # Fallback to next eligible item when item #1 fails compliance/review
+            good_items = [
+                {"id": "bad_review", "filenames": ["missing_file.mp4"], "title": "Bad", "description": "Too short"},
+                {"id": "good_next", "filenames": ["b.mp4"], "title": "Clean Short Hook", "description": "Readable plain American English science fact story in 20 seconds explaining real physics cleanly with verified sources. #shorts", "tags": ["science"]},
+            ]
+            (tmp_p / "uploaded_history.json").write_text("[]", encoding="utf-8")
+            (tmp_p / "videos").mkdir(exist_ok=True)
+            (tmp_p / "videos" / "b.mp4").write_bytes(vid_b.read_bytes())
+            with (
+                mock.patch.object(yt_up, "BASE_DIR", tmp),
+                mock.patch.object(yt_up, "load_viral_queue", return_value=good_items),
+                mock.patch("agents.studio_engine.score_video_qc", return_value={"approved": True, "total_score": 100, "technical_probe": {"duration_sec": 20.0, "passed": True}}),
+            ):
+                sim = yt_up.upload_next_in_queue(dry_run=True, notify=False)
+                self.assertEqual(sim["title"], "Clean Short Hook")
+
+            # IG destination verification + live duplicate recovery before retry
+            (tmp_p / "ig_uploaded_history.json").write_text("[]", encoding="utf-8")
+            (tmp_p / "memory" / "VIDEO_HISTORY.json").write_text(json.dumps({"ig_uploads_ledger": {"ig_item1": {"state": "ambiguous", "file_sha256": sha, "title": "Ever Feel Like You Fell Through Your Bed?"}}}), encoding="utf-8")
+            ig_items = [{"id": "ig_item1", "filenames": ["b.mp4"], "title": "Ever Feel Like You Fell Through Your Bed?", "description": "Readable plain American English science fact story in 20 seconds covering physics clearly. #shorts"}]
+            ok_head = mock.MagicMock()
+            ok_head.__enter__.return_value.status = 200
+            with (
+                mock.patch.object(ig_up, "ROOT", tmp_p),
+                mock.patch.object(ig_up, "IG_HISTORY_FILE", tmp_p / "ig_uploaded_history.json"),
+                mock.patch.object(ig_up, "VIDEO_HISTORY_FILE", tmp_p / "memory" / "VIDEO_HISTORY.json"),
+                mock.patch.object(ig_up, "_load_env_fallback", return_value=("tok", "ig178")),
+                mock.patch.object(ig_up, "load_viral_queue", return_value=ig_items),
+                mock.patch.object(ig_up, "_verify_queue_item_ready", return_value=(str(tmp_p / "videos" / "b.mp4"), {"passed": True}, None)),
+                mock.patch("urllib.request.urlopen", return_value=ok_head),
+                mock.patch.object(ig_up, "_graph_req", side_effect=[
+                    {"id": "ig178", "username": "stick_man_nation"},
+                    {"data": [{"id": "IGM_LIVE_77", "caption": "Ever Feel Like You Fell Through Your Bed?\n\nBody", "permalink": "https://instagram.com/reel/X"}]},
+                ]),
+            ):
+                ig_res = ig_up.upload_next_reel(dry_run=False)
+                self.assertTrue(ig_res["already_published"])
+                self.assertEqual(ig_res["id"], "IGM_LIVE_77")
+
+        # 24h cohort report marks missing metrics explicitly as Unavailable
+        lines = gi.build_cohort_and_earn_section(
+            [{"id": "us_sleep_start_hypnic_jerk_trial", "title": "Ever Feel Like You Fell Through Your Bed?"}],
+            {"uploads_ledger": {}, "ig_uploads_ledger": {}, "live_published_videos": []},
+            {},
+            {},
+            {},
+            {},
+        )
+        joined = "\n".join(lines)
+        self.assertIn("Unavailable", joined)
+        self.assertIn("YouTube Studio Earn Counters", joined)
+
+        # Queued Sleep-Start trial stays [0], followed by the 5 distinct early-payoff B&W cohort Shorts
+        cq = json.loads((ROOT / "cloud_queue.json").read_text(encoding="utf-8"))
+        self.assertEqual(cq[0]["id"], "us_sleep_start_hypnic_jerk_trial")
+        cohort = cq[1:6]
+        self.assertEqual([x["experiment_cohort"] for x in cohort], ["dec7_early_payoff_5"] * 5)
+        self.assertEqual(len({x["title"] for x in cohort}), 5)
+        for c in cohort:
+            self.assertFalse(c["title"].lower().startswith("why you should never"))
+            self.assertEqual(c["visual_style"], "bw")
+            self.assertIs(c["contains_synthetic_media"], False)
+            self.assertTrue(c.get("source") and c.get("asset_rights"))
+            mp4 = ROOT / "videos" / c["filenames"][0]
+            self.assertTrue(mp4.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

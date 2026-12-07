@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import hashlib
 import json
 import os
 import pathlib
@@ -12,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from upload_to_youtube import load_viral_queue, send_telegram_alert
+from upload_to_youtube import _verify_queue_item_ready, load_viral_queue, send_telegram_alert
 
 ROOT = pathlib.Path(__file__).resolve().parent
 IG_HISTORY_FILE = ROOT / "ig_uploaded_history.json"
@@ -60,34 +62,126 @@ def build_ig_caption(item: dict) -> str:
     return f"{clean_title}\n\n{clean_desc}\n\n#reels #stickman #sciencefacts #weirdscience #physics #animation"[:2150]
 
 
+EXPECTED_IG_USERNAME = "stick_man_nation"
+VIDEO_HISTORY_FILE = ROOT / "memory" / "VIDEO_HISTORY.json"
+
+
+def _file_sha256(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_ig_history() -> tuple[dict, dict]:
+    if VIDEO_HISTORY_FILE.exists():
+        try:
+            vh = json.loads(VIDEO_HISTORY_FILE.read_text(encoding="utf-8"))
+            return vh, vh.setdefault("ig_uploads_ledger", {})
+        except Exception:
+            pass
+    vh = {"channel": "@StickNationDaily", "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw"}
+    return vh, vh.setdefault("ig_uploads_ledger", {})
+
+
+def _update_ig_ledger(queue_id: str, state: str, file_sha: str, title: str, media_id: str | None = None, permalink: str | None = None) -> None:
+    vh, ledger = _load_ig_history()
+    ledger[queue_id] = {
+        "state": state,
+        "file_sha256": file_sha,
+        "title": title,
+        "media_id": media_id,
+        "permalink": permalink,
+        "updated_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    VIDEO_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    VIDEO_HISTORY_FILE.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+
+
+def _find_live_ig_match(ig_id: str, token: str, clean_title: str) -> dict | None:
+    resp = _graph_req(f"{ig_id}/media", token, {"fields": "id,caption,permalink", "limit": 25})
+    target = clean_title.strip().lower()
+    for row in resp.get("data") or []:
+        first_line = ((row.get("caption") or "").splitlines() or [""])[0].strip().lower()
+        if first_line == target and row.get("id"):
+            return row
+    return None
+
+
 def upload_next_reel(dry_run: bool = False) -> dict | None:
     token, ig_id = _load_env_fallback()
     if not token:
         print("IG_SKIP: IG_ACCESS_TOKEN not configured; skipping Instagram Reels publish cleanly.")
         return None
 
+    acct = _graph_req(ig_id, token, {"fields": "id,username"})
+    acct_id = str(acct.get("id") or "")
+    acct_user = str(acct.get("username") or "").lower()
+    if acct_id != str(ig_id) or acct_user != EXPECTED_IG_USERNAME:
+        raise RuntimeError(f"Instagram destination mismatch: got @{acct_user} ({acct_id}), expected @{EXPECTED_IG_USERNAME} ({ig_id})")
+
     posted = json.loads(IG_HISTORY_FILE.read_text(encoding="utf-8")) if IG_HISTORY_FILE.exists() else []
     posted_set = set(posted)
+    _, ledger = _load_ig_history()
+    published_hashes = {e.get("file_sha256"): e.get("media_id") for e in ledger.values() if e.get("state") == "published" and e.get("media_id") and e.get("file_sha256")}
 
     for item in load_viral_queue():
         if item["id"] in posted_set:
             continue
+        prev = ledger.get(item["id"]) or {}
+        if prev.get("state") == "published" and prev.get("media_id"):
+            posted.append(item["id"])
+            IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
+            print(f"[IG_SKIP_DUP] {item['id']} already published in ledger as {prev['media_id']}.")
+            continue
         fname = (item.get("filenames") or [None])[0]
-        if not fname or not (ROOT / "videos" / fname).exists():
+        local_mp4 = ROOT / "videos" / fname if fname else None
+        if not fname or not local_mp4 or not local_mp4.exists():
+            print(f"[IG_SKIP_ELIGIBLE] Missing video file for '{item['id']}', checking next eligible.")
+            continue
+
+        file_sha = _file_sha256(local_mp4)
+        if file_sha in published_hashes:
+            print(f"[IG_SKIP_HASH_DUP] Skipping '{item['id']}': file hash {file_sha[:12]} already published as {published_hashes[file_sha]}.")
+            continue
+
+        try:
+            _, _, skip_reason = _verify_queue_item_ready(item, posted)
+            if skip_reason:
+                raise RuntimeError(skip_reason)
+        except Exception as exc:
+            print(f"[IG_SKIP_REVIEW] Skipping '{item['id']}' (fallback to next eligible): {exc}")
             continue
 
         video_url = f"{RAW_BASE}/{urllib.parse.quote(fname)}"
         caption = build_ig_caption(item)
         head_req = urllib.request.Request(video_url, method="HEAD", headers={"User-Agent": "StickNation-IG/1.0"})
-        with urllib.request.urlopen(head_req, timeout=15) as r:
-            if r.status != 200:
-                raise RuntimeError(f"Public GitHub MP4 not ready ({r.status}): {video_url}")
+        try:
+            with urllib.request.urlopen(head_req, timeout=15) as r:
+                if r.status != 200:
+                    raise RuntimeError(f"Public GitHub MP4 not ready ({r.status}): {video_url}")
+        except Exception as exc:
+            print(f"[IG_SKIP_CDN] Skipping '{item['id']}' (not live on public CDN yet): {exc}")
+            continue
 
         if dry_run:
-            acct = _graph_req(ig_id, token, {"fields": "id,username"})
             print(f"[IG DRY RUN] Account @{acct.get('username')} ready -> {item['id']} ({video_url})")
             return {"dry_run": True, "id": item["id"], "username": acct.get("username")}
 
+        clean_title = re.sub(r"\s*#shorts\b", "", str(item.get("title", "")), flags=re.IGNORECASE).strip()
+        live_hit = _find_live_ig_match(ig_id, token, clean_title)
+        if live_hit:
+            mid = str(live_hit["id"])
+            _update_ig_ledger(item["id"], "published", file_sha, item["title"], mid, live_hit.get("permalink"))
+            posted.append(item["id"])
+            IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
+            print(f"IG_ALREADY_LIVE: Confirmed '{item['id']}' already on @{EXPECTED_IG_USERNAME} as {mid}; preventing duplicate.")
+            return {"id": mid, "permalink": live_hit.get("permalink"), "already_published": True}
+        if prev.get("state") == "ambiguous":
+            raise RuntimeError(f"Ambiguous prior IG publish state for '{item['id']}'; verify @{EXPECTED_IG_USERNAME} before retrying.")
+
+        _update_ig_ledger(item["id"], "ambiguous", file_sha, item["title"])
         container = _graph_req(
             f"{ig_id}/media",
             token,
@@ -107,6 +201,7 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             raise TimeoutError(f"IG media container timed out: {cid}")
 
         pub = _graph_req(f"{ig_id}/media_publish", token, {"creation_id": cid}, post=True)
+        _update_ig_ledger(item["id"], "published", file_sha, item["title"], pub.get("id"))
         if item.get("pinned_comment") and pub.get("id"):
             try:
                 _graph_req(f"{pub['id']}/comments", token, {"message": item["pinned_comment"]}, post=True)

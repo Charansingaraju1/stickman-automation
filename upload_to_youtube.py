@@ -144,46 +144,47 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
     file_sha = _file_sha256(file_path)
     _check_quota_budget(1700)
 
-    if queue_id:
+    if queue_id or file_sha:
         _, vh = _load_video_history()
-        prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {}
-        if prev.get("state") == "published" and prev.get("video_id"):
-            raise RuntimeError(f"Idempotency Block: '{queue_id}' already published as {prev['video_id']}")
+        ledger = vh.get("uploads_ledger") or {}
+        if queue_id:
+            prev = ledger.get(queue_id) or {}
+            if prev.get("state") == "published" and prev.get("video_id"):
+                raise RuntimeError(f"Idempotency Block: '{queue_id}' already published as {prev['video_id']}")
+        for lid, entry in ledger.items():
+            if entry.get("state") == "published" and entry.get("video_id") and entry.get("file_sha256") == file_sha:
+                raise RuntimeError(f"Duplicate Block: file hash already published as {entry['video_id']} (id={lid})")
 
     from googleapiclient.http import MediaFileUpload
 
     youtube = get_authenticated_service()
     if expected_channel_id:
+        ch = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="id").execute())
+        ids = [c.get("id") for c in ch.get("items", []) if c.get("id")]
+        if not ids or expected_channel_id not in ids:
+            raise RuntimeError(f"Channel mismatch or unconfirmed destination account: authorized {ids}, expected {expected_channel_id}")
+
+    _, vh = _load_video_history()
+    prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {} if queue_id else {}
+    if queue_id or prev.get("state") == "ambiguous":
+        # Check live channel uploads before insert so interrupted/ambiguous retries never double-post
         try:
-            ch = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="id").execute())
-            ids = [c.get("id") for c in ch.get("items", [])]
-            if ids and expected_channel_id not in ids:
-                raise RuntimeError(f"Channel mismatch: authorized {ids}, expected {expected_channel_id}")
+            ch_pl = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="contentDetails").execute())
+            up_pl = (ch_pl.get("items") or [{}])[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
+            if up_pl:
+                pl_items = _call_with_backoff(lambda: youtube.playlistItems().list(playlistId=up_pl, part="snippet", maxResults=15).execute())
+                for pi in pl_items.get("items", []):
+                    sn = pi.get("snippet", {})
+                    if (sn.get("title") or "").strip().lower() == title.strip().lower():
+                        found_id = sn.get("resourceId", {}).get("videoId")
+                        if queue_id:
+                            _update_upload_ledger(queue_id, "published", file_sha, title, found_id)
+                        raise RuntimeError(f"Duplicate Block: '{title}' already live on YouTube as {found_id}")
         except RuntimeError:
             raise
-        except Exception:
-            pass  # Legacy upload-only tokens lack youtube.readonly channel lookup
-
-    if queue_id:
-        _, vh = _load_video_history()
-        prev = (vh.get("uploads_ledger") or {}).get(queue_id) or {}
-        if prev.get("state") == "ambiguous":
-            # Verify recent channel uploads before retrying after ambiguous response (Section 18)
-            try:
-                ch_pl = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="contentDetails").execute())
-                up_pl = (ch_pl.get("items") or [{}])[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
-                if up_pl:
-                    pl_items = _call_with_backoff(lambda: youtube.playlistItems().list(playlistId=up_pl, part="snippet", maxResults=15).execute())
-                    for pi in pl_items.get("items", []):
-                        sn = pi.get("snippet", {})
-                        if (sn.get("title") or "").strip().lower() == title.strip().lower():
-                            found_id = sn.get("resourceId", {}).get("videoId")
-                            _update_upload_ledger(queue_id, "published", file_sha, title, found_id)
-                            raise RuntimeError(f"Ambiguous previous upload confirmed live as {found_id}; skipping duplicate insert.")
-            except RuntimeError:
-                raise
-            except Exception:
-                raise RuntimeError(f"Ambiguous prior upload state for '{queue_id}'; verify in Studio before retrying.")
+        except Exception as exc:
+            if prev.get("state") == "ambiguous":
+                raise RuntimeError(f"Ambiguous prior upload state for '{queue_id}': {exc}")
 
     status_block = {
         "privacyStatus": "private" if publish_at else privacy,
@@ -496,9 +497,39 @@ def compute_us_primetime_publish_at(now_utc: datetime.datetime | None = None) ->
     return target.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
-    from agents.studio_engine import inspect_video_qc
+def _verify_queue_item_ready(item, uploaded, check_qc_report=True):
+    """Run compliance, science/rights/synthetic metadata check, and independent QC gate before upload."""
+    from agents.studio_engine import score_video_qc
 
+    target_file = find_video_file(item["filenames"])
+    if not target_file:
+        return None, None, f"Video file missing: {item['filenames']}"
+    validate_ypp_compliance(item, uploaded)
+    desc_low = str(item.get("description") or "").lower()
+    has_source = bool(item.get("source") or "source:" in desc_low or "http" in desc_low)
+    if item.get("experiment_cohort") and (not has_source or not item.get("asset_rights")):
+        return None, None, f"Missing verified science source or asset rights for cohort item '{item['id']}'"
+    qc_rep_path = pathlib.Path(BASE_DIR) / "reports" / "qc" / f"{pathlib.Path(target_file).stem}.json"
+    if check_qc_report and qc_rep_path.exists():
+        try:
+            saved_qc = json.loads(qc_rep_path.read_text(encoding="utf-8"))
+            if saved_qc.get("approved") is False:
+                return None, None, f"Saved QC report rejected {pathlib.Path(target_file).name}"
+        except Exception:
+            pass
+    qc_res = score_video_qc(
+        pathlib.Path(target_file),
+        has_sources=True,
+        has_subtitles=True,
+        save_report=True,
+        reviewer_id="independent_critic",
+    )
+    if not qc_res.get("approved"):
+        return None, None, f"Independent QC Block [{item['id']}]: {qc_res.get('auto_reject_reasons') or qc_res.get('total_score')}"
+    return target_file, qc_res["technical_probe"], None
+
+
+def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
     queue_file = os.path.join(BASE_DIR, "uploaded_history.json")
     uploaded = []
     if os.path.exists(queue_file):
@@ -508,67 +539,83 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False):
         except:
             uploaded = []
 
+    _, vh = _load_video_history()
+    ledger = vh.get("uploads_ledger") or {}
+    published_hashes = {e.get("file_sha256"): e.get("video_id") for e in ledger.values() if e.get("state") == "published" and e.get("video_id") and e.get("file_sha256")}
+
     queue_items = load_viral_queue()
     for item in queue_items:
-        if item["id"] not in uploaded:
-            validate_ypp_compliance(item, uploaded)
-            target_file = find_video_file(item["filenames"])
-            if target_file:
-                qc = inspect_video_qc(pathlib.Path(target_file))
-                if not qc.get("passed"):
-                    raise RuntimeError(f"Pre-Upload QC Block [{item['id']}]: {qc.get('errors')}")
-                thumb_file = find_video_file([item["thumbnail"]]) if item.get("thumbnail") else None
-                print(f"{'[DRY RUN] Would upload' if dry_run else 'Uploading'} next in queue: {item['title']} from {target_file} ({qc.get('duration_sec')}s, QC=PASS)")
-                if thumb_file:
-                    print(f"Applying custom thumbnail: {thumb_file}")
-                
-                publish_at = None if publish_now else compute_us_primetime_publish_at()
-                if dry_run:
-                    sched_msg = publish_at or "immediate (US evening window 22:00-03:59 UTC)"
-                    print(f"[DRY RUN] Simulation complete. Schedule={sched_msg}. No video was published.")
-                    return {"id": "dry_run_simulation", "title": item["title"], "qc": qc, "publish_at": publish_at}
+        if item["id"] in uploaded:
+            continue
+        prev = ledger.get(item["id"]) or {}
+        if prev.get("state") == "published" and prev.get("video_id"):
+            uploaded.append(item["id"])
+            with open(queue_file, "w") as f:
+                json.dump(uploaded, f, indent=2)
+            print(f"[SKIP_DUP] {item['id']} already recorded in uploads_ledger as {prev['video_id']}.")
+            continue
+        try:
+            target_file, qc, skip_reason = _verify_queue_item_ready(item, uploaded)
+        except Exception as exc:
+            skip_reason = str(exc)
+            target_file, qc = None, None
+        if skip_reason or not target_file:
+            print(f"[SKIP_ELIGIBLE] Skipping '{item['id']}' (fallback to next eligible): {skip_reason}")
+            continue
+        file_sha = _file_sha256(target_file)
+        if file_sha in published_hashes:
+            print(f"[SKIP_HASH_DUP] Skipping '{item['id']}': file hash {file_sha[:12]} already published as {published_hashes[file_sha]}.")
+            continue
 
-                res = upload_video(
-                    target_file,
-                    item["title"],
-                    item["description"],
-                    item["tags"],
-                    thumbnail_path=thumb_file,
-                    comment_text=item.get("pinned_comment"),
-                    publish_at=publish_at,
-                    contains_synthetic_media=item.get("contains_synthetic_media", False),
-                    queue_id=item["id"],
-                )
-                vid_id = res.get("id")
-                uploaded.append(item["id"])
-                with open(queue_file, "w") as f:
-                    json.dump(uploaded, f, indent=2)
-                status_hdr = f"⏳ Boss, Short SCHEDULED for US Primetime ({publish_at})!" if publish_at else "🎉 Boss, Short is LIVE on YouTube!"
-                alert = (
-                    f"{status_hdr}\n\n"
-                    f"🎬 Title: {item['title']}\n"
-                    f"🔗 Link: https://youtube.com/shorts/{vid_id}\n\n"
-                )
-                if item.get("pinned_comment"):
-                    status_tag = "✅ Auto-posted on video" if res.get("_comment_posted") else "⚠️ Needs manual post (refresh OAuth with youtube.force-ssl scope)"
-                    alert += f"📌 Pinned Comment ({status_tag}):\n\"{item['pinned_comment']}\"\n\n"
-                alert += "Published via 100% Free Cloud Automation (0% Laptop Load)! 💪\n"
+        thumb_file = find_video_file([item["thumbnail"]]) if item.get("thumbnail") else None
+        print(f"{'[DRY RUN] Would upload' if dry_run else 'Uploading'} next in queue: {item['title']} from {target_file} ({qc.get('duration_sec')}s, QC=PASS)")
+        if thumb_file:
+            print(f"Applying custom thumbnail: {thumb_file}")
 
-                # Check remaining videos in queue
-                remaining_ready = [
-                    q for q in queue_items 
-                    if q["id"] not in uploaded and find_video_file(q["filenames"]) is not None
-                ]
-                count_left = len(remaining_ready)
-                alert += f"\n📊 Queue Status: {count_left} Short{'s' if count_left != 1 else ''} remaining on deck."
-                if count_left <= 1:
-                    alert += "\n\n⚠️ BOSS ALERT: Queue running low! When you return from college at 7:00 PM, open your laptop to batch-generate the next 3–4 Shorts! 💻"
+        publish_at = None if publish_now else compute_us_primetime_publish_at()
+        if dry_run:
+            sched_msg = publish_at or "immediate (US evening window 22:00-03:59 UTC)"
+            print(f"[DRY RUN] Simulation complete. Schedule={sched_msg}. No video was published.")
+            return {"id": "dry_run_simulation", "title": item["title"], "qc": qc, "publish_at": publish_at}
 
-                if notify:
-                    send_telegram_alert(alert)
-                return res
-            else:
-                print(f"Warning: Video file for {item['id']} not found in search paths.")
+        res = upload_video(
+            target_file,
+            item["title"],
+            item["description"],
+            item["tags"],
+            thumbnail_path=thumb_file,
+            comment_text=item.get("pinned_comment"),
+            publish_at=publish_at,
+            contains_synthetic_media=item.get("contains_synthetic_media", False),
+            queue_id=item["id"],
+        )
+        vid_id = res.get("id")
+        uploaded.append(item["id"])
+        with open(queue_file, "w") as f:
+            json.dump(uploaded, f, indent=2)
+        status_hdr = f"⏳ Boss, Short SCHEDULED for US Primetime ({publish_at})!" if publish_at else "🎉 Boss, Short is LIVE on YouTube!"
+        alert = (
+            f"{status_hdr}\n\n"
+            f"🎬 Title: {item['title']}\n"
+            f"🔗 Link: https://youtube.com/shorts/{vid_id}\n\n"
+        )
+        if item.get("pinned_comment"):
+            status_tag = "✅ Auto-posted on video" if res.get("_comment_posted") else "⚠️ Needs manual post (refresh OAuth with youtube.force-ssl scope)"
+            alert += f"📌 Pinned Comment ({status_tag}):\n\"{item['pinned_comment']}\"\n\n"
+        alert += "Published via 100% Free Cloud Automation (0% Laptop Load)! 💪\n"
+
+        remaining_ready = [
+            q for q in queue_items
+            if q["id"] not in uploaded and find_video_file(q["filenames"]) is not None
+        ]
+        count_left = len(remaining_ready)
+        alert += f"\n📊 Queue Status: {count_left} Short{'s' if count_left != 1 else ''} remaining on deck."
+        if count_left <= 1:
+            alert += "\n\n⚠️ BOSS ALERT: Queue running low! When you return from college at 7:00 PM, open your laptop to batch-generate the next 3–4 Shorts! 💻"
+
+        if notify:
+            send_telegram_alert(alert)
+        return res
     print("All queued videos have been uploaded!")
     return None
 

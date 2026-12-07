@@ -129,6 +129,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
     window_snapshots: dict[str, Any] = {}
     geo_us_share: dict[str, Any] = {}
     traffic_mix: dict[str, Any] = {}
+    per_video_us: dict[str, dict[str, Any]] = {}
     if yt_an:
         end_d = datetime.date.today()
         for d in windows:
@@ -146,6 +147,28 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             window_snapshots[f"{d}d"] = {"headers": headers, "rows": resp.get("rows", [])}
 
         start_28 = end_d - datetime.timedelta(days=28)
+        for pv in published_videos[:8]:
+            vid = pv.get("video_id")
+            if not vid:
+                continue
+            try:
+                vc = yt_an.reports().query(
+                    ids="channel==MINE",
+                    startDate=start_28.isoformat(),
+                    endDate=end_d.isoformat(),
+                    metrics="views",
+                    dimensions="country",
+                    filters=f"video=={vid}",
+                    sort="-views",
+                    maxResults=25,
+                ).execute()
+                rows_c = vc.get("rows", [])
+                tot_c = sum(int(r[1]) for r in rows_c)
+                us_c = next((int(r[1]) for r in rows_c if r[0] == "US"), 0)
+                if tot_c > 0:
+                    per_video_us[vid] = {"us_views": us_c, "total_views": tot_c, "us_share_pct": round(us_c * 100.0 / tot_c, 1)}
+            except Exception:
+                pass
         country_resp = yt_an.reports().query(
             ids="channel==MINE",
             startDate=start_28.isoformat(),
@@ -204,8 +227,39 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
         ah["latest_geography_28d"] = geo_us_share
     if traffic_mix:
         ah["latest_traffic_28d"] = traffic_mix
+    if per_video_us:
+        merged_us = ah.get("per_video_us_share") or {}
+        merged_us.update(per_video_us)
+        ah["per_video_us_share"] = merged_us
     if window_snapshots:
         w7 = window_snapshots.get("7d") or next(iter(window_snapshots.values()))
+        w28_map = _map_analytics_rows(
+            (window_snapshots.get("28d") or {}).get("headers") or w7["headers"],
+            (window_snapshots.get("28d") or {}).get("rows") or w7["rows"],
+        )
+        # Capture ~24h same-age checkpoint on published videos once they reach >=20h age
+        checkpoints = ah.setdefault("cohort_age_24h", {})
+        now_dt = datetime.datetime.now(datetime.timezone.utc)
+        for pv in published_videos:
+            vid = pv.get("video_id")
+            raw_pub = str(pv.get("published_at") or "")
+            if not vid or not raw_pub or vid in checkpoints:
+                continue
+            try:
+                pub_dt = datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))
+                age_h = (now_dt - pub_dt).total_seconds() / 3600.0
+            except Exception:
+                continue
+            if age_h >= 20.0:
+                an_row = w28_map.get(vid, {})
+                checkpoints[vid] = {
+                    "captured_at_utc": now_utc,
+                    "age_hours": round(age_h, 1),
+                    "views": int(an_row.get("views") or pv.get("views_v3") or 0),
+                    "apv_pct": an_row.get("averageViewPercentage"),
+                    "subs_gained": an_row.get("subscribersGained"),
+                    "us_share_pct": (ah.get("per_video_us_share") or {}).get(vid, {}).get("us_share_pct"),
+                }
         ah.setdefault("snapshots", []).append({
             "fetched_at_utc": now_utc,
             "source": "api_v2_multiwindow",
@@ -438,6 +492,91 @@ def analyze_stagnation(videos: list[dict[str, Any]], now_utc: datetime.datetime 
     }
 
 
+def build_cohort_and_earn_section(
+    queue_all: list[dict[str, Any]],
+    vh: dict[str, Any],
+    ah: dict[str, Any],
+    ig: dict[str, Any],
+    an_by_vid: dict[str, dict[str, Any]],
+    studio_by_vid: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Build 24h verified platform links, same-age 5-Short comparison, and YouTube Studio Earn block."""
+    yt_ledger = vh.get("uploads_ledger") or {}
+    ig_ledger = vh.get("ig_uploads_ledger") or {}
+    ig_by_title = {
+        ((r.get("title_line") or "").strip().lower()): r
+        for r in (ig.get("reels") or [])
+        if r.get("title_line")
+    }
+    pub_by_vid = {str(v.get("video_id")): v for v in (vh.get("live_published_videos") or []) if v.get("video_id")}
+    checkpoints = ah.get("cohort_age_24h") or {}
+    us_by_vid = ah.get("per_video_us_share") or {}
+
+    tracked = [
+        q for q in queue_all
+        if q.get("id") == "us_sleep_start_hypnic_jerk_trial" or q.get("experiment_cohort") == "dec7_early_payoff_5"
+    ]
+    lines: list[str] = [
+        "",
+        "## 7. 24-Hour Platform Links, Early-Payoff Cohort Comparison & Studio Earn",
+        "",
+        "| Queue Slot | YT Status & Link | IG Status & Link | Age | Views | Stayed % | APV % | Subs | US Share % |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    now_dt = datetime.datetime.now(datetime.timezone.utc)
+    for item in tracked:
+        qid = item["id"]
+        yl = yt_ledger.get(qid) or {}
+        vid = yl.get("video_id")
+        yt_link = f"[{vid}](https://youtube.com/shorts/{vid})" if vid else "Queued (`Unavailable`)"
+        il = ig_ledger.get(qid) or {}
+        ig_rec = ig_by_title.get(item["title"].strip().lower())
+        ig_perm = il.get("permalink") or (ig_rec or {}).get("permalink")
+        ig_link = f"[Reel]({ig_perm})" if ig_perm else ("Published (`Link unavailable`)" if il.get("media_id") else "Queued (`Unavailable`)")
+
+        pv = pub_by_vid.get(str(vid or ""), {})
+        cp = checkpoints.get(str(vid or ""), {})
+        an = an_by_vid.get(str(vid or ""), {})
+        st = studio_by_vid.get(str(vid or ""), {})
+        raw_pub = str(pv.get("published_at") or "")
+        age_str = "Not published"
+        if cp.get("age_hours") is not None:
+            age_str = f"{cp['age_hours']}h (~24h)"
+        elif raw_pub:
+            try:
+                age_h = (now_dt - datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))).total_seconds() / 3600.0
+                age_str = f"{round(age_h, 1)}h"
+            except Exception:
+                age_str = "Unavailable"
+
+        views_val = cp.get("views") if cp.get("views") is not None else (an.get("views") if an.get("views") is not None else pv.get("views_v3"))
+        stayed_val = st.get("stayed_to_watch_pct")
+        apv_val = cp.get("apv_pct") if cp.get("apv_pct") is not None else an.get("averageViewPercentage")
+        subs_val = cp.get("subs_gained") if cp.get("subs_gained") is not None else an.get("subscribersGained")
+        us_val = cp.get("us_share_pct") if cp.get("us_share_pct") is not None else (us_by_vid.get(str(vid or ""), {}) or {}).get("us_share_pct")
+
+        lines.append(
+            f"| `{qid}` | {yt_link} | {ig_link} | {age_str} | "
+            f"{views_val if views_val is not None else 'Unavailable'} | "
+            f"{f'{stayed_val}%' if stayed_val is not None else 'Unavailable'} | "
+            f"{f'{round(float(apv_val), 2)}%' if apv_val is not None else 'Unavailable'} | "
+            f"{subs_val if subs_val is not None else 'Unavailable'} | "
+            f"{f'{us_val}%' if us_val is not None else 'Unavailable'} |"
+        )
+
+    earn = ah.get("studio_earn_counters") or {}
+    if earn:
+        lines.append(
+            f"- **YouTube Studio Earn Counters (Owner Recorded {earn.get('recorded_utc', 'N/A')}):** "
+            f"`{earn.get('subscribers', 'Unavailable')}` subs | `{earn.get('qualified_shorts_views_90d', 'Unavailable')}` qualified 90d Shorts views | `{earn.get('valid_watch_hours_365d', 'Unavailable')}` valid 365d watch hours."
+        )
+    else:
+        lines.append(
+            "- **YouTube Studio Earn Counters:** `Unavailable` via public API (paste YouTube Studio -> Earn tab counters into `memory/ANALYTICS_HISTORY.json` -> `studio_earn_counters` to track official YPP monetization progress)."
+        )
+    return lines
+
+
 def generate_daily_report(write_files: bool = True, notify: bool = False) -> dict[str, Any]:
     """Assemble Section 26 Daily Growth Report + root ANALYTICS_REPORT.md purely from recorded JSON state."""
     ah = _load_json(ROOT / "memory" / "ANALYTICS_HISTORY.json", {"snapshots": []})
@@ -461,19 +600,24 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
     stagnation = analyze_stagnation(videos)
     learn = compute_learning_plan(diag)
 
+    earn = ah.get("studio_earn_counters") or {}
     ch_stats = vh.get("channel_stats") or ah.get("latest_channel_stats") or {}
-    subs = int(ch_stats.get("subscribers") or 7)
+    subs = int(earn.get("subscribers") if earn.get("subscribers") is not None else (ch_stats.get("subscribers") or 7))
     total_views = int(ch_stats.get("total_views") or studio_snap.get("lifetime_views") or 0)
+    earn_shorts_90d = int(earn["qualified_shorts_views_90d"]) if earn.get("qualified_shorts_views_90d") is not None else total_views
     engaged_28 = sum(int(r.get("engagedViews") or 0) for r in an_by_vid.values()) or int(studio_snap.get("lifetime_engaged_views") or 0)
     watch_mins_28 = sum(float(r.get("estimatedMinutesWatched") or 0) for r in an_by_vid.values())
-    watch_hrs = round(watch_mins_28 / 60.0, 2) if watch_mins_28 > 0 else 3.37
-    monetization = compute_monetization_status(subs=subs, shorts_views_90d=total_views, watch_hours_365d=watch_hrs)
+    api_watch_hrs = round(watch_mins_28 / 60.0, 2) if watch_mins_28 > 0 else 3.37
+    watch_hrs = float(earn["valid_watch_hours_365d"]) if earn.get("valid_watch_hours_365d") is not None else api_watch_hrs
+    monetization = compute_monetization_status(subs=subs, shorts_views_90d=earn_shorts_90d, watch_hours_365d=watch_hrs)
+    earn_source_note = "YouTube Studio Earn counters" if earn else "API proxy only (YouTube Studio Earn counters Unavailable via API)"
 
     ready_queued = [q["id"] for q in queue_all if q["id"] not in set(uploaded_hist)]
     best = learn.get("best_performing") or {}
     weak = learn.get("weakest_performing") or {}
     geo = ah.get("latest_geography_28d") or {}
     ig = _load_json(ROOT / "memory" / "IG_ANALYTICS.json", {})
+    cohort_block = build_cohort_and_earn_section(queue_all, vh, ah, ig, an_by_vid, studio_by_vid)
     ig_block: list[str] = []
     if ig.get("ok"):
         ig_block = [
@@ -518,11 +662,12 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         f"- **10% New Concepts:** {learn['next_batch_allocation_pct']['new_concepts_10']}",
         f"- **Competitor Benchmarks Recorded:** `{len(comp.get('channels', []))}` channels (`public Data API v3 only; private retention unavailable`)",
         "",
-        "## 5. 60-Day Monetization Progress (No Guarantees)",
+        f"## 5. 60-Day Monetization Progress ({earn_source_note}; No Guarantees)",
         f"- **Tier 1 (500 subs / 3M Shorts OR 3,000 hrs) Remaining:** `{monetization['remaining_tier1_fan_funding']['subscribers']}` subs; `{monetization['remaining_tier1_fan_funding']['shorts_views_or_hours']}`",
         f"- **Tier 2 Full Ads (1,000 subs / 10M Shorts OR 4,000 hrs) Remaining:** `{monetization['remaining_tier2_full_ads']['subscribers']}` subs; `{monetization['remaining_tier2_full_ads']['shorts_views']:,}` Shorts views",
         f"- **Current Pace:** `{monetization['daily_pace']['actual_views_per_day']}` views/day vs `{monetization['daily_pace']['required_views_per_day_for_60d_tier2']:,}` views/day needed -> **`{monetization['daily_pace']['pace_assessment']}`**",
         *ig_block,
+        *cohort_block,
     ]) + "\n"
 
     summary = {

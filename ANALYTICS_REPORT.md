@@ -1,13 +1,13 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-05T11:04:10.491674+00:00
+- **Generated (UTC):** 2026-12-07T02:17:00.121806+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
 - **Published Queue IDs Recorded:** `13`
-- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `10` (`foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano, nosebleed_tilt_mistake, watermelon_seed_myth, reaper_water_burn`)
-- **Upload Stagnation Check:** `LOW` (2.4h since last upload; Upload cadence and title variety within healthy targets.)
+- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `16` (`us_sleep_start_hypnic_jerk_trial, brain_freeze_slush_test, stand_up_dizzy_test, airplane_ear_pop_test, static_shock_doorknob_test, salt_ice_freeze_test, foil_microwave_plasma, hold_breath_brain_glitch`)
+- **Upload Stagnation Check:** `HIGH` (41.6h since last upload; UPLOAD_STALL: 41.6h since last public upload (Shorts feed velocity drops without fresh releases).)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix
@@ -41,10 +41,22 @@
 - **10% New Concepts:** Space anomalies, survival chemistry, and historical science mysteries.
 - **Competitor Benchmarks Recorded:** `3` channels (`public Data API v3 only; private retention unavailable`)
 
-## 5. 60-Day Monetization Progress (No Guarantees)
+## 5. 60-Day Monetization Progress (API proxy only (YouTube Studio Earn counters Unavailable via API); No Guarantees)
 - **Tier 1 (500 subs / 3M Shorts OR 3,000 hrs) Remaining:** `493` subs; `2,996,739 views OR 2,993.4 hrs`
 - **Tier 2 Full Ads (1,000 subs / 10M Shorts OR 4,000 hrs) Remaining:** `993` subs; `9,996,739` Shorts views
 - **Current Pace:** `271.8` views/day vs `208,265.4` views/day needed -> **`BEHIND_TARGET — requires higher Shorts Feed stayed-to-watch (>=70%) & breakout views per upload, not mere upload volume.`**
 
 ## 6. Instagram Reels (@stick_man_nation)
 - **Followers:** `0` | **Reels Posted:** `2` | **Likes:** `0` | **Comments:** `1`
+
+## 7. 24-Hour Platform Links, Early-Payoff Cohort Comparison & Studio Earn
+
+| Queue Slot | YT Status & Link | IG Status & Link | Age | Views | Stayed % | APV % | Subs | US Share % |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `us_sleep_start_hypnic_jerk_trial` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `brain_freeze_slush_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `stand_up_dizzy_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `airplane_ear_pop_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `static_shock_doorknob_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `salt_ice_freeze_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+- **YouTube Studio Earn Counters:** `Unavailable` via public API (paste YouTube Studio -> Earn tab counters into `memory/ANALYTICS_HISTORY.json` -> `studio_earn_counters` to track official YPP monetization progress).

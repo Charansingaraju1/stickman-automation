@@ -6,7 +6,7 @@
       "Stick-Nation-US-Sleep-Start.mp4"
     ],
     "thumbnail": "Stick-Nation-US-Sleep-Start_thumbnail.jpg",
-    "pinned_comment": "Have you ever felt like you missed a step right as you fell asleep? 👇",
+    "pinned_comment": "Have you ever felt like you missed a step right as you fell asleep? \ud83d\udc47",
     "title": "Ever Feel Like You Fell Through Your Bed?",
     "description": "One sudden kick and you're wide awake. That twitch as you drift off is called a hypnic jerk. Have you ever felt like you missed a step?\n\nSource: https://health.clevelandclinic.org/why-do-i-feel-like-im-falling-when-im-falling-asleep-video\n\n#shorts #Sleep #Stickman #Science",
     "tags": [
@@ -17,6 +17,116 @@
       "shorts",
       "science"
     ]
+  },
+  {
+    "id": "brain_freeze_slush_test",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_brain_freeze_slush_bw.mp4"
+    ],
+    "thumbnail": "stickman_brain_freeze_slush_thumbnail.jpg",
+    "pinned_comment": "Wait\u2014does pressing your warm thumb against the roof of your mouth actually stop your brain freeze? \ud83e\udd76\ud83d\udc47",
+    "title": "He Chugged Ice Water Too Fast\u2026 \ud83e\udd64\ud83e\udd76",
+    "description": "Chugging freezing water triggers sharp forehead pain not because your brain freezes, but because hitting your mouth roof blows nearby head arteries wide open in seconds. Explained in plain American English with zero filler. Source: https://www.hopkinsmedicine.org/health/conditions-and-diseases/headache/ice-cream-headaches #shorts #science #stickman",
+    "tags": [
+      "brain freeze explained",
+      "ice water headache",
+      "stickman science",
+      "shorts",
+      "physics"
+    ],
+    "source": "https://www.hopkinsmedicine.org/health/conditions-and-diseases/headache/ice-cream-headaches",
+    "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
+    "experiment_cohort": "dec7_early_payoff_5"
+  },
+  {
+    "id": "stand_up_dizzy_test",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_stand_up_dizzy_bw.mp4"
+    ],
+    "thumbnail": "stickman_stand_up_dizzy_thumbnail.jpg",
+    "pinned_comment": "Honest question: how many times have you stood up off the couch and had to grab the wall? \ud83d\ude35\ud83d\udc47",
+    "title": "Stood Up Fast And Saw Stars? \ud83d\ude35\ud83e\ude78",
+    "description": "Standing straight up off the couch in one snap can turn your vision black for three seconds because gravity yanks blood down into your legs before neck sensors clamp vessels tight again. Source: https://www.nhlbi.nih.gov/health/low-blood-pressure #shorts #biology #stickman #science",
+    "tags": [
+      "why standing up makes you dizzy",
+      "saw stars standing up",
+      "stickman animation",
+      "shorts",
+      "science"
+    ],
+    "source": "https://www.nhlbi.nih.gov/health/low-blood-pressure",
+    "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
+    "experiment_cohort": "dec7_early_payoff_5"
+  },
+  {
+    "id": "airplane_ear_pop_test",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_airplane_ear_pop_bw.mp4"
+    ],
+    "thumbnail": "stickman_airplane_ear_pop_thumbnail.jpg",
+    "pinned_comment": "Team chew gum, team yawn, or team pinch-and-blow on landing \u2014 which one works best for you? \u2708\ufe0f\ud83d\udc47",
+    "title": "Airplanes Make Ears Pop Instantly \u2708\ufe0f\ud83d\udc42",
+    "description": "Painful ear pressure during plane descent happens because thicker cabin air shoves your sealed eardrum inward like a tight balloon until a quick swallow pops your throat vent open. Source: https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/ear_sinus.pdf #shorts #physics #stickman",
+    "tags": [
+      "why ears pop on airplanes",
+      "airplane ear pressure",
+      "stickman physics",
+      "shorts",
+      "science"
+    ],
+    "source": "https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/ear_sinus.pdf",
+    "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
+    "experiment_cohort": "dec7_early_payoff_5"
+  },
+  {
+    "id": "static_shock_doorknob_test",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_static_shock_doorknob_bw.mp4"
+    ],
+    "thumbnail": "stickman_static_shock_doorknob_thumbnail.jpg",
+    "pinned_comment": "Do you tap keys on metal first in winter so the doorknob spark hits the key instead? \u26a1\ud83d\udc47",
+    "title": "Tiny Metal Zap Stings Every Winter \u26a1\ud83e\udd0f",
+    "description": "Touching a cold brass doorknob after sliding across carpet in winter air unleashes over ten thousand volts from fingertips to grounded metal because dry air blocks harmless leak-off. Source: https://www.loc.gov/everyday-mysteries/physics/item/how-does-static-electricity-work/ #shorts #physics #stickman",
+    "tags": [
+      "why winter static shock hurts",
+      "doorknob electric shock",
+      "stickman physics",
+      "shorts",
+      "science"
+    ],
+    "source": "https://www.loc.gov/everyday-mysteries/physics/item/how-does-static-electricity-work/",
+    "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
+    "experiment_cohort": "dec7_early_payoff_5"
+  },
+  {
+    "id": "salt_ice_freeze_test",
+    "visual_style": "bw",
+    "contains_synthetic_media": false,
+    "filenames": [
+      "stickman_salt_ice_freeze_bw.mp4"
+    ],
+    "thumbnail": "stickman_salt_ice_freeze_thumbnail.jpg",
+    "pinned_comment": "Wait\u2014have you ever tried the ice-and-salt prank or used it to make homemade ice cream fast? \ud83e\uddca\ud83d\udc47",
+    "title": "Salt Turns Regular Ice Colder?! \ud83e\uddc2\ud83e\uddca",
+    "description": "Sprinkling plain kitchen salt onto solid ice drops temperatures well below thirty-two Fahrenheit, cold enough to freeze skin on contact because forced melting drinks heat from everything nearby. Source: https://www.acs.org/education/whatischemistry/adventures-in-chemistry/experiments/salt-on-ice.html #shorts #chemistry #stickman",
+    "tags": [
+      "why salt makes ice colder",
+      "ice and salt challenge burn",
+      "stickman science",
+      "shorts",
+      "chemistry"
+    ],
+    "source": "https://www.acs.org/education/whatischemistry/adventures-in-chemistry/experiments/salt-on-ice.html",
+    "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
+    "experiment_cohort": "dec7_early_payoff_5"
   },
   {
     "id": "mentos_cola_danger",
