@@ -173,7 +173,7 @@ function buildAgents(d) {
       id: 'publisher',
       name: '4. Publisher',
       badge: readyCnt ? readyCnt + ' Queued' : 'Queue Clear',
-      summary: 'Runs pre-upload FFprobe QC, YPP compliance checks, and publishes at US peak slots (01:00 & 17:00 UTC).',
+      summary: 'Runs pre-upload FFprobe QC, YPP compliance checks, and publishes at US peak slots (01:00 & 18:00 UTC).',
       now: 'Monitoring ' + readyCnt + ' ready Shorts for live US schedule slots (' + lastRun + ').',
       past: ['Published ' + uploaded.length + ' Shorts tracked in uploaded_history.json.'],
       why: 'Prevents duplicate templates, thin descriptions, and silent/corrupt uploads.'
@@ -512,7 +512,7 @@ function buildDashHtml(yt, gh) {
 async function dispatchWorkflow(env, workflowFile, label) {
   if (!env?.GH_TOKEN) {
     return `⚠️ Missing Cloudflare secret <code>GH_TOKEN</code> for manual Telegram dispatches.\n\n` +
-      `• <b>Good news:</b> Your scheduled uploads (<code>01:00</code> &amp; <code>17:00 UTC</code>) still run automatically on GitHub.\n` +
+      `• <b>Good news:</b> Your scheduled uploads (<code>01:00</code> &amp; <code>18:00 UTC</code>) still run automatically on GitHub.\n` +
       `• To enable <code>/upload</code>, add a fine-grained GitHub token (<i>Actions: Read &amp; Write</i>) as <code>GH_TOKEN</code> in Cloudflare Worker Settings -> Variables and Secrets.`;
   }
   const ghResp = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/${workflowFile}/dispatches`, {

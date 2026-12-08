@@ -39,11 +39,11 @@ def send_telegram_alert(text):
             with urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=25):
                 print("Telegram alert sent successfully.")
                 return True
-        except Exception as e:
+        except Exception as error:
             if attempt == 0:
                 time.sleep(1.0)
             else:
-                print(f"Telegram alert error: {e}")
+                print(f"Telegram delivery failed ({type(error).__name__}). Check bot credentials and chat access.")
     return False
 
 def get_authenticated_service():
@@ -99,8 +99,8 @@ def _load_video_history():
     if p.exists():
         try:
             return p, json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+        except (OSError, ValueError) as exc:
+            raise RuntimeError("Unreadable upload ledger. Restore history before publishing.") from exc
     return p, {"channel": "@StickNationDaily", "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw"}
 
 
@@ -154,7 +154,7 @@ def _verify_live_video_ids_before_retry(youtube, ledger, queue_id, title, file_s
     ch_pl = _call_with_backoff(lambda: youtube.channels().list(mine=True, part="contentDetails").execute())
     up_pl = (ch_pl.get("items") or [{}])[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
     if not up_pl:
-        return
+        raise RuntimeError("Channel uploads playlist unavailable. Verify history before retrying.")
     pl_items = _call_with_backoff(lambda: youtube.playlistItems().list(playlistId=up_pl, part="snippet", maxResults=25).execute())
     live_ids = [pi.get("snippet", {}).get("resourceId", {}).get("videoId") for pi in pl_items.get("items", []) if pi.get("snippet", {}).get("resourceId", {}).get("videoId")]
     if not live_ids:
@@ -205,8 +205,11 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
         except RuntimeError:
             raise
         except Exception as exc:
-            if prev.get("state") == "ambiguous":
-                raise RuntimeError(f"Ambiguous prior upload state for '{queue_id}': {exc}")
+            raise RuntimeError("Unable to verify upload history. Reconcile in Studio before retrying.") from exc
+        if prev.get("state") == "ambiguous" or any(
+            row.get("state") == "ambiguous" and row.get("file_sha256") == file_sha for row in ledger.values()
+        ):
+            raise RuntimeError("Ambiguous prior upload. Reconcile in Studio before retrying.")
 
     status_block = {
         "privacyStatus": "private" if publish_at else privacy,
@@ -241,14 +244,19 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
             _update_upload_ledger(queue_id, "ambiguous", file_sha, title, None, slot=slot, publish_at=publish_at)
         raise
 
-    _record_quota_usage(1600)
+    if not response.get("id"):
+        if queue_id:
+            _update_upload_ledger(queue_id, "ambiguous", file_sha, title, slot=slot, publish_at=publish_at)
+        raise RuntimeError("YouTube returned no video ID. Reconcile in Studio before retrying.")
     if queue_id:
         _update_upload_ledger(queue_id, "published", file_sha, title, response.get("id"), slot=slot, publish_at=publish_at)
+    _record_quota_usage(1600)
     print(f"Video uploaded successfully! Video ID: {response['id']}")
 
     try:
         v_check = _call_with_backoff(lambda: youtube.videos().list(id=response["id"], part="status").execute())
         st_ret = ((v_check.get("items") or [{}])[0]).get("status", {})
+        response["_visibility"] = st_ret.get("privacyStatus")
         if bool(contains_synthetic_media) and st_ret.get("containsSyntheticMedia") is not True:
             print(f"Warning: YouTube status check returned containsSyntheticMedia={st_ret.get('containsSyntheticMedia')} for {response['id']}")
     except Exception:
@@ -560,10 +568,10 @@ def check_slot2_eligibility(
     if test.get("started_utc"):
         try:
             start_dt = datetime.datetime.fromisoformat(str(test["started_utc"]).replace("Z", "+00:00"))
-            if (now - start_dt).total_seconds() >= 7 * 86400 or len(test.get("slot2_ids") or []) >= 7:
+            if (now.date() - start_dt.date()).days >= 7 or len(test.get("slot2_ids") or []) >= 7:
                 return False, "7-day two-per-day test window elapsed (<=7 days)."
-        except Exception:
-            pass
+        except (TypeError, ValueError):
+            return False, "Invalid experiment date. Verify history."
 
     if slot1_runs is None:
         if slot1_conclusions is not None:
@@ -581,15 +589,38 @@ def check_slot2_eligibility(
     if today_str in (test.get("slot2_dates") or []):
         return False, "Slot 2 already published today."
     ledger = vh.get("uploads_ledger") or {}
-    today_posts = [
-        e for e in ledger.values()
-        if e.get("state") == "published" and str(e.get("updated_utc") or "").startswith(today_str)
-    ]
-    slot1_ran_today = any(c == "success" and ts.startswith(today_str) for c, ts in slot1_runs[:2])
-    if len(today_posts) < 1 and not slot1_ran_today:
-        return False, "Slot 1 has not published today yet; keeping once-per-day priority."
-    if len(today_posts) >= 2:
-        return False, "Daily cap of 2 Shorts already reached today."
+    if not 17 <= now.hour <= 20:
+        return False, "Outside the afternoon test window. Skip this slot."
+    if now.date() > datetime.date(2026, 12, 21):
+        return False, "December experiment has ended."
+    recent = sorted(ledger.values(), key=lambda e: e.get("updated_utc", ""), reverse=True)
+    slots = {
+        e["video_id"]: e["slot"]
+        for e in recent[:50]
+        if e.get("state") == "published" and e.get("video_id") and e.get("slot") in (1, 2)
+    }
+    if list(slots.values()).count(1) < 2:
+        return False, "Two distinct evening uploads have not been recorded."
+    try:
+        youtube = get_authenticated_service()
+        response = _call_with_backoff(lambda: youtube.videos().list(id=",".join(slots), part="snippet,status").execute())
+        evening_dates = set()
+        for video in response.get("items", []):
+            snippet = video["snippet"]
+            if snippet["channelId"] != "UCEg6_uGfdPwTKVCsmWF23Sw":
+                return False, "Unexpected destination channel in upload history."
+            if video["status"]["privacyStatus"] != "public":
+                continue
+            published = datetime.datetime.fromisoformat(snippet["publishedAt"].replace("Z", "+00:00"))
+            pub_date = published.astimezone(datetime.timezone.utc).date()
+            if slots[video["id"]] == 1:
+                evening_dates.add(pub_date)
+            elif pub_date == now.date():
+                return False, "An afternoon post is already public today."
+    except Exception as exc:
+        return False, f"Cannot verify public YouTube status ({type(exc).__name__})."
+    if not {now.date(), now.date() - datetime.timedelta(days=1)} <= evening_dates:
+        return False, "Waiting for confirmed public evening posts on two consecutive days."
     return True, "Eligible for 7-day two-per-day US afternoon test slot."
 
 
@@ -658,8 +689,8 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
         try:
             with open(queue_file, "r") as f:
                 uploaded = json.load(f)
-        except:
-            uploaded = []
+        except (OSError, ValueError) as exc:
+            raise RuntimeError("Cannot read upload history.") from exc
 
     _, vh = _load_video_history()
     ledger = vh.get("uploads_ledger") or {}
@@ -672,8 +703,9 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
         prev = ledger.get(item["id"]) or {}
         if prev.get("state") == "published" and prev.get("video_id"):
             uploaded.append(item["id"])
-            with open(queue_file, "w") as f:
-                json.dump(uploaded, f, indent=2)
+            if not dry_run:
+                with open(queue_file, "w") as f:
+                    json.dump(uploaded, f, indent=2)
             print(f"[SKIP_DUP] {item['id']} already recorded in uploads_ledger as {prev['video_id']}.")
             continue
         try:
@@ -718,7 +750,10 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
         uploaded.append(item["id"])
         with open(queue_file, "w") as f:
             json.dump(uploaded, f, indent=2)
-        status_hdr = f"⏳ Boss, Short SCHEDULED for US Primetime ({publish_at})!" if publish_at else "🎉 Boss, Short is LIVE on YouTube!"
+        status_hdr = "YouTube Shorts | Public" if res.get("_visibility") == "public" else (
+            f"YouTube Shorts | Scheduled ({publish_at})" if publish_at
+            else "YouTube Shorts | Uploaded (verify visibility in Studio)"
+        )
         alert = (
             f"{status_hdr}\n\n"
             f"🎬 Title: {item['title']}\n"

@@ -63,3 +63,13 @@ jobs:
           git add compilation_history.json || true
           git commit -m "chore: record weekly compilation upload [skip ci]" || echo "No changes"
           git push || echo "Push skipped"
+
+      - name: Notify Failure on Telegram
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] && curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ weekly_compilations.yml failed on ${{ github.ref }} — inspect before retrying: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

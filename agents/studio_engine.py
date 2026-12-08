@@ -220,9 +220,9 @@ def build_metadata_candidates(
     core = re.sub(r"^(why|how|what happens if|what)\s+", "", topic.strip().rstrip("?!."), flags=re.IGNORECASE).strip()
     core_short = core[:42].rstrip()
     raw_candidates = [
-        f"Bro Didn't Know {core_short}…",
         f"What {core_short} Actually Does",
         f"Why {core_short} Backfires Fast",
+        f"How {core_short} Traps You",
         f"Here's What Happens With {core_short}",
         f"Inside {core_short} (25s Truth)",
     ]
@@ -231,10 +231,10 @@ def build_metadata_candidates(
     for idx, cand in enumerate(raw_candidates, 1):
         title = cand[:70].strip()
         lowered = title.lower()
-        score = 80
+        score = 82
         if len(title) <= 52:
             score += 10
-        if "actually" in lowered or "backfires" in lowered or lowered.startswith("bro "):
+        if "actually" in lowered or "backfires" in lowered or "traps" in lowered:
             score += 6
         if lowered in known or lowered.startswith("why you should never"):
             score -= 50
@@ -341,10 +341,12 @@ def inspect_video_qc(video_path: pathlib.Path, allow_16x9: bool = False) -> dict
         errors.append(f"Short duration {dur:.2f}s outside [10.0, 59.0]s")
 
     sil = subprocess.run(
-        ["ffmpeg", "-i", str(vp), "-af", "silencedetect=noise=-50dB:d=0.9", "-f", "null", "-"],
+        ["ffmpeg", "-nostdin", "-threads", "2", "-filter_threads", "2", "-i", str(vp), "-vn", "-af", "silencedetect=noise=-50dB:d=0.9", "-f", "null", "-"],
         capture_output=True,
         text=True,
     )
+    if sil.returncode != 0:
+        errors.append("Audio decoding failed.")
     silence_hits = len(re.findall(r"silence_end:", sil.stderr))
     if silence_hits > 0:
         errors.append(f"Detected {silence_hits} dead-silence gap(s) >= 0.9s")

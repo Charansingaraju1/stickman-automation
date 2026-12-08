@@ -8,7 +8,7 @@ on:
   workflow_dispatch: # Allows manual 1-click trigger anytime from GitHub UI
 
 concurrency:
-  group: daily-shorts-${{ github.ref }}
+  group: sticknation-publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -21,7 +21,8 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          ref: ${{ github.ref }}
 
       - name: Check runner location
         run: curl -fsSL --max-time 5 https://ipinfo.io/json | jq -c '{city,region,country,timezone}' || echo "ipinfo unavailable"
@@ -66,12 +67,16 @@ jobs:
           fi
 
       - name: Commit Updated Upload History
+        if: always() && hashFiles('memory/VIDEO_HISTORY.json') != ''
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add uploaded_history.json ig_uploaded_history.json || true
-          git commit -m "chore: record published short in queue [skip ci]" || echo "No changes to commit"
-          git push || echo "Push skipped"
+          git add uploaded_history.json ig_uploaded_history.json memory/VIDEO_HISTORY.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record published short in queue [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+          fi
 
       - name: Notify Failure on Telegram
         if: failure()
@@ -81,4 +86,4 @@ jobs:
         run: |
           [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] && curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=⚠️ daily_shorts.yml failed on ${{ github.ref }} (run ${{ github.run_id }})" || true
+            --data-urlencode "text=⚠️ daily_shorts.yml failed on ${{ github.ref }} — inspect before retrying: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

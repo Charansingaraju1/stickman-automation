@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ig-reels-${{ github.ref }}
+  group: sticknation-publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -20,15 +20,18 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          ref: ${{ github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install Python dependencies
-        run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+      - name: Install Python & FFprobe dependencies
+        run: |
+          pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
 
       - name: Cross-Post Next Reel on Instagram (@stick_man_nation)
         env:
@@ -36,15 +39,25 @@ jobs:
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID || '17841451949000745' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python upload_to_instagram.py
+        run: |
+          if [ "${{ vars.AUTO_PUBLISH_ENABLED }}" = "false" ]; then
+            python upload_to_instagram.py --dry-run
+          else
+            [ -n "${IG_ACCESS_TOKEN:-}" ] || { echo "::error::IG_ACCESS_TOKEN secret is missing on GitHub"; exit 1; }
+            python upload_to_instagram.py
+          fi
 
       - name: Commit Updated Instagram History
+        if: always() && hashFiles('memory/VIDEO_HISTORY.json') != ''
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add ig_uploaded_history.json || true
-          git commit -m "chore(ig): record published Reel in history [skip ci]" || echo "No changes to commit"
-          git push || echo "Push skipped"
+          git add uploaded_history.json ig_uploaded_history.json memory/VIDEO_HISTORY.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ig): record published Reel in history [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+          fi
 
       - name: Notify Failure on Telegram
         if: failure()
@@ -54,4 +67,4 @@ jobs:
         run: |
           [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] && curl -fsSL -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=⚠️ ig_reels.yml failed on ${{ github.ref }} (run ${{ github.run_id }})" || true
+            --data-urlencode "text=⚠️ ig_reels.yml failed on ${{ github.ref }} — inspect before retrying: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

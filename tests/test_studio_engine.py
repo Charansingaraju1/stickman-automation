@@ -339,11 +339,14 @@ class StudioEngineTests(unittest.TestCase):
                     ["prev1"],
                 )
 
-        # Every ready item in cloud_queue.json passes validate_ypp_compliance against uploaded_history.json
+        # Every pending item in cloud_queue.json passes validate_ypp_compliance and has source/rights/synth flags
         uploaded = json.loads((ROOT / "uploaded_history.json").read_text(encoding="utf-8"))
         for item in yt_up.load_viral_queue():
             if item["id"] not in uploaded:
                 yt_up.validate_ypp_compliance(item, uploaded)
+                self.assertTrue(item.get("source") and item.get("asset_rights"), item["id"])
+                self.assertIsInstance(item.get("contains_synthetic_media"), bool, item["id"])
+                self.assertNotIn("Physical Hous?", item.get("pinned_comment", ""))
 
     def test_worker_dispatch_and_rate_limit_fallback(self):
         import io
@@ -642,7 +645,7 @@ class StudioEngineTests(unittest.TestCase):
             "2026-12-08T18:00:00Z",
         )
 
-        # Gate stays dormant until Slot 1 logs >=2 consecutive successes and published today
+        # Gate stays dormant until Slot 1 logs >=2 consecutive successes AND 2 public evening uploads on consecutive days
         with tempfile.TemporaryDirectory() as tmp:
             vh_p = pathlib.Path(tmp) / "memory" / "VIDEO_HISTORY.json"
             vh_p.parent.mkdir(parents=True, exist_ok=True)
@@ -654,11 +657,34 @@ class StudioEngineTests(unittest.TestCase):
                 )
                 self.assertFalse(ok_fail)
 
-                ok_ready, _ = yt_up.check_slot2_eligibility(
+                # Dry-run workflow success without two live public evening uploads still stays blocked
+                ok_no_uploads, _ = yt_up.check_slot2_eligibility(
                     datetime.datetime(2026, 12, 8, 18, 0, tzinfo=datetime.timezone.utc),
                     slot1_runs=[("success", "2026-12-08T01:05:00Z"), ("success", "2026-12-07T01:05:00Z")],
                 )
-                self.assertTrue(ok_ready)
+                self.assertFalse(ok_no_uploads)
+
+                vh_p.write_text(
+                    json.dumps({
+                        "uploads_ledger": {
+                            "today": {"slot": 1, "state": "published", "video_id": "VID_TODAY", "updated_utc": "2026-12-08T01:05:00Z"},
+                            "yesterday": {"slot": 1, "state": "published", "video_id": "VID_PREV", "updated_utc": "2026-12-07T01:05:00Z"},
+                        }
+                    }),
+                    encoding="utf-8",
+                )
+                public_items = [
+                    {"id": "VID_TODAY", "status": {"privacyStatus": "public"}, "snippet": {"channelId": "UCEg6_uGfdPwTKVCsmWF23Sw", "publishedAt": "2026-12-08T01:00:00Z"}},
+                    {"id": "VID_PREV", "status": {"privacyStatus": "public"}, "snippet": {"channelId": "UCEg6_uGfdPwTKVCsmWF23Sw", "publishedAt": "2026-12-07T01:00:00Z"}},
+                ]
+                slot2_yt = mock.MagicMock()
+                slot2_yt.videos().list().execute.return_value = {"items": public_items}
+                with mock.patch.object(yt_up, "get_authenticated_service", return_value=slot2_yt):
+                    now_s2 = datetime.datetime(2026, 12, 8, 18, 0, tzinfo=datetime.timezone.utc)
+                    runs_s2 = [("success", "2026-12-08T01:05:00Z"), ("success", "2026-12-07T01:05:00Z")]
+                    self.assertTrue(yt_up.check_slot2_eligibility(now_s2, slot1_runs=runs_s2)[0])
+                    public_items[0]["status"]["privacyStatus"] = "private"
+                    self.assertFalse(yt_up.check_slot2_eligibility(now_s2, slot1_runs=runs_s2)[0])
 
                 # Live video ID check prevents retry after failed/ambiguous upload that actually went live
                 good_vid = pathlib.Path(tmp) / "c.mp4"
@@ -675,7 +701,7 @@ class StudioEngineTests(unittest.TestCase):
                         yt_up.upload_video(str(good_vid), "Some Title", "D" * 120, queue_id="amb_id")
                     self.assertIn("YT_LIVE_123", str(dup_ctx.exception))
 
-        # 7d evaluation excludes <24h videos and keeps 2/day ONLY if US/subs grow without losing retention
+        # 7d evaluation excludes <24h videos, requires full 7d [1]*7 vs [2]*7 24-27h checkpoints, and never guesses missing metrics
         vh_eval = {
             "two_per_day_test": {"started_utc": "2026-12-14T00:00:00Z"},
             "live_published_videos": [
@@ -684,24 +710,39 @@ class StudioEngineTests(unittest.TestCase):
                 {"video_id": "t2", "published_at": "2026-12-20T20:00:00Z", "views_v3": 10, "privacy_status": "public"},
             ],
         }
-        ah_eval = {"per_video_us_share": {"b1": {"us_views": 200}, "t1": {"us_views": 450}, "t2": {"us_views": 350}}}
-        an_eval = {
-            "b1": {"views": 500, "subscribersGained": 2, "averageViewPercentage": 70.0},
-            "t1": {"views": 900, "subscribersGained": 4, "averageViewPercentage": 71.0},
-            "t2": {"views": 700, "subscribersGained": 3, "averageViewPercentage": 72.0},
-        }
-        res_wait = gi.evaluate_two_per_day_test(vh_eval, ah_eval, an_eval, {}, now_utc=datetime.datetime(2026, 12, 21, 14, 0, tzinfo=datetime.timezone.utc))
+        ah_eval = {"cohort_age_24h": {}}
+        res_wait = gi.evaluate_two_per_day_test(vh_eval, ah_eval, {}, {}, now_utc=datetime.datetime(2026, 12, 21, 14, 0, tzinfo=datetime.timezone.utc))
         self.assertEqual(res_wait["decision"], "IN_PROGRESS_WAITING_24H")
         self.assertEqual(res_wait["test"]["excluded_under_24h"], 1)
 
         now_done = datetime.datetime(2026, 12, 22, 12, 0, tzinfo=datetime.timezone.utc)
-        res_keep = gi.evaluate_two_per_day_test(vh_eval, ah_eval, an_eval, {}, now_utc=now_done)
-        self.assertEqual(res_keep["decision"], "KEEP_TWO_PER_DAY")
-        self.assertEqual(res_keep["test"]["excluded_under_24h"], 0)
-        an_eval["t1"]["averageViewPercentage"] = 50.0
-        an_eval["t2"]["averageViewPercentage"] = 50.0
-        res_rev = gi.evaluate_two_per_day_test(vh_eval, ah_eval, an_eval, {}, now_utc=now_done)
-        self.assertEqual(res_rev["decision"], "REVERT_TO_ONE_PER_DAY")
+        self.assertEqual(gi.evaluate_two_per_day_test(vh_eval, ah_eval, {}, {}, now_utc=now_done)["decision"], "INSUFFICIENT_EVIDENCE")
+
+        vh_full = {"two_per_day_test": {"started_utc": "2026-12-14T00:00:00Z"}, "live_published_videos": []}
+        checks = ah_eval["cohort_age_24h"] = {}
+        for day in range(7, 21):
+            for hour in ([1] if day < 14 else [1, 18]):
+                key = f"v_{day}_{hour}"
+                vh_full["live_published_videos"].append({"video_id": key, "privacy_status": "public", "published_at": f"2026-12-{day:02}T{hour:02}:00:00Z"})
+                checks[key] = {"age_hours": 25, "views": 120 if day >= 14 else 100, "us_views": 45 if day >= 14 else 40, "subs_gained": 1, "apv_pct": 80.0}
+        self.assertEqual(gi.evaluate_two_per_day_test(vh_full, ah_eval, {}, {}, now_utc=now_done)["decision"], "KEEP_TWO_PER_DAY")
+        checks["v_14_18"]["us_views"] = None
+        self.assertEqual(gi.evaluate_two_per_day_test(vh_full, ah_eval, {}, {}, now_utc=now_done)["decision"], "INSUFFICIENT_EVIDENCE")
+        checks["v_14_18"].update({"us_views": 45, "apv_pct": 10.0})
+        self.assertEqual(gi.evaluate_two_per_day_test(vh_full, ah_eval, {}, {}, now_utc=now_done)["decision"], "REVERT_TO_ONE_PER_DAY")
+
+    def test_missing_earn_counters_are_never_estimated(self):
+        import agents.growth_intelligence as gi
+
+        with mock.patch.object(gi, "_load_json", return_value={"channel_stats": {"total_views": 5500}}), mock.patch.object(gi, "send_telegram_alert") as alert:
+            data = gi.generate_daily_report(write_files=False, notify=True)
+        self.assertIsNone(data["subscribers"])
+        self.assertIsNone(data["monetization"]["qualified_shorts_views_90d"])
+        self.assertIsNone(data["monetization"]["valid_watch_hours_365d"])
+        self.assertIn("Unavailable", alert.call_args.args[0])
+        self.assertEqual(gi.subs_per_thousand({"views": 100, "subscribersGained": 0}), 0.0)
+        self.assertIsNone(gi.subs_per_thousand({"views": 100}))
+        self.assertEqual(gi.subs_per_thousand({"views": 200, "subscribersGained": 2}), 10.0)
 
 
 if __name__ == "__main__":

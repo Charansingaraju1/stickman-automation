@@ -79,8 +79,8 @@ def _load_ig_history() -> tuple[dict, dict]:
         try:
             vh = json.loads(VIDEO_HISTORY_FILE.read_text(encoding="utf-8"))
             return vh, vh.setdefault("ig_uploads_ledger", {})
-        except Exception:
-            pass
+        except (ValueError, OSError, AttributeError) as error:
+            raise RuntimeError("Instagram history unreadable. Reconcile before retrying.") from error
     vh = {"channel": "@StickNationDaily", "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw"}
     return vh, vh.setdefault("ig_uploads_ledger", {})
 
@@ -132,7 +132,8 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
         prev = ledger.get(item["id"]) or {}
         if prev.get("state") == "published" and prev.get("media_id"):
             posted.append(item["id"])
-            IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
+            if not dry_run:
+                IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
             print(f"[IG_SKIP_DUP] {item['id']} already published in ledger as {prev['media_id']}.")
             continue
         fname = (item.get("filenames") or [None])[0]
@@ -154,7 +155,9 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             print(f"[IG_SKIP_REVIEW] Skipping '{item['id']}' (fallback to next eligible): {exc}")
             continue
 
-        video_url = f"{RAW_BASE}/{urllib.parse.quote(fname)}"
+        revision = os.getenv("GITHUB_SHA", "")
+        raw_base = RAW_BASE.replace("/main/", f"/{revision}/") if re.fullmatch("[a-f0-9]{40}", revision) else RAW_BASE
+        video_url = f"{raw_base}/{urllib.parse.quote(fname)}"
         caption = build_ig_caption(item)
         head_req = urllib.request.Request(video_url, method="HEAD", headers={"User-Agent": "StickNation-IG/1.0"})
         try:
@@ -178,7 +181,9 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
             print(f"IG_ALREADY_LIVE: Confirmed '{item['id']}' already on @{EXPECTED_IG_USERNAME} as {mid}; preventing duplicate.")
             return {"id": mid, "permalink": live_hit.get("permalink"), "already_published": True}
-        if prev.get("state") == "ambiguous":
+        if prev.get("state") == "ambiguous" or any(
+            e.get("state") == "ambiguous" and e.get("file_sha256") == file_sha for e in ledger.values()
+        ):
             raise RuntimeError(f"Ambiguous prior IG publish state for '{item['id']}'; verify @{EXPECTED_IG_USERNAME} before retrying.")
 
         _update_ig_ledger(item["id"], "ambiguous", file_sha, item["title"])
@@ -201,16 +206,27 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             raise TimeoutError(f"IG media container timed out: {cid}")
 
         pub = _graph_req(f"{ig_id}/media_publish", token, {"creation_id": cid}, post=True)
-        _update_ig_ledger(item["id"], "published", file_sha, item["title"], pub.get("id"))
+        if not pub.get("id"):
+            raise RuntimeError("Instagram returned no media ID. Reconcile before retrying.")
+        _update_ig_ledger(item["id"], "published", file_sha, item["title"], pub["id"])
         if item.get("pinned_comment") and pub.get("id"):
             try:
                 _graph_req(f"{pub['id']}/comments", token, {"message": item["pinned_comment"]}, post=True)
             except Exception as cmt_err:
-                print(f"IG_COMMENT_WARN: {cmt_err}")
+                print(f"IG_COMMENT_WARN: {type(cmt_err).__name__}")
         posted.append(item["id"])
         IG_HISTORY_FILE.write_text(json.dumps(posted, indent=2), encoding="utf-8")
+        permalink = None
+        try:
+            media = _graph_req(pub["id"], token, {"fields": "permalink"})
+            permalink = media.get("permalink")
+            if permalink:
+                _update_ig_ledger(item["id"], "published", file_sha, item["title"], pub["id"], permalink)
+        except Exception as err:
+            print(f"IG_PERMALINK_WARN: {type(err).__name__}")
         send_telegram_alert(
-            f"📱 Reel LIVE on Instagram (@stick_man_nation)!\n\n🎬 {item['title']}\n🆔 IG Media ID: {pub.get('id')}"
+            f"Instagram Reels | Published\n{item['title']}\n"
+            + (permalink or f"Permalink unavailable. Media ID: {pub.get('id')}")
         )
         print(f"IG_PUBLISHED: {item['id']} -> {pub.get('id')}")
         return pub

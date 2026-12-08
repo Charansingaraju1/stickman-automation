@@ -133,7 +133,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
     if yt_an:
         end_d = datetime.date.today()
         for d in windows:
-            start_d = end_d - datetime.timedelta(days=max(1, d))
+            start_d = end_d - datetime.timedelta(days=max(0, d - 1))
             resp = yt_an.reports().query(
                 ids="channel==MINE",
                 startDate=start_d.isoformat(),
@@ -146,7 +146,9 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             headers = [h.get("name") for h in resp.get("columnHeaders", [])]
             window_snapshots[f"{d}d"] = {"headers": headers, "rows": resp.get("rows", [])}
 
-        start_28 = end_d - datetime.timedelta(days=28)
+        start_28 = end_d - datetime.timedelta(days=27)
+        window28 = window_snapshots.get("28d") or {}
+        by_video_28 = _map_analytics_rows(window28.get("headers", []), window28.get("rows", []))
         for pv in published_videos[:8]:
             vid = pv.get("video_id")
             if not vid:
@@ -163,9 +165,9 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
                     maxResults=25,
                 ).execute()
                 rows_c = vc.get("rows", [])
-                tot_c = sum(int(r[1]) for r in rows_c)
-                us_c = next((int(r[1]) for r in rows_c if r[0] == "US"), 0)
-                if tot_c > 0:
+                tot_c = (by_video_28.get(vid) or {}).get("views")
+                us_c = next((int(r[1]) for r in rows_c if r[0] == "US"), None)
+                if tot_c and us_c is not None and 0 <= us_c <= tot_c:
                     per_video_us[vid] = {"us_views": us_c, "total_views": tot_c, "us_share_pct": round(us_c * 100.0 / tot_c, 1)}
             except Exception:
                 pass
@@ -180,15 +182,20 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
         ).execute()
         c_rows = country_resp.get("rows", [])
         tot_reported_c = sum(int(r[1]) for r in c_rows) or 0
-        w28_rows = (window_snapshots.get("28d") or {}).get("rows") or []
-        tot_28d_views = sum(int(r[1]) for r in w28_rows) or tot_reported_c
+        tot_rows = yt_an.reports().query(
+            ids="channel==MINE",
+            startDate=start_28.isoformat(),
+            endDate=end_d.isoformat(),
+            metrics="views",
+        ).execute().get("rows", [])
+        tot_28d_views = int(tot_rows[0][0]) if tot_rows else None
         us_row = next((r for r in c_rows if r[0] == "US"), None)
-        us_v = int(us_row[1]) if us_row else 0
+        us_v = int(us_row[1]) if us_row else None
         geo_us_share = {
             "total_country_views": tot_28d_views,
             "reported_top_countries_views": tot_reported_c,
             "us_views": us_v,
-            "us_engaged_views": int(us_row[2]) if us_row and len(us_row) > 2 else 0,
+            "us_engaged_views": int(us_row[2]) if us_row and len(us_row) > 2 else None,
             "us_share_pct": round((us_v * 100.0 / tot_28d_views), 1) if us_row and tot_28d_views else None,
             "top_countries": [{"country": r[0], "views": r[1], "engaged": r[2]} for r in c_rows[:5]],
         }
@@ -237,28 +244,29 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             (window_snapshots.get("28d") or {}).get("headers") or w7["headers"],
             (window_snapshots.get("28d") or {}).get("rows") or w7["rows"],
         )
-        # Capture ~24h same-age checkpoint on published videos once they reach >=20h age
+        # Capture strict 24-27h checkpoint once public videos mature (never backfill views_v3 as Analytics views)
         checkpoints = ah.setdefault("cohort_age_24h", {})
         now_dt = datetime.datetime.now(datetime.timezone.utc)
         for pv in published_videos:
             vid = pv.get("video_id")
             raw_pub = str(pv.get("published_at") or "")
-            if not vid or not raw_pub or vid in checkpoints:
+            if not vid or not raw_pub or pv.get("privacy_status") != "public" or _checkpoint(ah, vid):
                 continue
             try:
                 pub_dt = datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))
                 age_h = (now_dt - pub_dt).total_seconds() / 3600.0
             except Exception:
                 continue
-            if age_h >= 20.0:
-                an_row = w28_map.get(vid, {})
+            if 24 <= age_h < 27:
+                an_row = by_video_28.get(vid, {})
                 checkpoints[vid] = {
                     "captured_at_utc": now_utc,
-                    "age_hours": round(age_h, 1),
-                    "views": int(an_row.get("views") or pv.get("views_v3") or 0),
+                    "age_hours": int(age_h * 100) / 100,
+                    "views": an_row.get("views"),
                     "apv_pct": an_row.get("averageViewPercentage"),
                     "subs_gained": an_row.get("subscribersGained"),
-                    "us_share_pct": (ah.get("per_video_us_share") or {}).get(vid, {}).get("us_share_pct"),
+                    "us_share_pct": per_video_us.get(vid, {}).get("us_share_pct"),
+                    "us_views": per_video_us.get(vid, {}).get("us_views"),
                 }
         ah.setdefault("snapshots", []).append({
             "fetched_at_utc": now_utc,
@@ -492,6 +500,45 @@ def analyze_stagnation(videos: list[dict[str, Any]], now_utc: datetime.datetime 
     }
 
 
+def _checkpoint(history: dict[str, Any], video_id: str | None) -> dict[str, Any]:
+    record = (history.get("cohort_age_24h") or {}).get(str(video_id or "")) or {}
+    age = record.get("age_hours")
+    return record if isinstance(age, (int, float)) and 24 <= age < 27 else {}
+
+
+def subs_per_thousand(row: dict[str, Any]) -> float | None:
+    views, gained = row.get("views"), row.get("subscribersGained")
+    if not views or gained is None:
+        return None
+    return round(gained * 1000 / views, 2)
+
+
+def _show(value: Any, suffix: str = "") -> str:
+    return f"{value}{suffix}" if value is not None else "Unavailable"
+
+
+def _recap(vh: dict[str, Any], ah: dict[str, Any], now: datetime.datetime) -> str:
+    messages: list[str] = []
+    for video in vh.get("live_published_videos", []):
+        vid = video.get("video_id")
+        if video.get("privacy_status") != "public" or not vid:
+            continue
+        cp = _checkpoint(ah, vid)
+        try:
+            captured = datetime.datetime.fromisoformat(str(cp["captured_at_utc"]).replace("Z", "+00:00"))
+            if not datetime.timedelta() <= now - captured < datetime.timedelta(hours=24):
+                continue
+        except (KeyError, TypeError, ValueError):
+            continue
+        messages.append(
+            f"YouTube public at {cp['age_hours']}h | https://youtu.be/{vid}\n"
+            f"Views {_show(cp.get('views'))} | Subs gained {_show(cp.get('subs_gained'))} | "
+            f"US {_show(cp.get('us_share_pct'), '%')} | APV {_show(cp.get('apv_pct'), '%')}\n"
+            "Stayed to watch unavailable via API. Analytics may lag."
+        )
+    return "\n".join(messages[:3]) or "No new 24-27h YouTube sample."
+
+
 def build_cohort_and_earn_section(
     queue_all: list[dict[str, Any]],
     vh: dict[str, Any],
@@ -509,8 +556,6 @@ def build_cohort_and_earn_section(
         if r.get("title_line")
     }
     pub_by_vid = {str(v.get("video_id")): v for v in (vh.get("live_published_videos") or []) if v.get("video_id")}
-    checkpoints = ah.get("cohort_age_24h") or {}
-    us_by_vid = ah.get("per_video_us_share") or {}
 
     tracked = [
         q for q in queue_all
@@ -528,15 +573,16 @@ def build_cohort_and_earn_section(
         qid = item["id"]
         yl = yt_ledger.get(qid) or {}
         vid = yl.get("video_id")
+        pv = pub_by_vid.get(str(vid or ""), {})
         yt_link = f"[{vid}](https://youtube.com/shorts/{vid})" if vid else "Queued (`Unavailable`)"
+        if vid and pv and pv.get("privacy_status") != "public":
+            yt_link = "Public status unverified"
         il = ig_ledger.get(qid) or {}
         ig_rec = ig_by_title.get(item["title"].strip().lower())
         ig_perm = il.get("permalink") or (ig_rec or {}).get("permalink")
         ig_link = f"[Reel]({ig_perm})" if ig_perm else ("Published (`Link unavailable`)" if il.get("media_id") else "Queued (`Unavailable`)")
 
-        pv = pub_by_vid.get(str(vid or ""), {})
-        cp = checkpoints.get(str(vid or ""), {})
-        an = an_by_vid.get(str(vid or ""), {})
+        cp = _checkpoint(ah, vid) if (not pv or pv.get("privacy_status") == "public") else {}
         st = studio_by_vid.get(str(vid or ""), {})
         raw_pub = str(pv.get("published_at") or "")
         age_str = "Not published"
@@ -549,11 +595,11 @@ def build_cohort_and_earn_section(
             except Exception:
                 age_str = "Unavailable"
 
-        views_val = cp.get("views") if cp.get("views") is not None else (an.get("views") if an.get("views") is not None else pv.get("views_v3"))
-        stayed_val = st.get("stayed_to_watch_pct")
-        apv_val = cp.get("apv_pct") if cp.get("apv_pct") is not None else an.get("averageViewPercentage")
-        subs_val = cp.get("subs_gained") if cp.get("subs_gained") is not None else an.get("subscribersGained")
-        us_val = cp.get("us_share_pct") if cp.get("us_share_pct") is not None else (us_by_vid.get(str(vid or ""), {}) or {}).get("us_share_pct")
+        views_val = cp.get("views")
+        stayed_val = cp.get("stayed_to_watch_pct") if cp.get("stayed_to_watch_pct") is not None else st.get("stayed_to_watch_pct")
+        apv_val = cp.get("apv_pct")
+        subs_val = cp.get("subs_gained")
+        us_val = cp.get("us_share_pct")
 
         lines.append(
             f"| `{qid}` | {yt_link} | {ig_link} | {age_str} | "
@@ -584,7 +630,7 @@ def evaluate_two_per_day_test(
     studio_by_vid: dict[str, dict[str, Any]],
     now_utc: datetime.datetime | None = None,
 ) -> dict[str, Any]:
-    """Compare 7-day 2/day test vs preceding 7-day 1/day baseline strictly using videos >=24h post-public."""
+    """Compare 7-day 2/day test vs preceding 7-day 1/day baseline using public 24-27h checkpoints."""
     now = now_utc or datetime.datetime.now(datetime.timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=datetime.timezone.utc)
@@ -593,46 +639,43 @@ def evaluate_two_per_day_test(
 
     test_meta = vh.get("two_per_day_test") or {}
     videos = vh.get("live_published_videos") or []
-    us_by_vid = ah.get("per_video_us_share") or {}
-    ledger_by_vid = {str(e.get("video_id")): e for e in (vh.get("uploads_ledger") or {}).values() if e.get("video_id")}
 
     def _window_stats(start_dt: datetime.datetime, end_dt: datetime.datetime) -> dict[str, Any]:
-        matured, under_24h = [], 0
-        for v in videos:
-            vid = str(v.get("video_id") or "")
-            raw_pub = str((ledger_by_vid.get(vid) or {}).get("publish_at") or v.get("published_at") or "").strip()
-            if not vid or not raw_pub:
+        days = [0] * 7
+        samples: dict[str, dict[str, Any]] = {}
+        under_24h = 0
+        for video in videos:
+            vid = str(video.get("video_id") or "")
+            if not vid or vid in samples or video.get("privacy_status") != "public":
+                continue
+            if (video.get("duration_sec") or 0) > 180:
                 continue
             try:
-                pub_dt = datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))
-            except Exception:
+                pub = datetime.datetime.fromisoformat(str(video["published_at"]).replace("Z", "+00:00"))
+                if not start_dt <= pub < end_dt:
+                    continue
+            except (KeyError, TypeError, ValueError, AttributeError):
                 continue
-            if not (start_dt <= pub_dt < end_dt):
-                continue
-            if str(v.get("privacy_status") or "public") == "private" or (now - pub_dt).total_seconds() < 86400:
+            if now - pub < datetime.timedelta(hours=24):
                 under_24h += 1
                 continue
-            matured.append(v)
+            days[(pub - start_dt).days] += 1
+            samples[vid] = _checkpoint(ah, vid)
 
-        if not matured:
-            return {"matured_count": 0, "excluded_under_24h": under_24h, "daily_views": None, "us_views": None, "subscribers_gained": None, "avg_apv_pct": None}
+        def _total(key: str) -> float | int | None:
+            vals = [cp.get(key) for cp in samples.values()]
+            return sum(vals) if vals and None not in vals else None
 
-        tot_views = sum(int((an_by_vid.get(str(v["video_id"])) or {}).get("views") or v.get("views_v3") or 0) for v in matured)
-        subs_list = [(an_by_vid.get(str(v["video_id"])) or {}).get("subscribersGained") for v in matured]
-        subs_nums = [int(x) for x in subs_list if x is not None]
-        subs_total = sum(subs_nums) if subs_nums else None
-        apvs = [float((an_by_vid.get(str(v["video_id"])) or {}).get("averageViewPercentage") or (studio_by_vid.get(str(v["video_id"])) or {}).get("avg_percentage_viewed_pct") or 0.0) for v in matured]
-        valid_apvs = [a for a in apvs if a > 0]
-        us_vals = [(us_by_vid.get(str(v["video_id"])) or {}).get("us_views") for v in matured]
-        us_total = sum(int(u) for u in us_vals) if all(u is not None for u in us_vals) else None
+        views, apv = _total("views"), _total("apv_pct")
         return {
-            "matured_count": len(matured),
+            "days": days,
+            "matured_count": len(samples),
             "excluded_under_24h": under_24h,
-            "daily_views": round(tot_views / 7.0, 1),
-            "total_views": tot_views,
-            "us_views": us_total,
-            "subscribers_gained": subs_total,
-            "avg_apv_pct": round(statistics.mean(valid_apvs), 2) if valid_apvs else None,
+            "daily_views": round(views / 7.0, 1) if views is not None else None,
+            "total_views": views,
+            "us_views": _total("us_views"),
+            "subscribers_gained": _total("subs_gained"),
+            "avg_apv_pct": round(apv / len(samples), 2) if apv is not None else None,
         }
 
     started_raw = test_meta.get("started_utc")
@@ -645,20 +688,27 @@ def evaluate_two_per_day_test(
             "note": "Slot 2 (18:00 UTC) remains armed and dormant until Slot 1 logs >=2 consecutive successes.",
         }
 
-    start_dt = datetime.datetime.fromisoformat(str(started_raw).replace("Z", "+00:00"))
+    start_dt = datetime.datetime.fromisoformat(str(started_raw).replace("Z", "+00:00")).astimezone(datetime.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     end_dt = start_dt + datetime.timedelta(days=7)
     base_stats = _window_stats(start_dt - datetime.timedelta(days=7), start_dt)
     test_stats = _window_stats(start_dt, end_dt)
 
-    if now < end_dt + datetime.timedelta(hours=24) or test_stats["excluded_under_24h"] > 0 or test_stats["matured_count"] == 0 or base_stats["matured_count"] == 0:
+    req_fields = ("daily_views", "us_views", "subscribers_gained", "avg_apv_pct")
+    if now < end_dt + datetime.timedelta(hours=24) or test_stats["excluded_under_24h"] > 0:
         decision = "IN_PROGRESS_WAITING_24H"
+    elif (
+        base_stats["days"] != [1] * 7
+        or test_stats["days"] != [2] * 7
+        or any(row[key] is None for row in (base_stats, test_stats) for key in req_fields)
+    ):
+        decision = "INSUFFICIENT_EVIDENCE"
     else:
-        us_ready = test_stats["us_views"] is not None and base_stats["us_views"] is not None
         grew_audience = (
-            (test_stats["us_views"] > base_stats["us_views"] if us_ready else (test_stats["daily_views"] or 0) > (base_stats["daily_views"] or 0))
-            and ((test_stats["subscribers_gained"] or 0) >= (base_stats["subscribers_gained"] or 0))
+            test_stats["us_views"] > base_stats["us_views"]
+            and test_stats["daily_views"] > base_stats["daily_views"]
+            and test_stats["subscribers_gained"] >= base_stats["subscribers_gained"]
         )
-        retention_ok = (test_stats["avg_apv_pct"] is not None and base_stats["avg_apv_pct"] is not None and test_stats["avg_apv_pct"] >= base_stats["avg_apv_pct"] - 3.0)
+        retention_ok = test_stats["avg_apv_pct"] >= base_stats["avg_apv_pct"] - 3.0
         decision = "KEEP_TWO_PER_DAY" if (grew_audience and retention_ok) else "REVERT_TO_ONE_PER_DAY"
 
     return {
@@ -666,7 +716,7 @@ def evaluate_two_per_day_test(
         "started_utc": started_raw,
         "baseline": base_stats,
         "test": test_stats,
-        "note": "Only videos >=24h post-public are counted; missing metrics marked Unavailable.",
+        "note": "Requires seven complete days per group with public 24-27h samples. Missing data blocks a verdict.",
     }
 
 
@@ -695,15 +745,19 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
 
     earn = ah.get("studio_earn_counters") or {}
     ch_stats = vh.get("channel_stats") or ah.get("latest_channel_stats") or {}
-    subs = int(earn.get("subscribers") if earn.get("subscribers") is not None else (ch_stats.get("subscribers") or 7))
-    total_views = int(ch_stats.get("total_views") or studio_snap.get("lifetime_views") or 0)
-    earn_shorts_90d = int(earn["qualified_shorts_views_90d"]) if earn.get("qualified_shorts_views_90d") is not None else total_views
-    engaged_28 = sum(int(r.get("engagedViews") or 0) for r in an_by_vid.values()) or int(studio_snap.get("lifetime_engaged_views") or 0)
-    watch_mins_28 = sum(float(r.get("estimatedMinutesWatched") or 0) for r in an_by_vid.values())
-    api_watch_hrs = round(watch_mins_28 / 60.0, 2) if watch_mins_28 > 0 else 3.37
-    watch_hrs = float(earn["valid_watch_hours_365d"]) if earn.get("valid_watch_hours_365d") is not None else api_watch_hrs
-    monetization = compute_monetization_status(subs=subs, shorts_views_90d=earn_shorts_90d, watch_hours_365d=watch_hrs)
-    earn_source_note = "YouTube Studio Earn counters" if earn else "API proxy only (YouTube Studio Earn counters Unavailable via API)"
+    subs = ch_stats.get("subscribers")
+    if subs is None:
+        subs = earn.get("subscribers")
+    total_views = ch_stats.get("total_views", studio_snap.get("lifetime_views"))
+    engaged_vals = [row.get("engagedViews") for row in an_by_vid.values()]
+    engaged_28 = sum(engaged_vals) if engaged_vals and None not in engaged_vals else None
+    monetization = {
+        "qualified_shorts_views_90d": earn.get("qualified_shorts_views_90d"),
+        "valid_watch_hours_365d": earn.get("valid_watch_hours_365d"),
+        "recorded_utc": earn.get("recorded_utc"),
+        "remaining_subscribers": max(0, 1000 - int(subs)) if subs is not None else None,
+    }
+    conversions = {vid: subs_per_thousand(row) for vid, row in an_by_vid.items()}
 
     ready_queued = [q["id"] for q in queue_all if q["id"] not in set(uploaded_hist)]
     best = learn.get("best_performing") or {}
@@ -746,19 +800,19 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         "- **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)",
         "",
         "## 2. Channel Performance & Audience Mix",
-        f"- **Public Channel Views:** `{total_views:,}` | **Subscribers:** `{subs}` | **Est. Watch Hours:** `{watch_hrs}h`",
-        f"- **Engaged Views (Latest Window):** `{engaged_28}`",
-        f"- **US Share (28d Analytics v2):** `{geo.get('us_share_pct', 'N/A')}%` (`{geo.get('us_views', 0)} / {geo.get('total_country_views', 0)}` views)",
+        f"- **Public Channel Views:** `{_show(total_views)}` | **Subscribers:** `{_show(subs)}`",
+        f"- **Engaged Views (Latest Window):** `{_show(engaged_28)}`",
+        f"- **US Share (28d Analytics v2):** `{_show(geo.get('us_share_pct'), '%')}`",
         f"- **Channel Medians:** `{diag['channel_median_views']}` views | `{diag['channel_median_apv_pct']}%` APV",
         "",
         "## 3. Top vs Weakest Topics & Root-Cause Diagnosis",
         f"- **Best Performing:** `{best.get('title', 'Unavailable')}` (`{best.get('views', 0)}` views, `{best.get('apv_pct', 0)}%` APV)",
         f"- **Weakest (Sample >= 50 views):** `{weak.get('title', 'Unavailable')}` (`{weak.get('views', 0)}` views, `{weak.get('apv_pct', 0)}%` APV)",
         "",
-        "| Video ID | Views | Dur | APV % | Confidence | Diagnosis |",
-        "|---|---:|---:|---:|---|---|",
+        "| Video ID | Views | Dur | APV % | Subs / 1k views (API window) | Confidence | Diagnosis |",
+        "|---|---:|---:|---:|---:|---|---|",
         *[
-            f"| `{f['video_id']}` | `{f['views']}` | `{f['duration_sec']}s` | `{f['apv_pct']}%` | `{f['confidence']}` | {'; '.join(f['diagnoses'])} |"
+            f"| `{f['video_id']}` | `{f['views']}` | `{f['duration_sec']}s` | `{f['apv_pct']}%` | `{_show(conversions.get(f['video_id']))}` | `{f['confidence']}` | {'; '.join(f['diagnoses'])} |"
             for f in sorted(diag["findings"], key=lambda x: x["views"], reverse=True)[:12]
         ],
         "",
@@ -768,10 +822,10 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         f"- **10% New Concepts:** {learn['next_batch_allocation_pct']['new_concepts_10']}",
         f"- **Competitor Benchmarks Recorded:** `{len(comp.get('channels', []))}` channels (`public Data API v3 only; private retention unavailable`)",
         "",
-        f"## 5. 60-Day Monetization Progress ({earn_source_note}; No Guarantees)",
-        f"- **Tier 1 (500 subs / 3M Shorts OR 3,000 hrs) Remaining:** `{monetization['remaining_tier1_fan_funding']['subscribers']}` subs; `{monetization['remaining_tier1_fan_funding']['shorts_views_or_hours']}`",
-        f"- **Tier 2 Full Ads (1,000 subs / 10M Shorts OR 4,000 hrs) Remaining:** `{monetization['remaining_tier2_full_ads']['subscribers']}` subs; `{monetization['remaining_tier2_full_ads']['shorts_views']:,}` Shorts views",
-        f"- **Current Pace:** `{monetization['daily_pace']['actual_views_per_day']}` views/day vs `{monetization['daily_pace']['required_views_per_day_for_60d_tier2']:,}` views/day needed -> **`{monetization['daily_pace']['pace_assessment']}`**",
+        "## 5. YouTube Studio Earn (Never Estimated From Public API)",
+        f"- **Subscribers Remaining to 1,000:** `{_show(monetization['remaining_subscribers'])}` (Current: `{_show(subs)}`)",
+        f"- **Qualified Shorts Views (90d):** `{_show(monetization['qualified_shorts_views_90d'])}`",
+        f"- **Valid Public Watch Hours (365d):** `{_show(monetization['valid_watch_hours_365d'])}`",
         *ig_block,
         *cohort_block,
         *two_eval_block,
@@ -781,6 +835,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         "total_views": total_views,
         "subscribers": subs,
         "ready_queued": len(ready_queued),
+        "subs_per_1000_views": conversions,
         "stagnation": stagnation,
         "monetization": monetization,
         "learning_plan": learn,
@@ -795,11 +850,12 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
 
     if notify:
         send_telegram_alert(
-            f"📊 Daily Stick Nation Growth Report ($0)\n\n"
-            f"👀 Views: {total_views:,} | 👥 Subs: {subs}/1,000 | US: {geo.get('us_share_pct', 'N/A')}%\n"
-            f"🏆 Best: {best.get('title', 'N/A')[:42]}\n"
-            f"📦 Ready Queue: {len(ready_queued)} Shorts\n"
-            f"🎯 Pace: {monetization['daily_pace']['pace_assessment'].split(' — ')[0]}"
+            f"Stick Nation | Latest recorded stats\n"
+            f"Public views {_show(total_views)} | Subs {_show(subs)}/1,000 | US {_show(geo.get('us_share_pct'), '%')}\n"
+            f"Studio Earn | 90d Shorts {_show(monetization['qualified_shorts_views_90d'])} | "
+            f"365d hours {_show(monetization['valid_watch_hours_365d'])}\n"
+            f"Ready Queue {len(ready_queued)} | {two_eval['decision']}\n"
+            + _recap(vh, ah, datetime.datetime.now(datetime.timezone.utc))
         )
     return summary
 

@@ -2,10 +2,19 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 0,
-  "media_count": 2,
-  "total_likes": 0,
+  "media_count": 3,
+  "total_likes": 2,
   "total_comments": 1,
   "reels": [
+    {
+      "id": "18006498513041333",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-07T02:39:50+0000",
+      "permalink": "https://www.instagram.com/reel/DgoYFgDtaf3/",
+      "likes": 2,
+      "comments": 0,
+      "title_line": "Ever Feel Like You Fell Through Your Bed?"
+    },
     {
       "id": "17960604825289891",
       "media_product_type": "REELS",

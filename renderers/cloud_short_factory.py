@@ -53,10 +53,12 @@ _MODE_EXPRS = {"alert": "shock", "panic": "panic", "doc": "curious", "loop": "ne
 CLOUD_PROFILES: dict[str, dict] = {
     "knuckle_cracking": {
         "queue_id": "knuckle_cracking",
-        "title": "Bro Cracked His Knuckles Twice… 🤔🦴",
-        "description": "Most people think cracking all 10 knuckles snaps cartilage bones, yet X-rays caught your joint silently locking for 15 straight minutes right after each pop. Here is what bursts inside your finger capsule in 24 seconds. #shorts #science #stickman #anatomy",
+        "title": "What Happens When Knuckles Pop? 🦴🤔",
+        "description": "Most people think cracking all 10 knuckles snaps cartilage bones, yet X-rays and MRI studies caught joint fluid silently resisting another pop right after a gas cavity forms. Here is what bursts inside your finger capsule in 24 seconds. Source: PLOS ONE / Univ. Alberta #shorts #science #stickman #anatomy",
         "pinned_comment": "How long do YOUR knuckles take before they pop a second time — 15 minutes or longer? 👇",
-        "tags": ["cracking knuckles", "knuckle pop 15 minutes", "stickman animation", "shorts", "medical facts", "comedy"],
+        "tags": ["cracking knuckles", "knuckle pop science", "stickman animation", "shorts", "medical facts", "comedy"],
+        "source": "PLOS ONE / University of Alberta (Pull my finger joint cavitation MRI)",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "crack",
@@ -83,10 +85,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "hotel_kettle": {
         "queue_id": "hotel_kettle_danger",
-        "title": "Bro Drank Hotel Kettle Coffee… ☕💀",
-        "description": "Stopping before your hand pours water inside 1 cheap motel kettle might save your stomach, especially when room 204 coffee tastes slightly off. Watch what survives even boiling temperature inside that steel element. #shorts #stickman #travel #science",
+        "title": "Why Motel Kettles Hide Foul Scum ☕💀",
+        "description": "Stopping before your hand pours water inside a shared hotel kettle might save your stomach when boiled biofilm or stray fabrics coat the element. Watch why dumping and rinsing a first boil matters. Source: CDC / NSF travel hygiene guidance #shorts #stickman #travel #science",
         "pinned_comment": "Be honest: do you STILL brew coffee in hotel kettles without dumping the first boil? 😭👇",
         "tags": ["hotel kettle", "hotel room mistakes", "stickman animation", "shorts", "travel gross facts", "comedy"],
+        "source": "CDC / NSF Public Health & Hot-Water Sanitation Basics",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "steam",
@@ -111,10 +115,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "watermelon_seed": {
         "queue_id": "watermelon_seed_myth",
-        "title": "Bro Swallowed a Watermelon Seed… 🍉😳",
-        "description": "Every kid panics after swallowing 1 black watermelon seed at a summer picnic, waiting 7 days to see if green sprouts show up. Follow that tough dark seed down through stomach chemistry in 22 seconds. #shorts #stickman #science #mythbusters",
+        "title": "Swallowed a Watermelon Seed? 🍉😳",
+        "description": "Every kid panics after swallowing a black watermelon seed at a summer picnic, wondering if green sprouts grow inside. Without soil or sunlight, stomach acid cannot sprout anything and the tough coat passes intact. Source: USDA / Mayo Clinic #shorts #stickman #science #mythbusters",
         "pinned_comment": "Who else genuinely believed a whole watermelon grew in their stomach as a kid? 🍉👇",
         "tags": ["watermelon seed myth", "swallowed watermelon seed", "stickman comedy", "shorts", "science facts"],
+        "source": "USDA / Mayo Clinic Digestive Physiology",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "seed",
@@ -167,10 +173,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "nosebleed_tilt": {
         "queue_id": "nosebleed_tilt_mistake",
-        "title": "Bro Tilted Back With a Nosebleed… 🩸😬",
-        "description": "Tipping your chin skyward keeps blood off your hoodie for 10 seconds, while gravity sends something far worse straight into your airway and stomach. Learn the real 10-minute forward pinch fix. #shorts #stickman #medical #firstaid",
+        "title": "Tilting Back Worsens Nosebleeds 🩸😬",
+        "description": "Tipping your chin skyward keeps blood off your hoodie for seconds, while gravity sends blood backward down your throat toward your stomach. Lean slightly forward and pinch the soft lower nose instead. Source: Mayo Clinic / AAFP First Aid #shorts #stickman #medical #firstaid",
         "pinned_comment": "Be honest: were you told to tilt BACK or lean FORWARD as a kid? 😬👇",
         "tags": ["nosebleed tilt back", "first aid myth", "stickman animation", "shorts", "health", "comedy"],
+        "source": "Mayo Clinic / AAFP First Aid (Nosebleeds)",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "chill",
@@ -223,10 +231,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "grease_fire": {
         "queue_id": "grease_fire_volcano",
-        "title": "Bro Poured Water on 400F Oil… 🔥💀",
-        "description": "Pouring 1 plastic cup of tap water onto flaming 400F cooking oil never puts out a kitchen pan fire—trapped droplets flash 1,700 times bigger into an explosive oil cloud in under a second. #shorts #stickman #safety #physics",
+        "title": "400F Pan Fire + Water = Volcano 🔥💀",
+        "description": "Pouring cold tap water onto flaming 400F cooking oil never puts out a kitchen pan fire—denser water sinks beneath hot oil, flashes rapidly into steam, and sprays an explosive burning oil cloud. Slide a flat metal lid over it instead. Source: NFPA #shorts #stickman #safety #physics",
         "pinned_comment": "Honest question: would your first instinct on a stove fire be water, salt, or a metal lid? 👇",
         "tags": ["grease fire water", "kitchen physics", "stickman animation", "shorts", "fire safety"],
+        "source": "NFPA (National Fire Protection Association) Cooking Fire Safety",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "fire",
@@ -251,10 +261,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "reaper_water": {
         "queue_id": "reaper_water_burn",
-        "title": "Bro Chugged Ice Water After Reaper… 🌶️💀",
-        "description": "Chugging cold water after biting a Carolina Reaper cools your lips for half a second while oily capsaicin laughs and spreads across double the pain nerves down your throat. #shorts #stickman #science #food",
+        "title": "Why Water Burns Worse After Spicy 🌶️💀",
+        "description": "Chugging cold water after biting a hot pepper cools your lips briefly while oily capsaicin stays insoluble in water and spreads across more TRPV1 pain receptors down your tongue. Dairy fats like milk wash it away better. Source: ACS Chemical Biology #shorts #stickman #science #food",
         "pinned_comment": "What is the hottest pepper or dish you ever tried, and what actually saved your tongue? 🌶️👇",
         "tags": ["carolina reaper water", "spicy oil science", "stickman animation", "shorts", "biology"],
+        "source": "ACS / American Chemical Society (Capsaicin & Polarity)",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "fire",
@@ -279,10 +291,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "superglue_shirt": {
         "queue_id": "superglue_cotton_fire",
-        "title": "Bro Dripped Super Glue on Cotton… 🔥👕",
-        "description": "Spilling 1 liquid drop of super glue onto pure cotton jeans or t-shirts triggers an exothermic shock wave past 200F in 3 seconds, turning harmless craft glue into a skin burn. #shorts #stickman #chemistry #safety",
+        "title": "Super Glue + Cotton = Instant Fire 🔥👕",
+        "description": "Spilling liquid cyanoacrylate glue onto natural cellulose cotton fibers triggers a rapid exothermic polymerization reaction hot enough to scorch fabric and burn skin in seconds. Wipe safely with acetone later, never tissue paper. Source: NIST / CPSC #shorts #stickman #chemistry #safety",
         "pinned_comment": "Wait—have you ever felt super glue suddenly get scalding hot on fabric or tissue? 😳👇",
         "tags": ["super glue cotton fire", "exothermic reaction", "stickman animation", "shorts", "chemistry"],
+        "source": "NIST / CPSC Cyanoacrylate & Cellulose Reaction Safety",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "toxic",
@@ -363,10 +377,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "hold_breath_passout": {
         "queue_id": "hold_breath_brain_glitch",
-        "title": "Bro Held His Breath Too Long… 🫁💀",
-        "description": "Trying to hold your breath permanently triggers an automatic brain override well before oxygen runs out, because rising carbon dioxide acid triggers panic alarms that shut down voluntary control and force an instant gasp. #shorts #biology #stickman #science",
+        "title": "Holding Your Breath Triggers Panic 🫁💀",
+        "description": "Holding your breath triggers a powerful brainstem alarm well before oxygen runs dry, because rising carbon dioxide acidifies your blood and forces breathing control back over willpower. Source: NIH Respiratory Physiology #shorts #biology #stickman #science",
         "pinned_comment": "How many seconds did you reach last time you tried holding your breath underwater? 🫁👇",
         "tags": ["hold breath pass out", "brain override", "stickman animation", "shorts", "science"],
+        "source": "NIH / StatPearls Hypercapnic Ventilatory Response",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "xray",
@@ -391,10 +407,12 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "foil_microwave": {
         "queue_id": "foil_microwave_plasma",
-        "title": "Bro Put Foil in a Microwave… ⚡💥",
-        "description": "Leaving sharp crumpled aluminum foil inside a running microwave for five seconds pushes loose electrons straight toward razor-thin tips until surrounding kitchen air breaks down into glowing purple plasma sparks. #shorts #physics #stickman #science",
+        "title": "Aluminum Foil Inside a Microwave ⚡💥",
+        "description": "Leaving crumpled aluminum foil inside a running microwave concentrates electric fields onto thin jagged foil edges until surrounding air ionizes into bright plasma sparks. Keep bare foil out of microwave ovens. Source: USDA FSIS Microwave Foil Guidance #shorts #physics #stickman #science",
         "pinned_comment": "Be honest: have you ever accidentally forgotten a foil wrapper inside a microwave? ⚡👇",
         "tags": ["foil in microwave", "microwave plasma", "stickman animation", "shorts", "physics"],
+        "source": "USDA FSIS / NIST Microwave Arcing & Foil Safety",
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
         "fx": "microwave",
@@ -420,7 +438,7 @@ CLOUD_PROFILES: dict[str, dict] = {
     "brain_freeze_slush": {
         "queue_id": "brain_freeze_slush_test",
         "title": "He Chugged Ice Water Too Fast… 🥤🥶",
-        "description": "Chugging freezing water triggers sharp forehead pain not because your brain freezes, but because hitting your mouth roof blows nearby head arteries wide open in seconds. Explained in plain American English with zero filler. Source: https://www.hopkinsmedicine.org/health/conditions-and-diseases/headache/ice-cream-headaches #shorts #science #stickman",
+        "description": "Chugging freezing water triggers sharp forehead pain not because your brain freezes, but because chilling the roof of your mouth constricts blood vessels and sets off rapid rebound widening along pain fibers of the trigeminal nerve. Source: https://www.hopkinsmedicine.org/health/conditions-and-diseases/headache/ice-cream-headaches #shorts #science #stickman",
         "pinned_comment": "Wait—does pressing your warm thumb against the roof of your mouth actually stop your brain freeze? 🥶👇",
         "tags": ["brain freeze explained", "ice water headache", "stickman science", "shorts", "physics"],
         "bgHex": "#090D16",
@@ -479,8 +497,8 @@ CLOUD_PROFILES: dict[str, dict] = {
     },
     "airplane_ear_pop": {
         "queue_id": "airplane_ear_pop_test",
-        "title": "Airplanes Make Ears Pop Instantly ✈️👂",
-        "description": "Painful ear pressure during plane descent happens because thicker cabin air shoves your sealed eardrum inward like a tight balloon until a quick swallow pops your throat vent open. Source: https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/ear_sinus.pdf #shorts #physics #stickman",
+        "title": "Ears Pop on Airplane Descent? ✈️👂",
+        "description": "Ear pain during airplane descent happens when increasing outside cabin pressure pushes your sealed eardrum inward until swallowing or yawning opens your Eustachian tube to equalize air. Source: https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/ear_sinus.pdf #shorts #physics #stickman",
         "pinned_comment": "Team chew gum, team yawn, or team pinch-and-blow on landing — which one works best for you? ✈️👇",
         "tags": ["why ears pop on airplanes", "airplane ear pressure", "stickman physics", "shorts", "science"],
         "bgHex": "#090D16",
@@ -801,12 +819,19 @@ def build_dynamic_profile_from_idea(idea: dict, use_free_llm: bool = False) -> t
 
     meta = build_metadata_candidates(raw_title, f"Watch what really happens with {core.lower()}. Explained simply using {src} findings in 20 seconds.", pillar=cat)
     stop_tail = {"a", "an", "the", "can", "to", "in", "on", "of", "for", "with", "and", "or", "at", "by", "as", "is"}
-    hook_title = meta["selected_title"].rstrip(" .,-")
-    if len(hook_title) > 42:
-        words_cut = hook_title[:41].rsplit(" ", 1)[0].split()
-        while len(words_cut) > 3 and words_cut[-1].lower().strip(".,!?") in stop_tail:
-            words_cut.pop()
-        hook_title = " ".join(words_cut).rstrip(" .,-") + "…"
+
+    def _clip_words(text: str, limit: int) -> str:
+        text = " ".join(text.split()).rstrip(" .,-?!")
+        if len(text) <= limit:
+            return text
+        parts = text[:limit].rsplit(" ", 1)[0].split()
+        while len(parts) > 2 and parts[-1].lower().strip(".,!?") in stop_tail:
+            parts.pop()
+        return " ".join(parts).rstrip(" .,-?!") or text[:limit].rstrip()
+
+    hook_title = _clip_words(meta["selected_title"], 41)
+    if len(hook_title) < len(meta["selected_title"]):
+        hook_title = f"{hook_title}…"
     if len(hook_title) <= 41:
         hook_title = f"{hook_title} 🤯"
     fx, hook_sfx = _infer_physics_fx(raw_title, cat)
@@ -817,8 +842,8 @@ def build_dynamic_profile_from_idea(idea: dict, use_free_llm: bool = False) -> t
     custom_lines = [
         ("NARRATOR", f"\"{q_title} Wait—how is this happening right in front of me?!\"", "1", "alert", 0.05, "0:02 SHOCK"),
         ("NARRATOR", f"At first '{topic_words}' sounds completely fake, yet {src} proved how fast physics triggers this.", "2", "doc", 0.05, src[:18].upper()),
-        ("NARRATOR", f"Once the hidden mechanics behind {cat.lower()} lock in, the chain reaction spikes hard right before...", "3", "panic", 0.06, "CHAIN PEAK"),
-        ("NARRATOR", "...that exact split-second reaction plays out all over again when...", "4", "loop", 0.00, "LOOP CUT"),
+        ("NARRATOR", f"Once the physical cause behind {cat.lower()} locks in, the shift hits hard right before...", "3", "panic", 0.06, "KEY CAUSE"),
+        ("NARRATOR", "...that exact split-second effect plays out all over again when...", "4", "loop", 0.00, "LOOP CUT"),
     ]
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if use_free_llm and tok:
@@ -836,14 +861,15 @@ def build_dynamic_profile_from_idea(idea: dict, use_free_llm: bool = False) -> t
             print(f"[INFO] Dynamic research script using deterministic template for {slug}: {exc}")
 
     desc = (
-        f"Most viewers misread {core.lower()}, yet {src} documented how a fast chain reaction flips the outcome in seconds. "
+        f"Most viewers underestimate {core.lower()}, yet {src} documented how everyday physics drives this surprising result. "
         f"Watch the step-by-step stickman breakdown with zero filler. #shorts #stickman #science #{re.sub(r'[^a-z0-9]', '', cat.lower()) or 'physics'}"
     )
+    comment_topic = _clip_words(core, 42)
     return slug, {
         "queue_id": slug,
         "title": hook_title,
         "description": desc,
-        "pinned_comment": f"Did you expect that outcome for {core[:42]}? Yes or No 👇",
+        "pinned_comment": f"Did you expect that outcome for {comment_topic}? Yes or No 👇",
         "tags": list(meta.get("tags") or [cat.lower(), "stickman animation", "science facts", "shorts"]),
         "bgHex": "#090D16",
         "accentHex": "#FFD60A",
@@ -852,13 +878,15 @@ def build_dynamic_profile_from_idea(idea: dict, use_free_llm: bool = False) -> t
         "hook_sfx": hook_sfx,
         "voice_rate": "+8%",
         "synthetic": False,
+        "source": src,
+        "asset_rights": "100% original Stick Nation B&W Remotion SVG + procedural SFX + local EdgeTTS ($0)",
         "topBadge": "REAL SCIENCE",
         "thumbHeadline": f"{cat.split('&')[0].strip().upper()[:10]}!",
         "custom_lines": custom_lines,
         "custom_scenes": [
             ("reach", "hook_punch", None, fx, "TESTED LIVE"),
             ("look_up", "zoom", None, fx, src[:18].upper()),
-            ("charge", "shake", None, fx, "CHAIN PEAK"),
+            ("charge", "shake", None, fx, "KEY CAUSE"),
             ("walk", "push", None, fx, ""),
         ],
         "_research_source": idea.get("sources"),
