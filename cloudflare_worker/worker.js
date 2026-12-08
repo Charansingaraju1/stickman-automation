@@ -251,7 +251,7 @@ function renderCrew() {
           '<div class="acard-top"><span class="aname">' + a.name + '</span><span class="abadge">' + a.badge + '</span></div>' +
           '<div class="asummary">' + a.summary + '</div>' +
         '</div>' +
-        '<button class="vbtn ' + (open ? 'open' : '') + '" onclick="toggleAgent(\'' + a.id + '\')">' + (open ? 'Hide Details' : 'View') + '</button>' +
+        '<button class="vbtn ' + (open ? 'open' : '') + '" data-agent="' + a.id + '" onclick="toggleAgent(this.dataset.agent)">' + (open ? 'Hide Details' : 'View') + '</button>' +
       '</div>';
     }).join('');
 
@@ -303,29 +303,34 @@ function renderTable() {
 }
 
 async function loadLive() {
-  const res = await fetch('/?check=live');
-  const d = await res.json();
-  STATE.yt = d.yt || {};
-  STATE.gh = d.gh || {};
-  STATE.agents = buildAgents(d);
+  try {
+    const res = await fetch('/?check=live');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    STATE.yt = d.yt || {};
+    STATE.gh = d.gh || {};
+    STATE.agents = buildAgents(d);
 
-  renderMonetization(STATE.yt);
+    renderMonetization(STATE.yt);
 
-  const qCnt = (STATE.gh.readyOnDeck || []).length;
-  const pubCnt = (STATE.gh.uploaded || []).length;
-  const lastRun = STATE.gh.lastRun ? (STATE.gh.lastRun.conclusion || STATE.gh.lastRun.status).toUpperCase() : 'IDLE';
-  const topV = STATE.yt.topShort ? STATE.yt.topShort.viewsText : '—';
+    const qCnt = (STATE.gh.readyOnDeck || []).length;
+    const pubCnt = (STATE.gh.uploaded || []).length;
+    const lastRun = STATE.gh.lastRun ? (STATE.gh.lastRun.conclusion || STATE.gh.lastRun.status).toUpperCase() : 'IDLE';
+    const topV = STATE.yt.topShort ? STATE.yt.topShort.viewsText : '—';
 
-  document.getElementById('kpis').innerHTML = [
-    ['YouTube Subscribers', STATE.yt.subscribers || '—', (STATE.yt.videoCount || '—') + ' total'],
-    ['YouTube Total Views', STATE.yt.channelTotalViews || '—', 'Shorts sum: ' + Number(STATE.yt.sumShortsViews || 0).toLocaleString()],
-    ['Top Outlier Short', topV, STATE.yt.topShort ? STATE.yt.topShort.title : 'N/A'],
-    ['Upload Pipeline', pubCnt + ' Published', qCnt + ' queued • ' + lastRun]
-  ].map(([l,v,h]) => '<div class="kpi"><div class="lbl">' + l + '</div><div class="val">' + v + '</div><div class="hint">' + h + '</div></div>').join('');
+    document.getElementById('kpis').innerHTML = [
+      ['YouTube Subscribers', STATE.yt.subscribers || '—', (STATE.yt.videoCount || '—') + ' total'],
+      ['YouTube Total Views', STATE.yt.channelTotalViews || '—', 'Shorts sum: ' + Number(STATE.yt.sumShortsViews || 0).toLocaleString()],
+      ['Top Outlier Short', topV, STATE.yt.topShort ? STATE.yt.topShort.title : 'N/A'],
+      ['Upload Pipeline', pubCnt + ' Published', qCnt + ' queued • ' + lastRun]
+    ].map(([l,v,h]) => '<div class="kpi"><div class="lbl">' + l + '</div><div class="val">' + v + '</div><div class="hint">' + h + '</div></div>').join('');
 
-  renderCrew();
-  renderTable();
-  document.getElementById('updated').textContent = 'Synced live at ' + new Date().toLocaleTimeString() + ' • @StickNationDaily';
+    renderCrew();
+    renderTable();
+    document.getElementById('updated').textContent = 'Synced live at ' + new Date().toLocaleTimeString() + ' • @StickNationDaily';
+  } catch (err) {
+    document.getElementById('updated').textContent = 'Sync warning: ' + (err && err.message ? err.message : 'fetch error');
+  }
 }
 
 loadLive();
@@ -357,6 +362,10 @@ function parseViewNum(text) {
   return Math.round(n);
 }
 
+function safeFetch(url, opts = {}) {
+  return fetch(url, opts).catch(() => ({ ok: false, status: 0, text: async () => "", json: async () => null }));
+}
+
 async function fetchYouTubeLive() {
   const headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -365,11 +374,14 @@ async function fetchYouTubeLive() {
   };
 
   const [aboutRes, shortsRes] = await Promise.all([
-    fetch(`https://www.youtube.com/${YT_HANDLE}/about`, { headers }),
-    fetch(`https://www.youtube.com/${YT_HANDLE}/shorts`, { headers })
+    safeFetch(`https://www.youtube.com/${YT_HANDLE}/about`, { headers }),
+    safeFetch(`https://www.youtube.com/${YT_HANDLE}/shorts`, { headers })
   ]);
 
-  const [aboutHtml, shortsHtml] = await Promise.all([aboutRes.text(), shortsRes.text()]);
+  const [aboutHtml, shortsHtml] = await Promise.all([
+    aboutRes.ok ? aboutRes.text() : "",
+    shortsRes.ok ? shortsRes.text() : ""
+  ]);
 
   const subMatch = aboutHtml.match(/"subscriberCountText"\s*:\s*[^}]*"([^"]*subscriber[^"]*)"/i);
   const viewsMatch = aboutHtml.match(/"viewCountText"\s*:\s*"([^"]*view[^"]*)"/i);
@@ -420,12 +432,12 @@ async function fetchGitHubQueue(env) {
   }
   const rawBust = Date.now();
   const [histRes, queueRes, pyRes, igRes, runsRes, commitsRes] = await Promise.all([
-    fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/uploaded_history.json?t=${rawBust}`),
-    fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/cloud_queue.json?t=${rawBust}`),
-    fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/upload_to_youtube.py?t=${rawBust}`),
-    fetch(`https://raw.githubusercontent.com/${GH_REPO}/main/memory/IG_ANALYTICS.json?t=${rawBust}`),
-    fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=8`, { headers: ghHeaders }),
-    fetch(`https://api.github.com/repos/${GH_REPO}/commits?per_page=8`, { headers: ghHeaders })
+    safeFetch(`https://raw.githubusercontent.com/${GH_REPO}/main/uploaded_history.json?t=${rawBust}`),
+    safeFetch(`https://raw.githubusercontent.com/${GH_REPO}/main/cloud_queue.json?t=${rawBust}`),
+    safeFetch(`https://raw.githubusercontent.com/${GH_REPO}/main/upload_to_youtube.py?t=${rawBust}`),
+    safeFetch(`https://raw.githubusercontent.com/${GH_REPO}/main/memory/IG_ANALYTICS.json?t=${rawBust}`),
+    safeFetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=8`, { headers: ghHeaders }),
+    safeFetch(`https://api.github.com/repos/${GH_REPO}/commits?per_page=8`, { headers: ghHeaders })
   ]);
 
   const uploaded = histRes.ok ? await histRes.json() : [];
@@ -524,7 +536,10 @@ export default {
     if (request.method !== "POST") {
       const url = new URL(request.url);
       if (url.searchParams.get("check") === "live") {
-        const [yt, gh] = await Promise.all([fetchYouTubeLive(), fetchGitHubQueue(env)]);
+        const [yt, gh] = await Promise.all([
+          fetchYouTubeLive().catch(() => ({ subscribers: "Unavailable", subscriberCount: 0, channelTotalViews: "Unavailable", channelTotalViewsCount: 0, sumShortsViews: 0, videoCount: "0 videos", shorts: [], topShort: null })),
+          fetchGitHubQueue(env).catch(() => ({ uploaded: [], readyOnDeck: [], pendingRender: [], lastRun: null, runs: [], commits: [], ig: null }))
+        ]);
         return new Response(JSON.stringify({ yt, gh }, null, 2), {
           status: 200,
           headers: { "Content-Type": "application/json" }

@@ -359,6 +359,9 @@ class StudioEngineTests(unittest.TestCase):
             "if (m.parseViewNum('1.2K views') !== 1200) process.exit(2);"
             "const r = await m.dispatchWorkflow({}, 'daily_shorts.yml', 'Upload');"
             "if (!r.includes('GH_TOKEN') || !r.includes('01:00')) process.exit(3);"
+            "const sm = m.buildWebDashboardHtml().match(/<script>([\\s\\S]*?)<\\/script>/);"
+            "if (!sm) process.exit(4);"
+            "new Function(sm[1]);"
         )
         proc = subprocess.run(
             ["node", "--input-type=module", "-e", js_check, str(worker_js)],
