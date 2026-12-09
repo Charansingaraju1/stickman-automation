@@ -646,34 +646,37 @@ def _record_slot2_publish(queue_id: str, video_id: str | None) -> None:
 
 def _verify_queue_item_ready(item, uploaded, check_qc_report=True):
     """Run compliance, science/rights/synthetic metadata check, and independent QC gate before upload."""
-    from agents.studio_engine import score_video_qc
+    from agents.studio_engine import inspect_video_qc
 
     target_file = find_video_file(item["filenames"])
-    if not target_file:
-        return None, None, f"Video file missing: {item['filenames']}"
+    if not target_file or item.get("requires_rerender"):
+        return None, None, "Missing or superseded master."
+    if item.get("regular_slot_date"):
+        today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        if item["regular_slot_date"] != today:
+            return None, None, "Reserved for its dated regular slot."
     validate_ypp_compliance(item, uploaded)
-    desc_low = str(item.get("description") or "").lower()
-    has_source = bool(item.get("source") or "source:" in desc_low or "http" in desc_low)
-    if item.get("experiment_cohort") and (not has_source or not item.get("asset_rights")):
-        return None, None, f"Missing verified science source or asset rights for cohort item '{item['id']}'"
-    qc_rep_path = pathlib.Path(BASE_DIR) / "reports" / "qc" / f"{pathlib.Path(target_file).stem}.json"
-    if check_qc_report and qc_rep_path.exists():
-        try:
-            saved_qc = json.loads(qc_rep_path.read_text(encoding="utf-8"))
-            if saved_qc.get("approved") is False:
-                return None, None, f"Saved QC report rejected {pathlib.Path(target_file).name}"
-        except Exception:
-            pass
-    qc_res = score_video_qc(
-        pathlib.Path(target_file),
-        has_sources=True,
-        has_subtitles=True,
-        save_report=True,
-        reviewer_id="independent_critic",
-    )
-    if not qc_res.get("approved"):
-        return None, None, f"Independent QC Block [{item['id']}]: {qc_res.get('auto_reject_reasons') or qc_res.get('total_score')}"
-    return target_file, qc_res["technical_probe"], None
+    review = item.get("review") or {}
+    reviewer = str(review.get("reviewer") or "").strip().casefold()
+    producer = str(review.get("producer") or "").strip().casefold()
+    score = review.get("qc_score")
+    if (not producer or reviewer in {"", producer, "self", "producer", "same_model", "independent_critic"}
+            or type(score) is not int or not 85 <= score <= 100
+            or any(review.get(k) is not True for k in (
+                "approved", "sources_verified", "captions_verified", "rights_verified", "disclosure_verified"))
+            or not item.get("asset_rights") or not item.get("source")
+            or type(item.get("contains_synthetic_media")) is not bool):
+        return None, None, "Independent approval and source, rights, caption and disclosure checks required."
+    if review.get("sha256") != _file_sha256(target_file):
+        return None, None, "Master differs from the independently reviewed file."
+    saved = pathlib.Path(BASE_DIR) / "reports" / "qc" / f"{pathlib.Path(target_file).stem}.json"
+    if check_qc_report and saved.exists():
+        if json.loads(saved.read_text(encoding="utf-8")).get("approved") is not True:
+            return None, None, "Saved technical review rejected this master."
+    qc = inspect_video_qc(pathlib.Path(target_file))
+    if not qc["passed"]:
+        return None, None, "Technical QC failed."
+    return target_file, qc, None
 
 
 def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
@@ -698,6 +701,8 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
 
     queue_items = load_viral_queue()
     for item in queue_items:
+        if slot != 1 and item.get("regular_slot_date"):
+            continue
         if item["id"] in uploaded:
             continue
         prev = ledger.get(item["id"]) or {}

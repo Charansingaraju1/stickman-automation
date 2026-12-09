@@ -148,9 +148,13 @@ def upload_next_reel(dry_run: bool = False) -> dict | None:
             continue
 
         try:
-            _, _, skip_reason = _verify_queue_item_ready(item, posted)
+            reviewed_path, _, skip_reason = _verify_queue_item_ready(item, posted)
             if skip_reason:
                 raise RuntimeError(skip_reason)
+            if pathlib.Path(reviewed_path).resolve() != local_mp4.resolve() or item["review"]["sha256"] != file_sha:
+                raise RuntimeError("Instagram master differs from the reviewed file.")
+            if item.get("requires_native_ig_label"):
+                raise RuntimeError("Use Antigravity manual Instagram review to apply the native AI label.")
         except Exception as exc:
             print(f"[IG_SKIP_REVIEW] Skipping '{item['id']}' (fallback to next eligible): {exc}")
             continue
