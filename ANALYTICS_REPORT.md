@@ -1,13 +1,13 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-10T17:18:27.851620+00:00
+- **Generated (UTC):** 2026-12-10T17:29:21.928938+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
-- **Published Queue IDs Recorded:** `15`
-- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `14` (`stand_up_dizzy_test, airplane_ear_pop_test, static_shock_doorknob_test, salt_ice_freeze_test, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking`)
-- **Upload Stagnation Check:** `LOW` (16.3h since last upload; Upload cadence and title variety within healthy targets.)
+- **Published Queue IDs Recorded:** `16`
+- **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `13` (`airplane_ear_pop_test, static_shock_doorknob_test, salt_ice_freeze_test, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano`)
+- **Upload Stagnation Check:** `LOW` (16.5h since last upload; Upload cadence and title variety within healthy targets.)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix
@@ -53,9 +53,9 @@
 
 | Queue Slot | YT Status & Link | IG Status & Link | Age | Views | Stayed % | APV % | Subs | US Share % |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| `us_sleep_start_hypnic_jerk_trial` | [Ezo2Xt80Aws](https://youtube.com/shorts/Ezo2Xt80Aws) | [Reel](https://www.instagram.com/reel/DgoYFgDtaf3/) | 86.8h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `brain_freeze_slush_test` | [9FWbJkjJtHI](https://youtube.com/shorts/9FWbJkjJtHI) | Queued (`Unavailable`) | 16.3h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `stand_up_dizzy_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `us_sleep_start_hypnic_jerk_trial` | [Ezo2Xt80Aws](https://youtube.com/shorts/Ezo2Xt80Aws) | [Reel](https://www.instagram.com/reel/DgoYFgDtaf3/) | 87.0h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `brain_freeze_slush_test` | [9FWbJkjJtHI](https://youtube.com/shorts/9FWbJkjJtHI) | Queued (`Unavailable`) | 16.5h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `stand_up_dizzy_test` | [D4gWxFWsdXk](https://youtube.com/shorts/D4gWxFWsdXk) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `airplane_ear_pop_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `static_shock_doorknob_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `salt_ice_freeze_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |

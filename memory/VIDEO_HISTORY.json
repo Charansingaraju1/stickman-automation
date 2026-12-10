@@ -296,7 +296,7 @@
   "last_synced_utc": "2026-12-10T17:18:25.138295+00:00",
   "daily_quota": {
     "date": "2026-12-10",
-    "used": 1650
+    "used": 3300
   },
   "uploads_ledger": {
     "bleach_vinegar_gas": {
@@ -329,6 +329,15 @@
       "slot": 1,
       "publish_at": "2026-12-10T01:00:00Z",
       "updated_utc": "2026-12-09T18:44:58.300821+00:00"
+    },
+    "stand_up_dizzy_test": {
+      "state": "published",
+      "file_sha256": "2f46fbafa6f646f7d7bac646d19b6a3ecdab5113a5fff94f9ab387c12798e22e",
+      "title": "Stood Up Fast And Saw Stars? \ud83d\ude35\ud83e\ude78",
+      "video_id": "D4gWxFWsdXk",
+      "slot": 1,
+      "publish_at": "2026-12-11T01:00:00Z",
+      "updated_utc": "2026-12-10T17:28:35.289132+00:00"
     }
   },
   "replied_comment_ids": [
