@@ -757,6 +757,25 @@ class StudioEngineTests(unittest.TestCase):
             self.assertIn("https://www.googleapis.com/auth/yt-analytics.readonly", missing)
             mbuild.assert_called_once()
 
+    def test_refresh_auth_token_requests_offline_consent_and_checks_all_scopes(self):
+        import upload_to_youtube as yt_up
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cs_path = pathlib.Path(tmp) / "client_secret.json"
+            tk_path = pathlib.Path(tmp) / "token.json"
+            cs_path.write_text("{}", encoding="utf-8")
+            partial_creds = mock.MagicMock(scopes=["https://www.googleapis.com/auth/youtube.upload"])
+            partial_creds.to_json.return_value = json.dumps({"scopes": ["https://www.googleapis.com/auth/youtube.upload"]})
+            full_creds = mock.MagicMock(scopes=yt_up.SCOPES)
+            full_creds.to_json.return_value = json.dumps({"scopes": yt_up.SCOPES})
+
+            mock_flow = mock.MagicMock()
+            mock_flow.run_local_server.side_effect = [partial_creds, full_creds]
+            with mock.patch.object(yt_up, "CLIENT_SECRETS_FILE", str(cs_path)), mock.patch.object(yt_up, "TOKEN_FILE", str(tk_path)), mock.patch("google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file", return_value=mock_flow):
+                self.assertFalse(yt_up.refresh_auth_token())
+                self.assertTrue(yt_up.refresh_auth_token())
+            mock_flow.run_local_server.assert_called_with(port=0, access_type="offline", prompt="consent")
+
 
 if __name__ == "__main__":
     unittest.main()

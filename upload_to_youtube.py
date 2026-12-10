@@ -66,7 +66,7 @@ def get_authenticated_service():
                 CLIENT_SECRETS_FILE,
                 SCOPES,
             )
-            creds = flow.run_local_server(port=0)
+            creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
             with open(TOKEN_FILE, "w") as token:
                 token.write(creds.to_json())
         else:
@@ -854,12 +854,19 @@ def refresh_auth_token():
             f"Missing {CLIENT_SECRETS_FILE}. Download OAuth Desktop JSON from Google Cloud Console first."
         )
     flow = InstalledAppFlow.from_client_secrets_file(CLIENT_SECRETS_FILE, SCOPES)
-    creds = flow.run_local_server(port=0)
+    creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
     token_json = creds.to_json()
     with open(TOKEN_FILE, "w", encoding="utf-8") as f:
         f.write(token_json)
-    print("\nSUCCESS: Saved token.json locally with upload, force-ssl, readonly, and yt-analytics.readonly scopes.")
+    granted = set(creds.scopes or json.loads(token_json).get("scopes") or [])
+    missing = [s for s in SCOPES if s not in granted]
+    if missing:
+        print(f"\nWARN: Saved token.json is MISSING required scopes: {missing}")
+        print("Re-run `--auth` and check EVERY YouTube & Analytics permission box on the Google consent screen.")
+        return False
+    print("\nSUCCESS: Saved token.json locally with all 4 scopes (upload, force-ssl, readonly, yt-analytics.readonly).")
     print("Copy token.json contents manually into GitHub Repo Secret -> YOUTUBE_TOKEN_JSON (never print tokens to logs).")
+    return True
 
 
 if __name__ == "__main__":
@@ -868,7 +875,8 @@ if __name__ == "__main__":
     if "--status" in sys.argv:
         print_queue_status()
     elif "--auth" in sys.argv or "--setup-auth" in sys.argv:
-        refresh_auth_token()
+        if not refresh_auth_token():
+            sys.exit(2)
     elif "--reply-comments" in sys.argv:
         print(json.dumps(reply_to_recent_comments(dry_run="--dry-run" in sys.argv), indent=2))
     elif "--dry-run" in sys.argv:
