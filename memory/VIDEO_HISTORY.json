@@ -98,14 +98,36 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "9FWbJkjJtHI",
+      "title": "He Chugged Ice Water Too Fast\u2026 \ud83e\udd64\ud83e\udd76",
+      "published_at": "2026-12-10T01:00:12Z",
+      "duration_sec": 21,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 565,
+      "likes_v3": 5,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "Ezo2Xt80Aws",
+      "title": "Ever Feel Like You Fell Through Your Bed?",
+      "published_at": "2026-12-07T02:30:43Z",
+      "duration_sec": 28,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 152,
+      "likes_v3": 0,
+      "comments_v3": 1
+    },
+    {
       "video_id": "55rnm-NRT50",
       "title": "Bro Jumped in a Falling Elevator\u2026 \ud83d\uded7\ud83d\udc80",
-      "published_at": "2026-12-05T08:42:40Z",
+      "published_at": "2026-12-06T01:00:21Z",
       "duration_sec": 18,
-      "privacy_status": "private",
+      "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 0,
-      "likes_v3": 0,
+      "views_v3": 1232,
+      "likes_v3": 11,
       "comments_v3": 0
     },
     {
@@ -115,8 +137,8 @@
       "duration_sec": 18,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 511,
-      "likes_v3": 6,
+      "views_v3": 1086,
+      "likes_v3": 10,
       "comments_v3": 1
     },
     {
@@ -148,13 +170,13 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 10,
+      "views_v3": 13,
       "likes_v3": 1,
       "comments_v3": 1
     },
     {
       "video_id": "P02Qlwz36F0",
-      "title": "Why You Should NEVER Eat Bread for a Fish Bone \ud83e\uddb4\ud83d\ude31 #shorts",
+      "title": "Bro Didn't Know You Should NEVER Eat Bread #shorts",
       "published_at": "2026-11-27T02:19:15Z",
       "duration_sec": 30,
       "privacy_status": "public",
@@ -170,7 +192,7 @@
       "duration_sec": 31,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 168,
+      "views_v3": 169,
       "likes_v3": 5,
       "comments_v3": 1
     },
@@ -181,7 +203,7 @@
       "duration_sec": 27,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 118,
+      "views_v3": 121,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -192,7 +214,7 @@
       "duration_sec": 28,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 57,
+      "views_v3": 58,
       "likes_v3": 2,
       "comments_v3": 0
     },
@@ -214,7 +236,7 @@
       "duration_sec": 58,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 70,
+      "views_v3": 71,
       "likes_v3": 2,
       "comments_v3": 0
     },
@@ -268,13 +290,13 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 3261,
-    "video_count": 14
+    "total_views": 5827,
+    "video_count": 17
   },
-  "last_synced_utc": "2026-12-05T11:04:08.159806+00:00",
+  "last_synced_utc": "2026-12-10T17:18:25.138295+00:00",
   "daily_quota": {
-    "date": "2026-12-07",
-    "used": 1700
+    "date": "2026-12-10",
+    "used": 1650
   },
   "uploads_ledger": {
     "bleach_vinegar_gas": {
@@ -298,6 +320,15 @@
       "video_id": "Ezo2Xt80Aws",
       "slot": 1,
       "updated_utc": "2026-12-07T02:30:16.439850+00:00"
+    },
+    "brain_freeze_slush_test": {
+      "state": "published",
+      "file_sha256": "f6d838c82c316ab1550ab3b6465881fabb09403425b45877382d864d66aca481",
+      "title": "He Chugged Ice Water Too Fast\u2026 \ud83e\udd64\ud83e\udd76",
+      "video_id": "9FWbJkjJtHI",
+      "slot": 1,
+      "publish_at": "2026-12-10T01:00:00Z",
+      "updated_utc": "2026-12-09T18:44:58.300821+00:00"
     }
   },
   "replied_comment_ids": [

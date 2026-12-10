@@ -572,15 +572,16 @@ export default {
         replyHtml = buildDashHtml(yt, gh);
       } else if (lower.startsWith("/status") || lower === "status") {
         const gh = await fetchGitHubQueue(env);
-        const runStatus = gh.lastRun ? `${gh.lastRun.status} (${gh.lastRun.conclusion || "running"})` : "unknown";
+        const runStatus = gh.lastRun ? `${gh.lastRun.status} (${gh.lastRun.conclusion || "running"})` : "unavailable (set GH_TOKEN or check Actions)";
         replyHtml = `🟢 <b>24/7 CLOUD SYSTEM: ONLINE</b>\n` +
           `• <b>Published:</b> <code>${gh.uploaded.length}</code>\n` +
           `• <b>Ready on Deck:</b> <code>${gh.readyOnDeck.length} Shorts</code>\n` +
           `• <b>Last GitHub Action:</b> <code>${esc(runStatus)}</code>`;
       } else if (lower.startsWith("/videos") || lower === "videos") {
         const yt = await fetchYouTubeLive();
+        const topList = yt.shorts.slice(0, 15).map((s, i) => `${i + 1}. <a href="https://youtube.com/shorts/${s.id}">${esc(s.title)}</a> — <b>${esc(s.viewsText)}</b>`);
         replyHtml = `🎥 <b>LIVE YOUTUBE SHORTS (${esc(yt.subscribers)} | ${esc(yt.channelTotalViews)})</b>\n` +
-          yt.shorts.map((s, i) => `${i + 1}. <a href="https://youtube.com/shorts/${s.id}">${esc(s.title)}</a> — <b>${esc(s.viewsText)}</b>`).join("\n");
+          (topList.length ? topList.join("\n") : "No Shorts parsed from YouTube feed yet.");
       } else if (lower.startsWith("/upload") || lower === "upload") {
         replyHtml = await dispatchWorkflow(env, "daily_shorts.yml", "Cloud Upload (YouTube + IG)");
       } else if (lower.startsWith("/sync") || lower === "sync") {
@@ -598,7 +599,7 @@ export default {
       await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text: replyHtml, parse_mode: "HTML", disable_web_page_preview: true })
+        body: JSON.stringify({ chat_id: chatId, text: replyHtml.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true })
       });
       return new Response("OK", { status: 200 });
     } catch (err) {

@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-05T11:04:10.481457+00:00",
+  "fetched_at_utc": "2026-12-10T17:18:27.833066+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
-      "subscribers_public": 29900000,
-      "median_recent_views": 3891224,
-      "median_short_duration_sec": 33,
+      "subscribers_public": 30000000,
+      "median_recent_views": 2386548,
+      "median_short_duration_sec": 35,
       "sample_titles": [
-        "Why Your Stomach Growls \ud83e\udd14",
-        "Entertainers Took Charge As The Ship Sank \ud83d\ude2e",
-        "How Handshakes Transfer Bacteria \ud83d\ude28",
-        "Hornbill Gets A Custom 3D-Printed Casque \ud83d\ude2e",
-        "How Ice Helped Place Heavy Stones \ud83e\udd14"
+        "Fish Gets A Fake Eye After Being Bullied \ud83d\ude25",
+        "How This Tomb Can Stop Grave Robbers \ud83d\ude35",
+        "Who Would Be Liable For The Orangutan\u2019s Throw? \ud83e\udd14",
+        "How A Vibrating Machine Helps You Talk \ud83d\ude2e",
+        "Why This Hiccup Trick Might Work \ud83e\udd14"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,14 +22,14 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 2685668,
+      "median_recent_views": 3450717,
       "median_short_duration_sec": 0,
       "sample_titles": [
+        "How To \u201cAccidentally\u201d Sabotage The Government",
         "The Weirdest And Greatest NFL Cards Ever Made",
         "I Can Only See It When I Look AWAY",
         "Ohio Is A Piano",
-        "Trophies From The Hunt For Knowledge",
-        "The Most Incredible Footnote Ever?"
+        "Trophies From The Hunt For Knowledge"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 534599,
+      "median_recent_views": 541560,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",

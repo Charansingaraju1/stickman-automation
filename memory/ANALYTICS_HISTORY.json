@@ -1,6 +1,6 @@
 {
   "channel": "@StickNationDaily",
-  "analytics_status": "active",
+  "analytics_status": "partial_data_only",
   "required_scopes": [
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/yt-analytics.readonly"
@@ -4582,14 +4582,14 @@
       ]
     }
   ],
-  "latest_sync_utc": "2026-12-05T11:04:08.159806+00:00",
+  "latest_sync_utc": "2026-12-10T17:18:25.138295+00:00",
   "latest_channel_stats": {
     "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw",
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 3261,
-    "video_count": 14
+    "total_views": 5827,
+    "video_count": 17
   },
   "latest_geography_28d": {
     "total_country_views": 2901,

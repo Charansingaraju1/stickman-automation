@@ -486,7 +486,7 @@ def fetch_live_us_trending_topics(max_results: int = 10) -> dict[str, Any]:
         return {"ok": False, "error": "MISSING_TOKEN_JSON", "items": []}
     token_info = json.loads(token_path.read_text(encoding="utf-8"))
     granted = set(token_info.get("scopes") or [])
-    if "https://www.googleapis.com/auth/youtube.readonly" not in granted:
+    if "https://www.googleapis.com/auth/youtube.readonly" not in granted and "https://www.googleapis.com/auth/youtube.force-ssl" not in granted:
         return {"ok": False, "error": "MISSING_YOUTUBE_READONLY", "items": []}
 
     from google.oauth2.credentials import Credentials

@@ -744,6 +744,19 @@ class StudioEngineTests(unittest.TestCase):
         self.assertIsNone(gi.subs_per_thousand({"views": 100}))
         self.assertEqual(gi.subs_per_thousand({"views": 200, "subscribersGained": 2}), 10.0)
 
+    def test_force_ssl_enables_data_v3_without_enabling_analytics_v2(self):
+        import agents.growth_intelligence as gi
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = pathlib.Path(tmp) / "token.json"
+            tpath.write_text(json.dumps({"token": "tok", "refresh_token": "rtok", "scopes": ["https://www.googleapis.com/auth/youtube.force-ssl"]}), encoding="utf-8")
+            with mock.patch.object(gi, "ROOT", pathlib.Path(tmp)), mock.patch("google.oauth2.credentials.Credentials.from_authorized_user_info", return_value=mock.MagicMock(expired=False, refresh_token="rtok")), mock.patch("googleapiclient.discovery.build", return_value="YT_CLIENT") as mbuild:
+                yt_v3, yt_an, missing = gi._get_yt_clients()
+            self.assertEqual(yt_v3, "YT_CLIENT")
+            self.assertIsNone(yt_an)
+            self.assertIn("https://www.googleapis.com/auth/yt-analytics.readonly", missing)
+            mbuild.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

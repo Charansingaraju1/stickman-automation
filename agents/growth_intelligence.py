@@ -64,7 +64,9 @@ def _get_yt_clients() -> tuple[Any | None, Any | None, list[str]]:
         creds.refresh(Request())
         token_path.write_text(creds.to_json(), encoding="utf-8")
 
-    yt_v3 = build("youtube", "v3", credentials=creds) if "youtube.readonly" in " ".join(granted) or not missing else None
+    granted_str = " ".join(granted)
+    can_read_v3 = ("youtube.readonly" in granted_str) or ("youtube.force-ssl" in granted_str) or not missing
+    yt_v3 = build("youtube", "v3", credentials=creds) if can_read_v3 else None
     yt_an = build("youtubeAnalytics", "v2", credentials=creds) if "https://www.googleapis.com/auth/yt-analytics.readonly" in granted else None
     return yt_v3, yt_an, missing
 
@@ -226,7 +228,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
     # Append unified snapshot cleanly to ANALYTICS_HISTORY.json
     ah_path = ROOT / "memory" / "ANALYTICS_HISTORY.json"
     ah = _load_json(ah_path, {"channel": "@StickNationDaily", "snapshots": []})
-    ah["analytics_status"] = "active"
+    ah["analytics_status"] = "active" if yt_an else "partial_data_only"
     ah["latest_sync_utc"] = now_utc
     if channel_stats:
         ah["latest_channel_stats"] = channel_stats
