@@ -98,13 +98,24 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "D4gWxFWsdXk",
+      "title": "Stood Up Fast And Saw Stars? \ud83d\ude35\ud83e\ude78",
+      "published_at": "2026-12-11T01:00:03Z",
+      "duration_sec": 20,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 120,
+      "likes_v3": 1,
+      "comments_v3": 0
+    },
+    {
       "video_id": "9FWbJkjJtHI",
       "title": "He Chugged Ice Water Too Fast\u2026 \ud83e\udd64\ud83e\udd76",
       "published_at": "2026-12-10T01:00:12Z",
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 565,
+      "views_v3": 715,
       "likes_v3": 5,
       "comments_v3": 0
     },
@@ -148,7 +159,7 @@
       "duration_sec": 18,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 1387,
+      "views_v3": 1388,
       "likes_v3": 10,
       "comments_v3": 3
     },
@@ -290,10 +301,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 5827,
-    "video_count": 17
+    "total_views": 6146,
+    "video_count": 18
   },
-  "last_synced_utc": "2026-12-10T17:18:25.138295+00:00",
+  "last_synced_utc": "2026-12-11T16:25:59.690035+00:00",
   "daily_quota": {
     "date": "2026-12-10",
     "used": 3300
