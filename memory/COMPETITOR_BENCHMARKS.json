@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-11T18:07:19.281879+00:00",
+  "fetched_at_utc": "2026-12-11T18:34:55.544948+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 30000000,
-      "median_recent_views": 2153842,
+      "median_recent_views": 1907056,
       "median_short_duration_sec": 36,
       "sample_titles": [
+        "How Having Four Arms Would Work \ud83e\udd14",
         "Teenage Sisters Forced To Form A Band \ud83d\ude12",
         "How Street Gum Became Sneaker Soles \ud83d\ude2e",
         "How A Man In The Middle Attack Works \ud83d\ude28",
-        "She Catches Flags With Her Prosthetic Leg \ud83d\ude2e",
-        "What Makes Tornadoes So Dangerous \ud83d\ude31"
+        "She Catches Flags With Her Prosthetic Leg \ud83d\ude2e"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 3475334,
+      "median_recent_views": 3475743,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "How To \u201cAccidentally\u201d Sabotage The Government",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 542579,
+      "median_recent_views": 542606,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",
