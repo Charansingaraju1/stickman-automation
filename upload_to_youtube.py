@@ -1,4 +1,4 @@
-import datetime, hashlib, json, os, pathlib, sys, time
+import argparse, datetime, hashlib, json, os, pathlib, sys, time
 import urllib.request, urllib.parse
 
 SCOPES = [
@@ -275,7 +275,10 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
 
     comment_posted = False
     comment_note = ""
-    if comment_text:
+    if comment_text and publish_at and response.get("_visibility") != "public":
+        comment_note = f"Auto-comment deferred (scheduled private until {publish_at})."
+        print(comment_note)
+    elif comment_text:
         try:
             c_res = _call_with_backoff(lambda: youtube.commentThreads().insert(
                 part="snippet",
@@ -870,16 +873,23 @@ def refresh_auth_token():
 
 
 if __name__ == "__main__":
-    notify_flag = "--no-notify" not in sys.argv
-    slot_num = 2 if ("--slot=2" in sys.argv or ("--slot" in sys.argv and sys.argv[sys.argv.index("--slot") + 1] == "2")) else 1
-    if "--status" in sys.argv:
+    parser = argparse.ArgumentParser(description="Stick Nation YouTube Shorts publisher & auth utility.", allow_abbrev=False)
+    parser.add_argument("--status", action="store_true", help="Print queue and uploaded counts")
+    parser.add_argument("--auth", "--setup-auth", action="store_true", dest="auth", help="Run local OAuth consent for all 4 scopes")
+    parser.add_argument("--reply-comments", action="store_true", help="Reply once to recent unanswered viewer comments")
+    parser.add_argument("--dry-run", action="store_true", help="Validate queue/QC without uploading")
+    parser.add_argument("--publish-now", action="store_true", help="Publish immediately instead of next US peak schedule")
+    parser.add_argument("--no-notify", action="store_true", help="Suppress Telegram upload notifications")
+    parser.add_argument("--slot", type=int, choices=[1, 2], default=1, help="US schedule slot (1=01:00Z, 2=18:00Z)")
+    args = parser.parse_args()
+    if args.status:
         print_queue_status()
-    elif "--auth" in sys.argv or "--setup-auth" in sys.argv:
+    elif args.auth:
         if not refresh_auth_token():
             sys.exit(2)
-    elif "--reply-comments" in sys.argv:
-        print(json.dumps(reply_to_recent_comments(dry_run="--dry-run" in sys.argv), indent=2))
-    elif "--dry-run" in sys.argv:
-        upload_next_in_queue(dry_run=True, notify=False, publish_now="--publish-now" in sys.argv, slot=slot_num)
+    elif args.reply_comments:
+        print(json.dumps(reply_to_recent_comments(dry_run=args.dry_run), indent=2))
+    elif args.dry_run:
+        upload_next_in_queue(dry_run=True, notify=False, publish_now=args.publish_now, slot=args.slot)
     else:
-        upload_next_in_queue(notify=notify_flag, publish_now="--publish-now" in sys.argv, slot=slot_num)
+        upload_next_in_queue(notify=not args.no_notify, publish_now=args.publish_now, slot=args.slot)

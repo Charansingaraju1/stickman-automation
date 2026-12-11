@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 import os
@@ -288,14 +289,18 @@ def sync_instagram_insights(write_file: bool = True) -> dict:
 
 
 if __name__ == "__main__":
-    dry = "--dry-run" in sys.argv
-    if "--status" in sys.argv:
+    parser = argparse.ArgumentParser(description="Stick Nation Instagram Reels publisher.", allow_abbrev=False)
+    parser.add_argument("--status", action="store_true", help="List IG queue readiness")
+    parser.add_argument("--sync-insights", action="store_true", help="Fetch profile and Reel metrics")
+    parser.add_argument("--dry-run", action="store_true", help="Preview without publishing or writing history")
+    args = parser.parse_args()
+    if args.status:
         posted = set(json.loads(IG_HISTORY_FILE.read_text(encoding="utf-8"))) if IG_HISTORY_FILE.exists() else set()
         for q in load_viral_queue():
             f = (q.get("filenames") or [""])[0]
             if (ROOT / "videos" / f).exists():
                 print(("IG_POSTED " if q["id"] in posted else "IG_READY  "), q["id"], "|", q["title"])
-    elif "--sync-insights" in sys.argv:
-        print(json.dumps(sync_instagram_insights(write_file=not dry), indent=2))
+    elif args.sync_insights:
+        print(json.dumps(sync_instagram_insights(write_file=not args.dry_run), indent=2))
     else:
-        upload_next_reel(dry_run=dry)
+        upload_next_reel(dry_run=args.dry_run)

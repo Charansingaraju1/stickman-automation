@@ -776,6 +776,29 @@ class StudioEngineTests(unittest.TestCase):
                 self.assertTrue(yt_up.refresh_auth_token())
             mock_flow.run_local_server.assert_called_with(port=0, access_type="offline", prompt="consent")
 
+    def test_cli_typos_never_upload_and_scheduled_private_defers_comment(self):
+        import subprocess
+        import upload_to_youtube as yt_up
+
+        for script in ("upload_to_youtube.py", "upload_to_instagram.py"):
+            proc = subprocess.run([sys.executable, str(ROOT / script), "--aut"], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("unrecognized arguments", proc.stderr)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vid = pathlib.Path(tmp) / "s.mp4"
+            vid.write_bytes(b"video_bytes" * 1200)
+            (pathlib.Path(tmp) / "memory").mkdir(parents=True, exist_ok=True)
+            (pathlib.Path(tmp) / "memory" / "VIDEO_HISTORY.json").write_text("{}", encoding="utf-8")
+            mock_yt = mock.MagicMock()
+            mock_yt.channels().list().execute.return_value = {"items": [{"id": "UCEg6_uGfdPwTKVCsmWF23Sw"}]}
+            mock_yt.videos().insert().next_chunk.return_value = (None, {"id": "SCHED_1"})
+            mock_yt.videos().list().execute.return_value = {"items": [{"status": {"privacyStatus": "private"}}]}
+            with mock.patch.object(yt_up, "BASE_DIR", tmp), mock.patch.object(yt_up, "get_authenticated_service", return_value=mock_yt), mock.patch("googleapiclient.http.MediaFileUpload", return_value=mock.MagicMock()):
+                res = yt_up.upload_video(str(vid), "Some Hook", "D" * 120, publish_at="2026-12-12T01:00:00Z", comment_text="Hi?")
+            self.assertIn("deferred", res["_comment_note"])
+            mock_yt.commentThreads().insert.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
