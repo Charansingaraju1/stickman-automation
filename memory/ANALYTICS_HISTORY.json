@@ -5642,33 +5642,312 @@
           0
         ]
       ]
+    },
+    {
+      "fetched_at_utc": "2026-12-12T09:22:56.970610+00:00",
+      "source": "api_v2_multiwindow",
+      "window_days": 7,
+      "column_headers": [
+        "video",
+        "views",
+        "engagedViews",
+        "estimatedMinutesWatched",
+        "averageViewDuration",
+        "averageViewPercentage",
+        "subscribersGained",
+        "likes",
+        "comments",
+        "shares"
+      ],
+      "rows": [
+        [
+          "9FWbJkjJtHI",
+          402,
+          106,
+          24,
+          9,
+          43.39,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "Ezo2Xt80Aws",
+          152,
+          40,
+          10,
+          12,
+          44.79,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          "55rnm-NRT50",
+          112,
+          39,
+          10,
+          12,
+          70.19,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "lPJbESiL2aY",
+          92,
+          17,
+          6,
+          15,
+          84.1,
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "windows_available": [
+        "1d",
+        "3d",
+        "7d",
+        "28d"
+      ],
+      "window_28d_rows": [
+        [
+          "GsSDpp4Eco4",
+          1387,
+          603,
+          173,
+          13,
+          76.98,
+          0,
+          10,
+          2,
+          0
+        ],
+        [
+          "55rnm-NRT50",
+          1232,
+          509,
+          153,
+          14,
+          79.55,
+          1,
+          11,
+          0,
+          0
+        ],
+        [
+          "lPJbESiL2aY",
+          1086,
+          310,
+          80,
+          11,
+          65.36,
+          0,
+          10,
+          1,
+          0
+        ],
+        [
+          "YMyQIyYzmb8",
+          474,
+          230,
+          84,
+          20,
+          60.89,
+          1,
+          13,
+          1,
+          0
+        ],
+        [
+          "9FWbJkjJtHI",
+          402,
+          106,
+          24,
+          9,
+          43.39,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "4-0fHQgRcRo",
+          278,
+          84,
+          21,
+          10,
+          60.4,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          "8x8oMuuP1Xo",
+          240,
+          95,
+          38,
+          20,
+          49.47,
+          3,
+          10,
+          1,
+          0
+        ],
+        [
+          "lS36-QgDdaU",
+          169,
+          67,
+          24,
+          19,
+          62.1,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          "Ezo2Xt80Aws",
+          152,
+          40,
+          10,
+          12,
+          44.79,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          "sMLHuAr5B4c",
+          121,
+          34,
+          12,
+          17,
+          65.85,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          "wbI9xb7hWdw",
+          75,
+          25,
+          26,
+          61,
+          204.29,
+          2,
+          3,
+          1,
+          0
+        ],
+        [
+          "ziXzB6sojZ4",
+          71,
+          27,
+          8,
+          17,
+          30.570000000000004,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "eFCxWborPBg",
+          58,
+          21,
+          6,
+          15,
+          54.79999999999999,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "P02Qlwz36F0",
+          40,
+          20,
+          6,
+          16,
+          55.55,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "rMFGRzAEFzc",
+          13,
+          7,
+          1,
+          12,
+          61.17,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          "r-SSMRjYM9Q",
+          5,
+          1,
+          0,
+          4,
+          14.75,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "PjzvXx2s7uI",
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      ]
     }
   ],
-  "latest_sync_utc": "2026-12-11T18:34:51.863891+00:00",
+  "latest_sync_utc": "2026-12-12T09:22:56.970610+00:00",
   "latest_channel_stats": {
     "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw",
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 6146,
+    "total_views": 6328,
     "video_count": 18
   },
   "latest_geography_28d": {
-    "total_country_views": 5411,
-    "reported_top_countries_views": 4135,
-    "us_views": 2283,
-    "us_engaged_views": 940,
-    "us_share_pct": 42.2,
+    "total_country_views": 5813,
+    "reported_top_countries_views": 4367,
+    "us_views": 2341,
+    "us_engaged_views": 965,
+    "us_share_pct": 40.3,
     "top_countries": [
       {
         "country": "US",
-        "views": 2283,
-        "engaged": 940
+        "views": 2341,
+        "engaged": 965
       },
       {
         "country": "IN",
-        "views": 1669,
-        "engaged": 675
+        "views": 1843,
+        "engaged": 718
       },
       {
         "country": "PH",
@@ -5686,13 +5965,13 @@
     "sources": [
       {
         "source": "SHORTS",
-        "views": 5073,
-        "engaged": 1956
+        "views": 5465,
+        "engaged": 2061
       },
       {
         "source": "YT_SEARCH",
-        "views": 275,
-        "engaged": 99
+        "views": 285,
+        "engaged": 100
       },
       {
         "source": "YT_OTHER_PAGE",
@@ -5731,6 +6010,11 @@
       "us_views": 504,
       "total_views": 1086,
       "us_share_pct": 46.4
+    },
+    "9FWbJkjJtHI": {
+      "us_views": 58,
+      "total_views": 402,
+      "us_share_pct": 14.4
     }
   },
   "cohort_age_24h": {}

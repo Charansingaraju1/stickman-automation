@@ -14,7 +14,7 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from upload_to_youtube import load_viral_queue, send_telegram_alert
+from upload_to_youtube import _call_with_backoff, load_viral_queue, send_telegram_alert
 
 CHANNEL_ID = "UCEg6_uGfdPwTKVCsmWF23Sw"
 DEFAULT_COMPETITOR_HANDLES = ("@ZackDFilms", "@Vsauce", "@MinutePhysics")
@@ -92,7 +92,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
     published_videos: list[dict[str, Any]] = []
 
     if yt_v3:
-        ch_resp = yt_v3.channels().list(mine=True, part="id,snippet,statistics,contentDetails").execute()
+        ch_resp = _call_with_backoff(lambda: yt_v3.channels().list(mine=True, part="id,snippet,statistics,contentDetails").execute())
         items = ch_resp.get("items") or []
         if items:
             ch = items[0]
@@ -107,13 +107,13 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             }
             uploads_pl = ch.get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
             if uploads_pl:
-                pl_resp = yt_v3.playlistItems().list(playlistId=uploads_pl, part="contentDetails", maxResults=50).execute()
+                pl_resp = _call_with_backoff(lambda: yt_v3.playlistItems().list(playlistId=uploads_pl, part="contentDetails", maxResults=50).execute())
                 vid_ids = [it["contentDetails"]["videoId"] for it in pl_resp.get("items", []) if it.get("contentDetails")]
                 if vid_ids:
-                    v_resp = yt_v3.videos().list(
+                    v_resp = _call_with_backoff(lambda: yt_v3.videos().list(
                         id=",".join(vid_ids[:50]),
                         part="snippet,contentDetails,status,statistics",
-                    ).execute()
+                    ).execute())
                     for v in v_resp.get("items", []):
                         vs = v.get("statistics", {})
                         published_videos.append({
@@ -136,15 +136,15 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
         end_d = datetime.date.today()
         for d in windows:
             start_d = end_d - datetime.timedelta(days=max(0, d - 1))
-            resp = yt_an.reports().query(
+            resp = _call_with_backoff(lambda sd=start_d: yt_an.reports().query(
                 ids="channel==MINE",
-                startDate=start_d.isoformat(),
+                startDate=sd.isoformat(),
                 endDate=end_d.isoformat(),
                 metrics="views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,likes,comments,shares",
                 dimensions="video",
                 sort="-views",
                 maxResults=25,
-            ).execute()
+            ).execute())
             headers = [h.get("name") for h in resp.get("columnHeaders", [])]
             window_snapshots[f"{d}d"] = {"headers": headers, "rows": resp.get("rows", [])}
 
@@ -156,16 +156,16 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             if not vid:
                 continue
             try:
-                vc = yt_an.reports().query(
+                vc = _call_with_backoff(lambda v=vid: yt_an.reports().query(
                     ids="channel==MINE",
                     startDate=start_28.isoformat(),
                     endDate=end_d.isoformat(),
                     metrics="views",
                     dimensions="country",
-                    filters=f"video=={vid}",
+                    filters=f"video=={v}",
                     sort="-views",
                     maxResults=25,
-                ).execute()
+                ).execute())
                 rows_c = vc.get("rows", [])
                 tot_c = (by_video_28.get(vid) or {}).get("views")
                 us_c = next((int(r[1]) for r in rows_c if r[0] == "US"), None)
@@ -173,7 +173,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
                     per_video_us[vid] = {"us_views": us_c, "total_views": tot_c, "us_share_pct": round(us_c * 100.0 / tot_c, 1)}
             except Exception:
                 pass
-        country_resp = yt_an.reports().query(
+        country_resp = _call_with_backoff(lambda: yt_an.reports().query(
             ids="channel==MINE",
             startDate=start_28.isoformat(),
             endDate=end_d.isoformat(),
@@ -181,15 +181,18 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             dimensions="country",
             sort="-views",
             maxResults=10,
-        ).execute()
+        ).execute())
         c_rows = country_resp.get("rows", [])
         tot_reported_c = sum(int(r[1]) for r in c_rows) or 0
-        tot_rows = yt_an.reports().query(
-            ids="channel==MINE",
-            startDate=start_28.isoformat(),
-            endDate=end_d.isoformat(),
-            metrics="views",
-        ).execute().get("rows", [])
+        try:
+            tot_rows = _call_with_backoff(lambda: yt_an.reports().query(
+                ids="channel==MINE",
+                startDate=start_28.isoformat(),
+                endDate=end_d.isoformat(),
+                metrics="views",
+            ).execute()).get("rows", [])
+        except Exception:
+            tot_rows = []
         tot_28d_views = int(tot_rows[0][0]) if tot_rows else None
         us_row = next((r for r in c_rows if r[0] == "US"), None)
         us_v = int(us_row[1]) if us_row else None
@@ -202,7 +205,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             "top_countries": [{"country": r[0], "views": r[1], "engaged": r[2]} for r in c_rows[:5]],
         }
 
-        traf_resp = yt_an.reports().query(
+        traf_resp = _call_with_backoff(lambda: yt_an.reports().query(
             ids="channel==MINE",
             startDate=start_28.isoformat(),
             endDate=end_d.isoformat(),
@@ -210,7 +213,7 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             dimensions="insightTrafficSourceType",
             sort="-views",
             maxResults=10,
-        ).execute()
+        ).execute())
         traffic_mix = {
             "sources": [{"source": r[0], "views": r[1], "engaged": r[2]} for r in traf_resp.get("rows", [])]
         }
@@ -305,7 +308,7 @@ def fetch_public_competitors(
     for handle in handles:
         clean_h = handle if handle.startswith("@") else f"@{handle}"
         try:
-            ch = yt_v3.channels().list(forHandle=clean_h, part="id,snippet,statistics,contentDetails").execute()
+            ch = _call_with_backoff(lambda h=clean_h: yt_v3.channels().list(forHandle=h, part="id,snippet,statistics,contentDetails").execute())
             items = ch.get("items") or []
             if not items:
                 continue
@@ -313,10 +316,10 @@ def fetch_public_competitors(
             uploads_pl = c.get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
             videos: list[dict[str, Any]] = []
             if uploads_pl:
-                pl = yt_v3.playlistItems().list(playlistId=uploads_pl, part="contentDetails", maxResults=max_videos).execute()
+                pl = _call_with_backoff(lambda p=uploads_pl: yt_v3.playlistItems().list(playlistId=p, part="contentDetails", maxResults=max_videos).execute())
                 ids = [x["contentDetails"]["videoId"] for x in pl.get("items", []) if x.get("contentDetails")]
                 if ids:
-                    vr = yt_v3.videos().list(id=",".join(ids), part="snippet,contentDetails,statistics").execute()
+                    vr = _call_with_backoff(lambda i=ids: yt_v3.videos().list(id=",".join(i), part="snippet,contentDetails,statistics").execute())
                     for v in vr.get("items", []):
                         dur = parse_iso_duration(v.get("contentDetails", {}).get("duration", ""))
                         vs = v.get("statistics", {})

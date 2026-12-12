@@ -1,20 +1,20 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-11T18:34:55.555276+00:00
+- **Generated (UTC):** 2026-12-12T09:23:09.963776+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
 - **Published Queue IDs Recorded:** `16`
 - **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `13` (`airplane_ear_pop_test, static_shock_doorknob_test, salt_ice_freeze_test, foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano`)
-- **Upload Stagnation Check:** `LOW` (17.6h since last upload; Upload cadence and title variety within healthy targets.)
+- **Upload Stagnation Check:** `LOW` (32.4h since last upload; Upload cadence and title variety within healthy targets.)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix
-- **Public Channel Views:** `6146` | **Subscribers:** `7`
-- **Engaged Views (Latest Window):** `2073`
-- **US Share (28d Analytics v2):** `42.2%`
-- **Channel Medians:** `145.5` views | `60.89%` APV
+- **Public Channel Views:** `6328` | **Subscribers:** `7`
+- **Engaged Views (Latest Window):** `2179`
+- **US Share (28d Analytics v2):** `40.3%`
+- **Channel Medians:** `160.5` views | `60.64%` APV
 
 ## 3. Top vs Weakest Topics & Root-Cause Diagnosis
 - **Best Performing:** `Bro Stared at This Dot for 10s… 👁️🔴` (`1387` views, `76.98%` APV)
@@ -25,13 +25,13 @@
 | `GsSDpp4Eco4` | `1387` | `18s` | `76.98%` | `0.0` | `confirmed` | APV 76.98% < provisional 85% Shorts target. |
 | `55rnm-NRT50` | `1232` | `18s` | `79.55%` | `0.81` | `confirmed` | APV 79.55% < provisional 85% Shorts target. |
 | `lPJbESiL2aY` | `1086` | `18s` | `65.36%` | `0.0` | `confirmed` | APV 65.36% < provisional 85% Shorts target. |
-| `9FWbJkjJtHI` | `721` | `21s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
 | `YMyQIyYzmb8` | `474` | `34s` | `60.89%` | `2.11` | `confirmed` | Stayed-to-watch 52.4% < provisional 70% target (weak 0-2s hook).; APV 60.89% < provisional 85% Shorts target. |
+| `9FWbJkjJtHI` | `402` | `21s` | `43.39%` | `0.0` | `confirmed` | APV 43.39% < provisional 85% Shorts target. |
 | `4-0fHQgRcRo` | `278` | `18s` | `60.4%` | `0.0` | `confirmed` | Stayed-to-watch 32.3% < provisional 70% target (weak 0-2s hook).; APV 60.4% < provisional 85% Shorts target. |
+| `D4gWxFWsdXk` | `244` | `20s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
 | `8x8oMuuP1Xo` | `240` | `41s` | `49.47%` | `12.5` | `confirmed` | Duration 41s exceeds 20-35s sweet spot (mid-video drop risk).; APV 49.47% < provisional 85% Shorts target. |
 | `lS36-QgDdaU` | `169` | `31s` | `62.1%` | `0.0` | `confirmed` | Repetitive 'Why You Should NEVER...' opening template (feed swipe fatigue).; Stayed-to-watch 44.3% < provisional 70% target (weak 0-2s hook).; APV 62.1% < provisional 85% Shorts target. |
 | `Ezo2Xt80Aws` | `152` | `28s` | `44.79%` | `0.0` | `confirmed` | APV 44.79% < provisional 85% Shorts target. |
-| `D4gWxFWsdXk` | `139` | `20s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
 | `sMLHuAr5B4c` | `121` | `27s` | `65.85%` | `0.0` | `confirmed` | Repetitive 'Why You Should NEVER...' opening template (feed swipe fatigue).; Stayed-to-watch 41.7% < provisional 70% target (weak 0-2s hook).; APV 65.85% < provisional 85% Shorts target. |
 | `wbI9xb7hWdw` | `75` | `30s` | `204.29%` | `26.67` | `confirmed` | Meeting or beating current channel baseline. |
 
@@ -53,9 +53,9 @@
 
 | Queue Slot | YT Status & Link | IG Status & Link | Age | Views | Stayed % | APV % | Subs | US Share % |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| `us_sleep_start_hypnic_jerk_trial` | [Ezo2Xt80Aws](https://youtube.com/shorts/Ezo2Xt80Aws) | [Reel](https://www.instagram.com/reel/DgoYFgDtaf3/) | 112.1h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `brain_freeze_slush_test` | [9FWbJkjJtHI](https://youtube.com/shorts/9FWbJkjJtHI) | Queued (`Unavailable`) | 41.6h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `stand_up_dizzy_test` | [D4gWxFWsdXk](https://youtube.com/shorts/D4gWxFWsdXk) | Queued (`Unavailable`) | 17.6h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `us_sleep_start_hypnic_jerk_trial` | [Ezo2Xt80Aws](https://youtube.com/shorts/Ezo2Xt80Aws) | [Reel](https://www.instagram.com/reel/DgoYFgDtaf3/) | 126.9h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `brain_freeze_slush_test` | [9FWbJkjJtHI](https://youtube.com/shorts/9FWbJkjJtHI) | Queued (`Unavailable`) | 56.4h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `stand_up_dizzy_test` | [D4gWxFWsdXk](https://youtube.com/shorts/D4gWxFWsdXk) | Queued (`Unavailable`) | 32.4h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `airplane_ear_pop_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `static_shock_doorknob_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 | `salt_ice_freeze_test` | Queued (`Unavailable`) | Queued (`Unavailable`) | Not published | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
@@ -65,5 +65,5 @@
 - **Decision:** `WAITING_SLOT1_RELIABILITY` (Slot 2 (18:00 UTC) remains armed and dormant until Slot 1 logs >=2 consecutive successes.)
 | Window | Matured (>=24h) | Excluded (<24h) | Daily Views | US Views | Subs Gained | Avg APV % |
 |---|---:|---:|---:|---:|---:|---:|
-| Baseline (Prior 7d @ 1/day) | `3` | `1` | `Unavailable` | `Unavailable` | `Unavailable` | `Unavailable` |
+| Baseline (Prior 7d @ 1/day) | `4` | `0` | `Unavailable` | `Unavailable` | `Unavailable` | `Unavailable` |
 | Test (7d @ 2/day, 18:00 UTC Slot 2) | `0` | `0` | `Unavailable` | `Unavailable` | `Unavailable` | `Unavailable` |

@@ -799,6 +799,21 @@ class StudioEngineTests(unittest.TestCase):
             self.assertIn("deferred", res["_comment_note"])
             mock_yt.commentThreads().insert.assert_not_called()
 
+    def test_analytics_retries_transient_http_500_backend_error(self):
+        import upload_to_youtube as yt_up
+
+        calls = {"n": 0}
+
+        def flaky():
+            calls["n"] += 1
+            if calls["n"] < 2:
+                raise RuntimeError('<HttpError 500 ... "backendError">')
+            return {"rows": [[100]]}
+
+        with mock.patch("upload_to_youtube.time.sleep"):
+            self.assertEqual(yt_up._call_with_backoff(flaky), {"rows": [[100]]})
+        self.assertEqual(calls["n"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
