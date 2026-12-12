@@ -2,10 +2,28 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 0,
-  "media_count": 3,
+  "media_count": 5,
   "total_likes": 2,
-  "total_comments": 1,
+  "total_comments": 3,
   "reels": [
+    {
+      "id": "18026692466974259",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-12T16:33:26+0000",
+      "permalink": "https://www.instagram.com/reel/Dg2vdl8wQCJ/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Stood Up Fast And Saw Stars? \ud83d\ude35\ud83e\ude78"
+    },
+    {
+      "id": "18132235349511751",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-12T15:17:38+0000",
+      "permalink": "https://www.instagram.com/reel/Dg2myDMhndM/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "He Chugged Ice Water Too Fast\u2026 \ud83e\udd64\ud83e\udd76"
+    },
     {
       "id": "18006498513041333",
       "media_product_type": "REELS",

@@ -98,13 +98,24 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "rPlr5zo7DwY",
+      "title": "Ears Pop on Airplane Descent? \u2708\ufe0f\ud83d\udc42",
+      "published_at": "2026-12-12T15:17:00Z",
+      "duration_sec": 21,
+      "privacy_status": "private",
+      "contains_synthetic_media": null,
+      "views_v3": 0,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
       "video_id": "D4gWxFWsdXk",
       "title": "Stood Up Fast And Saw Stars? \ud83d\ude35\ud83e\ude78",
       "published_at": "2026-12-11T01:00:03Z",
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 244,
+      "views_v3": 284,
       "likes_v3": 3,
       "comments_v3": 0
     },
@@ -301,10 +312,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 6328,
+    "total_views": 6450,
     "video_count": 18
   },
-  "last_synced_utc": "2026-12-12T09:22:56.970610+00:00",
+  "last_synced_utc": "2026-12-12T17:13:57.322759+00:00",
   "daily_quota": {
     "date": "2026-12-12",
     "used": 1650
