@@ -575,11 +575,23 @@ class StudioEngineTests(unittest.TestCase):
             (tmp_p / "uploaded_history.json").write_text("[]", encoding="utf-8")
             (tmp_p / "videos").mkdir(exist_ok=True)
             (tmp_p / "videos" / "b.mp4").write_bytes(vid_b.read_bytes())
+            good_items[1].update(source="https://www.nasa.gov/", asset_rights="original",
+                                 contains_synthetic_media=False)
+            review = {"approved": True, "reviewer": "test-editor", "producer": "test-artist",
+                      "sha256": hashlib.sha256(vid_b.read_bytes()).hexdigest(),
+                      "qc_score": 91, "captions_verified": True, "sources_verified": True,
+                      "rights_verified": True, "disclosure_verified": True}
             with (
                 mock.patch.object(yt_up, "BASE_DIR", tmp),
                 mock.patch.object(yt_up, "load_viral_queue", return_value=good_items),
-                mock.patch("agents.studio_engine.score_video_qc", return_value={"approved": True, "total_score": 100, "technical_probe": {"duration_sec": 20.0, "passed": True}}),
+                mock.patch("agents.studio_engine.inspect_video_qc", return_value={"duration_sec": 20.0, "passed": True}),
             ):
+                self.assertIsNone(yt_up.upload_next_in_queue(dry_run=True, notify=False))
+                good_items[1]["review"] = dict(review, sha256="mismatch")
+                self.assertIsNone(yt_up.upload_next_in_queue(dry_run=True, notify=False))
+                good_items[1]["review"] = dict(review, reviewer="test-artist")
+                self.assertIsNone(yt_up.upload_next_in_queue(dry_run=True, notify=False))
+                good_items[1]["review"] = review
                 sim = yt_up.upload_next_in_queue(dry_run=True, notify=False)
                 self.assertEqual(sim["title"], "Clean Short Hook")
 
@@ -587,6 +599,7 @@ class StudioEngineTests(unittest.TestCase):
             (tmp_p / "ig_uploaded_history.json").write_text("[]", encoding="utf-8")
             (tmp_p / "memory" / "VIDEO_HISTORY.json").write_text(json.dumps({"ig_uploads_ledger": {"ig_item1": {"state": "ambiguous", "file_sha256": sha, "title": "Ever Feel Like You Fell Through Your Bed?"}}}), encoding="utf-8")
             ig_items = [{"id": "ig_item1", "filenames": ["b.mp4"], "title": "Ever Feel Like You Fell Through Your Bed?", "description": "Readable plain American English science fact story in 20 seconds covering physics clearly. #shorts"}]
+            ig_items[0]["review"] = {"sha256": ig_up._file_sha256(tmp_p / "videos" / "b.mp4")}
             ok_head = mock.MagicMock()
             ok_head.__enter__.return_value.status = 200
             with (
