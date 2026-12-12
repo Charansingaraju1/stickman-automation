@@ -306,8 +306,8 @@
   },
   "last_synced_utc": "2026-12-12T09:22:56.970610+00:00",
   "daily_quota": {
-    "date": "2026-12-10",
-    "used": 3300
+    "date": "2026-12-12",
+    "used": 1650
   },
   "uploads_ledger": {
     "bleach_vinegar_gas": {
@@ -349,6 +349,15 @@
       "slot": 1,
       "publish_at": "2026-12-11T01:00:00Z",
       "updated_utc": "2026-12-10T17:28:35.289132+00:00"
+    },
+    "airplane_ear_pop_test": {
+      "state": "published",
+      "file_sha256": "e0109890e0e9b41200070d6fc2aa395586cea738d32ba3f569ef370ba0f205ea",
+      "title": "Ears Pop on Airplane Descent? \u2708\ufe0f\ud83d\udc42",
+      "video_id": "rPlr5zo7DwY",
+      "slot": 1,
+      "publish_at": "2026-12-13T01:00:00Z",
+      "updated_utc": "2026-12-12T15:17:02.390240+00:00"
     }
   },
   "replied_comment_ids": [
@@ -372,6 +381,14 @@
       "media_id": "18006498513041333",
       "permalink": "https://www.instagram.com/reel/DgoYFgDtaf3/",
       "updated_utc": "2026-12-07T02:39:50+00:00"
+    },
+    "brain_freeze_slush_test": {
+      "state": "published",
+      "file_sha256": "f6d838c82c316ab1550ab3b6465881fabb09403425b45877382d864d66aca481",
+      "title": "He Chugged Ice Water Too Fast\u2026 \ud83e\udd64\ud83e\udd76",
+      "media_id": "18132235349511751",
+      "permalink": "https://www.instagram.com/reel/Dg2myDMhndM/",
+      "updated_utc": "2026-12-12T15:17:44.973700+00:00"
     }
   }
 }
