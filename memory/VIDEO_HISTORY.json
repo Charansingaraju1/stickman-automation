@@ -98,13 +98,24 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "vSExXJkAV8M",
+      "title": "Tiny Metal Zap Stings Every Winter \u26a1\ud83e\udd0f",
+      "published_at": "2026-12-13T14:03:12Z",
+      "duration_sec": 24,
+      "privacy_status": "private",
+      "contains_synthetic_media": null,
+      "views_v3": 0,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
       "video_id": "rPlr5zo7DwY",
       "title": "Ears Pop on Airplane Descent? \u2708\ufe0f\ud83d\udc42",
       "published_at": "2026-12-13T01:00:22Z",
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 50,
+      "views_v3": 146,
       "likes_v3": 0,
       "comments_v3": 0
     },
@@ -247,7 +258,7 @@
       "duration_sec": 30,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 75,
+      "views_v3": 77,
       "likes_v3": 3,
       "comments_v3": 2
     },
@@ -315,7 +326,7 @@
     "total_views": 6528,
     "video_count": 19
   },
-  "last_synced_utc": "2026-12-13T06:37:52.046621+00:00",
+  "last_synced_utc": "2026-12-13T16:31:45.759686+00:00",
   "daily_quota": {
     "date": "2026-12-13",
     "used": 1650

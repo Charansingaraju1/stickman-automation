@@ -2,10 +2,28 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 0,
-  "media_count": 5,
+  "media_count": 7,
   "total_likes": 3,
-  "total_comments": 3,
+  "total_comments": 5,
   "reels": [
+    {
+      "id": "17977663683075153",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-13T15:35:45+0000",
+      "permalink": "https://www.instagram.com/reel/Dg5Nps3NR_4/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Tiny Metal Zap Stings Every Winter \u26a1\ud83e\udd0f"
+    },
+    {
+      "id": "18102870278539856",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-13T14:03:46+0000",
+      "permalink": "https://www.instagram.com/reel/Dg5DIiYhxVy/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Ears Pop on Airplane Descent? \u2708\ufe0f\ud83d\udc42"
+    },
     {
       "id": "18026692466974259",
       "media_product_type": "REELS",
