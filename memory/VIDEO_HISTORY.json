@@ -317,7 +317,7 @@
   },
   "last_synced_utc": "2026-12-13T06:37:52.046621+00:00",
   "daily_quota": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "used": 1650
   },
   "uploads_ledger": {
@@ -369,6 +369,15 @@
       "slot": 1,
       "publish_at": "2026-12-13T01:00:00Z",
       "updated_utc": "2026-12-12T15:17:02.390240+00:00"
+    },
+    "static_shock_doorknob_test": {
+      "state": "published",
+      "file_sha256": "5b53a9eb778d3e26b95cab6155b4aebfd917fe921b042aa0c6ad6822d22558a3",
+      "title": "Tiny Metal Zap Stings Every Winter \u26a1\ud83e\udd0f",
+      "video_id": "vSExXJkAV8M",
+      "slot": 1,
+      "publish_at": "2026-12-14T01:00:00Z",
+      "updated_utc": "2026-12-13T14:03:15.120666+00:00"
     }
   },
   "replied_comment_ids": [
@@ -408,6 +417,14 @@
       "media_id": "18026692466974259",
       "permalink": "https://www.instagram.com/reel/Dg2vdl8wQCJ/",
       "updated_utc": "2026-12-12T16:33:33.126134+00:00"
+    },
+    "airplane_ear_pop_test": {
+      "state": "published",
+      "file_sha256": "e0109890e0e9b41200070d6fc2aa395586cea738d32ba3f569ef370ba0f205ea",
+      "title": "Ears Pop on Airplane Descent? \u2708\ufe0f\ud83d\udc42",
+      "media_id": "18102870278539856",
+      "permalink": "https://www.instagram.com/reel/Dg5DIiYhxVy/",
+      "updated_utc": "2026-12-13T14:03:55.831399+00:00"
     }
   }
 }
