@@ -1,20 +1,20 @@
 # The Stick Nation — Analytics & Daily Growth Report
 
-- **Generated (UTC):** 2026-12-14T15:42:01.722185+00:00
+- **Generated (UTC):** 2026-12-14T17:53:57.156308+00:00
 - **Operating Cost:** `$0.00` (Strict `$0` lock; free GitHub Actions + Remotion + EdgeTTS)
 - **Data Caveat:** API v2 metrics (`views`, `engagedViews`, `APV`, `country`) exclude `Stayed to Watch` and `Qualified Monetization Views` (marked `[Studio manual paste]` or `Missing / API unavailable` when absent).
 
 ## 1. Production & Pipeline Status
 - **Published Queue IDs Recorded:** `19`
 - **Ready Stocked in Queue (`cloud_queue.json` + built-in):** `10` (`foil_microwave_plasma, hold_breath_brain_glitch, hotel_kettle_danger, knuckle_cracking, grease_fire_volcano, nosebleed_tilt_mistake, watermelon_seed_myth, reaper_water_burn`)
-- **Upload Stagnation Check:** `LOW` (0.5h since last upload; Upload cadence and title variety within healthy targets.)
+- **Upload Stagnation Check:** `LOW` (2.7h since last upload; Upload cadence and title variety within healthy targets.)
 - **16:9 Watch-Hour Engine:** Transformative narrated mode ready (`compile_longform.py --original-commentary`; legacy un-narrated stitch still blocked)
 
 ## 2. Channel Performance & Audience Mix
 - **Public Channel Views:** `6971` | **Subscribers:** `7`
 - **Engaged Views (Latest Window):** `2364`
 - **US Share (28d Analytics v2):** `37.9%`
-- **Channel Medians:** `161.5` views | `60.89%` APV
+- **Channel Medians:** `162.5` views | `60.89%` APV
 
 ## 3. Top vs Weakest Topics & Root-Cause Diagnosis
 - **Best Performing:** `Bro Stared at This Dot for 10s… 👁️🔴` (`1388` views, `76.95%` APV)
@@ -27,13 +27,13 @@
 | `lPJbESiL2aY` | `1086` | `18s` | `65.36%` | `0.0` | `confirmed` | APV 65.36% < provisional 85% Shorts target. |
 | `9FWbJkjJtHI` | `780` | `21s` | `46.01%` | `0.0` | `confirmed` | APV 46.01% < provisional 85% Shorts target. |
 | `YMyQIyYzmb8` | `474` | `34s` | `60.89%` | `2.11` | `confirmed` | Stayed-to-watch 52.4% < provisional 70% target (weak 0-2s hook).; APV 60.89% < provisional 85% Shorts target. |
-| `rPlr5zo7DwY` | `298` | `21s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
+| `rPlr5zo7DwY` | `306` | `21s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
 | `4-0fHQgRcRo` | `278` | `18s` | `60.4%` | `0.0` | `confirmed` | Stayed-to-watch 32.3% < provisional 70% target (weak 0-2s hook).; APV 60.4% < provisional 85% Shorts target. |
 | `D4gWxFWsdXk` | `258` | `20s` | `62.33%` | `0.0` | `confirmed` | APV 62.33% < provisional 85% Shorts target. |
 | `8x8oMuuP1Xo` | `240` | `41s` | `49.47%` | `12.5` | `confirmed` | Duration 41s exceeds 20-35s sweet spot (mid-video drop risk).; APV 49.47% < provisional 85% Shorts target. |
 | `lS36-QgDdaU` | `169` | `31s` | `62.1%` | `0.0` | `confirmed` | Repetitive 'Why You Should NEVER...' opening template (feed swipe fatigue).; Stayed-to-watch 44.3% < provisional 70% target (weak 0-2s hook).; APV 62.1% < provisional 85% Shorts target. |
+| `vSExXJkAV8M` | `156` | `24s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
 | `Ezo2Xt80Aws` | `154` | `28s` | `44.79%` | `0.0` | `confirmed` | APV 44.79% < provisional 85% Shorts target. |
-| `vSExXJkAV8M` | `146` | `24s` | `0.0%` | `Unavailable` | `confirmed` | Meeting or beating current channel baseline. |
 
 ## 4. 60/30/10 Learning Allocation & Next Experiments
 - **60% Proven Formats:** Character-mistake 0-2s hooks on everyday science/body traps (20-30s runtime).
@@ -47,18 +47,18 @@
 - **Valid Public Watch Hours (365d):** `Unavailable`
 
 ## 6. Instagram Reels (@stick_man_nation)
-- **Followers:** `0` | **Reels Posted:** `8` | **Likes:** `3` | **Comments:** `6`
+- **Followers:** `0` | **Reels Posted:** `9` | **Likes:** `4` | **Comments:** `7`
 
 ## 7. 24-Hour Platform Links, Early-Payoff Cohort Comparison & Studio Earn
 
 | Queue Slot | YT Status & Link | IG Status & Link | Age | Views | Stayed % | APV % | Subs | US Share % |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| `us_sleep_start_hypnic_jerk_trial` | [Ezo2Xt80Aws](https://youtube.com/shorts/Ezo2Xt80Aws) | [Reel](https://www.instagram.com/reel/DgoYFgDtaf3/) | 181.2h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `brain_freeze_slush_test` | [9FWbJkjJtHI](https://youtube.com/shorts/9FWbJkjJtHI) | [Reel](https://www.instagram.com/reel/Dg2myDMhndM/) | 110.7h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `stand_up_dizzy_test` | [D4gWxFWsdXk](https://youtube.com/shorts/D4gWxFWsdXk) | [Reel](https://www.instagram.com/reel/Dg2vdl8wQCJ/) | 86.7h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `airplane_ear_pop_test` | [rPlr5zo7DwY](https://youtube.com/shorts/rPlr5zo7DwY) | [Reel](https://www.instagram.com/reel/Dg5DIiYhxVy/) | 38.7h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `static_shock_doorknob_test` | [vSExXJkAV8M](https://youtube.com/shorts/vSExXJkAV8M) | [Reel](https://www.instagram.com/reel/Dg5Nps3NR_4/) | 14.7h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `salt_ice_freeze_test` | Public status unverified | [Reel](https://www.instagram.com/reel/Dg7vk8zzt5Z/) | 0.5h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `us_sleep_start_hypnic_jerk_trial` | [Ezo2Xt80Aws](https://youtube.com/shorts/Ezo2Xt80Aws) | [Reel](https://www.instagram.com/reel/DgoYFgDtaf3/) | 183.4h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `brain_freeze_slush_test` | [9FWbJkjJtHI](https://youtube.com/shorts/9FWbJkjJtHI) | [Reel](https://www.instagram.com/reel/Dg2myDMhndM/) | 112.9h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `stand_up_dizzy_test` | [D4gWxFWsdXk](https://youtube.com/shorts/D4gWxFWsdXk) | [Reel](https://www.instagram.com/reel/Dg2vdl8wQCJ/) | 88.9h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `airplane_ear_pop_test` | [rPlr5zo7DwY](https://youtube.com/shorts/rPlr5zo7DwY) | [Reel](https://www.instagram.com/reel/Dg5DIiYhxVy/) | 40.9h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `static_shock_doorknob_test` | [vSExXJkAV8M](https://youtube.com/shorts/vSExXJkAV8M) | [Reel](https://www.instagram.com/reel/Dg5Nps3NR_4/) | 16.9h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| `salt_ice_freeze_test` | Public status unverified | [Reel](https://www.instagram.com/reel/Dg7vk8zzt5Z/) | 2.7h | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
 - **YouTube Studio Earn Counters:** `Unavailable` via public API (paste YouTube Studio -> Earn tab counters into `memory/ANALYTICS_HISTORY.json` -> `studio_earn_counters` to track official YPP monetization progress).
 
 ## 8. Two-Per-Day (7d) Experiment vs Baseline (1/Day) Evaluation

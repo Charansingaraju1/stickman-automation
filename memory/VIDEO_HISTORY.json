@@ -115,7 +115,7 @@
       "duration_sec": 24,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 146,
+      "views_v3": 156,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -126,7 +126,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 298,
+      "views_v3": 306,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -337,7 +337,7 @@
     "total_views": 6971,
     "video_count": 20
   },
-  "last_synced_utc": "2026-12-14T15:41:50.121474+00:00",
+  "last_synced_utc": "2026-12-14T17:53:53.283443+00:00",
   "daily_quota": {
     "date": "2026-12-14",
     "used": 1650

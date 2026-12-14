@@ -2,10 +2,19 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 0,
-  "media_count": 8,
-  "total_likes": 3,
-  "total_comments": 6,
+  "media_count": 9,
+  "total_likes": 4,
+  "total_comments": 7,
   "reels": [
+    {
+      "id": "18122648711071810",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-14T16:55:06+0000",
+      "permalink": "https://www.instagram.com/reel/Dg77hlIzGEQ/",
+      "likes": 1,
+      "comments": 1,
+      "title_line": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34"
+    },
     {
       "id": "18076239896495825",
       "media_product_type": "REELS",
