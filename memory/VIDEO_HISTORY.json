@@ -328,7 +328,7 @@
   },
   "last_synced_utc": "2026-12-13T16:31:45.759686+00:00",
   "daily_quota": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "used": 1650
   },
   "uploads_ledger": {
@@ -389,6 +389,15 @@
       "slot": 1,
       "publish_at": "2026-12-14T01:00:00Z",
       "updated_utc": "2026-12-13T14:03:15.120666+00:00"
+    },
+    "salt_ice_freeze_test": {
+      "state": "published",
+      "file_sha256": "866f365d198c5a78891a0b119c50861e651cffc07030c1e64882f93073df3e35",
+      "title": "Salt Turns Regular Ice Colder?! \ud83e\uddc2\ud83e\uddca",
+      "video_id": "wUifaz8Mla0",
+      "slot": 1,
+      "publish_at": "2026-12-15T01:00:00Z",
+      "updated_utc": "2026-12-14T15:10:05.303440+00:00"
     }
   },
   "replied_comment_ids": [
@@ -444,6 +453,14 @@
       "media_id": "17977663683075153",
       "permalink": "https://www.instagram.com/reel/Dg5Nps3NR_4/",
       "updated_utc": "2026-12-13T15:35:52.624764+00:00"
+    },
+    "salt_ice_freeze_test": {
+      "state": "published",
+      "file_sha256": "866f365d198c5a78891a0b119c50861e651cffc07030c1e64882f93073df3e35",
+      "title": "Salt Turns Regular Ice Colder?! \ud83e\uddc2\ud83e\uddca",
+      "media_id": "18076239896495825",
+      "permalink": "https://www.instagram.com/reel/Dg7vk8zzt5Z/",
+      "updated_utc": "2026-12-14T15:10:50.062203+00:00"
     }
   }
 }
