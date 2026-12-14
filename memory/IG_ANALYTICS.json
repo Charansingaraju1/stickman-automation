@@ -2,10 +2,19 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 0,
-  "media_count": 7,
+  "media_count": 8,
   "total_likes": 3,
-  "total_comments": 5,
+  "total_comments": 6,
   "reels": [
+    {
+      "id": "18076239896495825",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-14T15:10:42+0000",
+      "permalink": "https://www.instagram.com/reel/Dg7vk8zzt5Z/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Salt Turns Regular Ice Colder?! \ud83e\uddc2\ud83e\uddca"
+    },
     {
       "id": "17977663683075153",
       "media_product_type": "REELS",

@@ -6782,28 +6782,319 @@
           0
         ]
       ]
+    },
+    {
+      "fetched_at_utc": "2026-12-14T15:41:50.121474+00:00",
+      "source": "api_v2_multiwindow",
+      "window_days": 7,
+      "column_headers": [
+        "video",
+        "views",
+        "engagedViews",
+        "estimatedMinutesWatched",
+        "averageViewDuration",
+        "averageViewPercentage",
+        "subscribersGained",
+        "likes",
+        "comments",
+        "shares"
+      ],
+      "rows": [
+        [
+          "9FWbJkjJtHI",
+          780,
+          215,
+          52,
+          9,
+          46.01,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          "D4gWxFWsdXk",
+          258,
+          75,
+          20,
+          12,
+          62.33,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "Ezo2Xt80Aws",
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "GsSDpp4Eco4",
+          1,
+          1,
+          0,
+          9,
+          55.120000000000005,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "windows_available": [
+        "1d",
+        "3d",
+        "7d",
+        "28d"
+      ],
+      "window_28d_rows": [
+        [
+          "GsSDpp4Eco4",
+          1388,
+          604,
+          173,
+          13,
+          76.95,
+          0,
+          10,
+          2,
+          0
+        ],
+        [
+          "55rnm-NRT50",
+          1232,
+          509,
+          153,
+          14,
+          79.55,
+          1,
+          11,
+          0,
+          0
+        ],
+        [
+          "lPJbESiL2aY",
+          1086,
+          310,
+          80,
+          11,
+          65.36,
+          0,
+          10,
+          1,
+          0
+        ],
+        [
+          "9FWbJkjJtHI",
+          780,
+          215,
+          52,
+          9,
+          46.01,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          "YMyQIyYzmb8",
+          474,
+          230,
+          84,
+          20,
+          60.89,
+          1,
+          13,
+          1,
+          0
+        ],
+        [
+          "4-0fHQgRcRo",
+          278,
+          84,
+          21,
+          10,
+          60.4,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          "D4gWxFWsdXk",
+          258,
+          75,
+          20,
+          12,
+          62.33,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "8x8oMuuP1Xo",
+          240,
+          95,
+          38,
+          20,
+          49.47,
+          3,
+          10,
+          1,
+          0
+        ],
+        [
+          "lS36-QgDdaU",
+          169,
+          67,
+          24,
+          19,
+          62.1,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          "Ezo2Xt80Aws",
+          154,
+          40,
+          10,
+          12,
+          44.79,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          "sMLHuAr5B4c",
+          121,
+          34,
+          12,
+          17,
+          65.85,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          "wbI9xb7hWdw",
+          75,
+          25,
+          26,
+          61,
+          204.29,
+          2,
+          3,
+          1,
+          0
+        ],
+        [
+          "ziXzB6sojZ4",
+          71,
+          27,
+          8,
+          17,
+          30.570000000000004,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "eFCxWborPBg",
+          58,
+          21,
+          6,
+          15,
+          54.79999999999999,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "P02Qlwz36F0",
+          40,
+          20,
+          6,
+          16,
+          55.55,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "rMFGRzAEFzc",
+          13,
+          7,
+          1,
+          12,
+          61.17,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          "r-SSMRjYM9Q",
+          5,
+          1,
+          0,
+          4,
+          14.75,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          "PjzvXx2s7uI",
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      ]
     }
   ],
-  "latest_sync_utc": "2026-12-13T16:31:45.759686+00:00",
+  "latest_sync_utc": "2026-12-14T15:41:50.121474+00:00",
   "latest_channel_stats": {
     "channel_id": "UCEg6_uGfdPwTKVCsmWF23Sw",
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 6528,
-    "video_count": 19
+    "total_views": 6971,
+    "video_count": 20
   },
   "latest_geography_28d": {
-    "total_country_views": 6144,
-    "reported_top_countries_views": 4421,
-    "us_views": 2395,
-    "us_engaged_views": 989,
-    "us_share_pct": 39.0,
+    "total_country_views": 6452,
+    "reported_top_countries_views": 4492,
+    "us_views": 2443,
+    "us_engaged_views": 1010,
+    "us_share_pct": 37.9,
     "top_countries": [
       {
         "country": "US",
-        "views": 2395,
-        "engaged": 989
+        "views": 2443,
+        "engaged": 1010
       },
       {
         "country": "IN",
@@ -6812,8 +7103,8 @@
       },
       {
         "country": "PH",
-        "views": 155,
-        "engaged": 65
+        "views": 178,
+        "engaged": 76
       },
       {
         "country": "GB",
@@ -6831,13 +7122,13 @@
     "sources": [
       {
         "source": "SHORTS",
-        "views": 5774,
-        "engaged": 2139
+        "views": 6078,
+        "engaged": 2239
       },
       {
         "source": "YT_SEARCH",
-        "views": 297,
-        "engaged": 104
+        "views": 305,
+        "engaged": 105
       },
       {
         "source": "YT_OTHER_PAGE",
@@ -6856,8 +7147,8 @@
       },
       {
         "source": "SUBSCRIBER",
-        "views": 6,
-        "engaged": 4
+        "views": 7,
+        "engaged": 5
       },
       {
         "source": "NO_LINK_OTHER",
@@ -6879,8 +7170,13 @@
     },
     "9FWbJkjJtHI": {
       "us_views": 102,
-      "total_views": 665,
-      "us_share_pct": 15.3
+      "total_views": 780,
+      "us_share_pct": 13.1
+    },
+    "D4gWxFWsdXk": {
+      "us_views": 38,
+      "total_views": 258,
+      "us_share_pct": 14.7
     }
   },
   "cohort_age_24h": {}
