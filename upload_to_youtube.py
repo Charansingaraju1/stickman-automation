@@ -539,9 +539,13 @@ def compute_us_primetime_publish_at(now_utc: datetime.datetime | None = None, sl
 
 def _fetch_recent_slot1_runs(limit: int = 5) -> list[tuple[str, str]]:
     """Query public GitHub Actions workflow runs for Daily Automated YouTube Shorts ($0)."""
+    headers = {"User-Agent": "StickNation-Slot2Gate/1.0"}
+    gh_tok = (_read_env_var("GITHUB_TOKEN") or _read_env_var("GH_TOKEN") or "").strip()
+    if gh_tok:
+        headers["Authorization"] = f"Bearer {gh_tok}"
     req = urllib.request.Request(
         "https://api.github.com/repos/Charansingaraju1/stickman-automation/actions/runs?per_page=20",
-        headers={"User-Agent": "StickNation-Slot2Gate/1.0"},
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=12) as resp:
         runs = json.loads(resp.read().decode("utf-8")).get("workflow_runs") or []

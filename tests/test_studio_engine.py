@@ -814,6 +814,38 @@ class StudioEngineTests(unittest.TestCase):
             self.assertEqual(yt_up._call_with_backoff(flaky), {"rows": [[100]]})
         self.assertEqual(calls["n"], 2)
 
+    def test_fetch_recent_slot1_runs_uses_github_token_header_when_set(self):
+        import upload_to_youtube as yt_up
+
+        seen_headers = []
+        payload = (
+            b'{"workflow_runs": [{"name": "Daily Automated YouTube Shorts", '
+            b'"status": "completed", "conclusion": "success", "created_at": "2026-12-15T01:00:00Z"}]}'
+        )
+
+        class DummyResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return payload
+
+        def fake_urlopen(req, timeout=0):
+            seen_headers.append(req.get_header("Authorization"))
+            return DummyResp()
+
+        with mock.patch("upload_to_youtube.urllib.request.urlopen", side_effect=fake_urlopen):
+            with mock.patch.object(yt_up, "_read_env_var", side_effect=lambda k: "ghs_test123" if k == "GITHUB_TOKEN" else ""):
+                runs = yt_up._fetch_recent_slot1_runs()
+            with mock.patch.object(yt_up, "_read_env_var", return_value=""):
+                yt_up._fetch_recent_slot1_runs()
+
+        self.assertEqual(runs, [("success", "2026-12-15T01:00:00Z")])
+        self.assertEqual(seen_headers, ["Bearer ghs_test123", None])
+
 
 if __name__ == "__main__":
     unittest.main()

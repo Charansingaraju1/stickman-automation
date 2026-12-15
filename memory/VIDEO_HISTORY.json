@@ -100,12 +100,12 @@
     {
       "video_id": "wUifaz8Mla0",
       "title": "Salt Turns Regular Ice Colder?! \ud83e\uddc2\ud83e\uddca",
-      "published_at": "2026-12-14T15:10:04Z",
+      "published_at": "2026-12-15T01:00:18Z",
       "duration_sec": 21,
-      "privacy_status": "private",
+      "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 0,
-      "likes_v3": 0,
+      "views_v3": 184,
+      "likes_v3": 2,
       "comments_v3": 0
     },
     {
@@ -115,7 +115,7 @@
       "duration_sec": 24,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 156,
+      "views_v3": 165,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -126,7 +126,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 306,
+      "views_v3": 327,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -335,9 +335,9 @@
     "country": "US",
     "subscribers": 7,
     "total_views": 6971,
-    "video_count": 20
+    "video_count": 21
   },
-  "last_synced_utc": "2026-12-14T17:53:53.283443+00:00",
+  "last_synced_utc": "2026-12-15T04:06:17.370113+00:00",
   "daily_quota": {
     "date": "2026-12-14",
     "used": 1650
