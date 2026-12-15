@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-14T17:53:57.144589+00:00",
+  "fetched_at_utc": "2026-12-15T22:00:31.577355+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 30000000,
-      "median_recent_views": 2336123,
-      "median_short_duration_sec": 36,
+      "median_recent_views": 1230181,
+      "median_short_duration_sec": 37,
       "sample_titles": [
-        "The Subscriber \ud83d\ude28 (ask AI)",
-        "How An Egg Survived A Blowtorch \ud83d\ude2e",
-        "How Experience Keeps You One Step Ahead \ud83d\ude2e",
-        "Vet Worker Secretly Kept Their Cat \ud83d\ude23",
-        "Why Dirty Soap Still Cleans Your Hands \ud83e\udd14"
+        "His Gumbo Routine That Led To A Rescue \ud83d\ude25",
+        "How The Hollow Mask Illusion Works \ud83d\ude10",
+        "He Found $45,000 Hidden In His Attic \ud83d\ude2e",
+        "Why Alaskan Mud Flats Are So Dangerous \ud83d\ude28",
+        "How Piranhas Replace Their Teeth \ud83e\udd14"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 3525011,
+      "median_recent_views": 3544143,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "How To \u201cAccidentally\u201d Sabotage The Government",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 545785,
+      "median_recent_views": 546944,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",

@@ -2,10 +2,28 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 0,
-  "media_count": 9,
+  "media_count": 11,
   "total_likes": 5,
-  "total_comments": 7,
+  "total_comments": 9,
   "reels": [
+    {
+      "id": "18501996535110852",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-15T21:15:35+0000",
+      "permalink": "https://www.instagram.com/reel/Dg--IZCsmvs/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Bro Jumped in a Falling Elevator\u2026 \ud83d\uded7\ud83d\udc80"
+    },
+    {
+      "id": "18135906583760150",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-15T19:58:47+0000",
+      "permalink": "https://www.instagram.com/reel/Dg-1WbHhbMO/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Bro Stayed Awake 72 Hours\u2026 \ud83d\ude35\u2615"
+    },
     {
       "id": "18122648711071810",
       "media_product_type": "REELS",

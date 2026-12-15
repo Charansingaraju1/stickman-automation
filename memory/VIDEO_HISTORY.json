@@ -98,14 +98,25 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "nlbuC-h4Q7k",
+      "title": "Aluminum Foil Inside a Microwave \u26a1\ud83d\udca5",
+      "published_at": "2026-12-15T19:57:56Z",
+      "duration_sec": 20,
+      "privacy_status": "private",
+      "contains_synthetic_media": null,
+      "views_v3": 0,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
       "video_id": "wUifaz8Mla0",
       "title": "Salt Turns Regular Ice Colder?! \ud83e\uddc2\ud83e\uddca",
       "published_at": "2026-12-15T01:00:18Z",
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 184,
-      "likes_v3": 2,
+      "views_v3": 298,
+      "likes_v3": 3,
       "comments_v3": 0
     },
     {
@@ -115,7 +126,7 @@
       "duration_sec": 24,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 165,
+      "views_v3": 197,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -126,7 +137,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 327,
+      "views_v3": 326,
       "likes_v3": 1,
       "comments_v3": 0
     },
@@ -334,10 +345,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 6971,
+    "total_views": 7311,
     "video_count": 21
   },
-  "last_synced_utc": "2026-12-15T04:06:17.370113+00:00",
+  "last_synced_utc": "2026-12-15T22:00:28.767383+00:00",
   "daily_quota": {
     "date": "2026-12-15",
     "used": 1650
