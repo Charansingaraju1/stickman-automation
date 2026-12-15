@@ -339,7 +339,7 @@
   },
   "last_synced_utc": "2026-12-15T04:06:17.370113+00:00",
   "daily_quota": {
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "used": 1650
   },
   "uploads_ledger": {
@@ -409,6 +409,15 @@
       "slot": 1,
       "publish_at": "2026-12-15T01:00:00Z",
       "updated_utc": "2026-12-14T15:10:05.303440+00:00"
+    },
+    "foil_microwave_plasma": {
+      "state": "published",
+      "file_sha256": "49638719b504a83ff111cea50420ed19b898a54e4d5614b4a579c1dcba01f1ec",
+      "title": "Aluminum Foil Inside a Microwave \u26a1\ud83d\udca5",
+      "video_id": "nlbuC-h4Q7k",
+      "slot": 1,
+      "publish_at": "2026-12-16T01:00:00Z",
+      "updated_utc": "2026-12-15T19:57:57.217407+00:00"
     }
   },
   "replied_comment_ids": [
@@ -480,6 +489,14 @@
       "media_id": "18122648711071810",
       "permalink": "https://www.instagram.com/reel/Dg77hlIzGEQ/",
       "updated_utc": "2026-12-14T16:55:13.161337+00:00"
+    },
+    "stay_awake_72h": {
+      "state": "published",
+      "file_sha256": "74807fa59f27adf7306e471036bf47d6dd222982c1ec773e3b81e6755b045d11",
+      "title": "Bro Stayed Awake 72 Hours\u2026 \ud83d\ude35\u2615",
+      "media_id": "18135906583760150",
+      "permalink": "https://www.instagram.com/reel/Dg-1WbHhbMO/",
+      "updated_utc": "2026-12-15T19:58:54.735810+00:00"
     }
   }
 }
