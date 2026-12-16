@@ -98,14 +98,36 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "Wc-QZrM6iqY",
+      "title": "He Brewed Coffee in a Motel Kettle\u2026 \u2615\ud83d\udc80",
+      "published_at": "2026-12-16T12:01:31Z",
+      "duration_sec": 17,
+      "privacy_status": "private",
+      "contains_synthetic_media": null,
+      "views_v3": 0,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "iH7F99vhkHI",
+      "title": "Bro Held His Breath 60 Seconds\u2026 \ud83e\udec1\ud83d\ude33",
+      "published_at": "2026-12-16T08:13:37Z",
+      "duration_sec": 20,
+      "privacy_status": "private",
+      "contains_synthetic_media": null,
+      "views_v3": 0,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
       "video_id": "nlbuC-h4Q7k",
       "title": "Aluminum Foil Inside a Microwave \u26a1\ud83d\udca5",
       "published_at": "2026-12-16T01:00:15Z",
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 21,
-      "likes_v3": 0,
+      "views_v3": 32,
+      "likes_v3": 1,
       "comments_v3": 1
     },
     {
@@ -115,7 +137,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 313,
+      "views_v3": 324,
       "likes_v3": 3,
       "comments_v3": 1
     },
@@ -126,7 +148,7 @@
       "duration_sec": 24,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 200,
+      "views_v3": 201,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -348,7 +370,7 @@
     "total_views": 7368,
     "video_count": 22
   },
-  "last_synced_utc": "2026-12-16T04:06:28.050483+00:00",
+  "last_synced_utc": "2026-12-16T13:41:28.276528+00:00",
   "daily_quota": {
     "date": "2026-12-16",
     "used": 3300
@@ -481,6 +503,14 @@
       "views": 3,
       "age_hours": 630.1,
       "updated_utc": "2026-12-16T04:06:26.640957+00:00"
+    },
+    "r-SSMRjYM9Q": {
+      "video_id": "r-SSMRjYM9Q",
+      "old_title": "What If GRAVITY Vanished for 10 Seconds? \ud83d\ude31\ud83d\udc80",
+      "new_title": "Inside GRAVITY Vanished for 10 (20s Truth) #shorts",
+      "views": 5,
+      "age_hours": 684.7,
+      "updated_utc": "2026-12-16T13:41:33.545240+00:00"
     }
   },
   "ig_uploads_ledger": {

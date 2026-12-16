@@ -1,11 +1,29 @@
 {
   "ok": true,
   "username": "stick_man_nation",
-  "followers": 0,
-  "media_count": 11,
+  "followers": 1,
+  "media_count": 13,
   "total_likes": 7,
-  "total_comments": 9,
+  "total_comments": 11,
   "reels": [
+    {
+      "id": "18215146012368867",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-16T13:13:10+0000",
+      "permalink": "https://www.instagram.com/reel/DhArtp1NZ2D/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Bro Held His Breath 60 Seconds\u2026 \ud83e\udec1\ud83d\ude33"
+    },
+    {
+      "id": "18084128900746099",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-16T12:03:10+0000",
+      "permalink": "https://www.instagram.com/reel/DhAjtQ_BIE8/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Aluminum Foil Inside a Microwave \u26a1\ud83d\udca5"
+    },
     {
       "id": "18501996535110852",
       "media_product_type": "REELS",
