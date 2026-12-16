@@ -1,12 +1,12 @@
 {
-  "fetched_at_utc": "2026-12-15T22:00:31.577355+00:00",
+  "fetched_at_utc": "2026-12-16T03:48:29.546542+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 30000000,
-      "median_recent_views": 1230181,
+      "median_recent_views": 1750542,
       "median_short_duration_sec": 37,
       "sample_titles": [
         "His Gumbo Routine That Led To A Rescue \ud83d\ude25",
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 3544143,
+      "median_recent_views": 3549918,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "How To \u201cAccidentally\u201d Sabotage The Government",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 546944,
+      "median_recent_views": 547247,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",
