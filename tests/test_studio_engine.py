@@ -932,6 +932,41 @@ class StudioEngineTests(unittest.TestCase):
                 self.assertNotIn("= ", item["title"], item["id"])
                 self.assertFalse(item["title"].lower().startswith(("why ", "what happens", "tilting back")), item["id"])
 
+    def test_ig_follow_caption_comment_replies_and_brand_overlay(self):
+        import upload_to_instagram as ig_up
+
+        cap = ig_up.build_ig_caption({
+            "title": "He Brewed Coffee in a Motel Kettle… ☕💀 #shorts",
+            "description": "Some guests boil crazy things inside hotel kettles. Source: https://cdc.gov/example #shorts #science",
+        })
+        self.assertNotIn("https://", cap)
+        self.assertNotIn("#shorts", cap.lower())
+        self.assertIn("Follow @stick_man_nation", cap)
+        self.assertIn("#reels", cap)
+        self.assertIn("#sciencefacts", cap)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vh_p = pathlib.Path(tmp) / "memory" / "VIDEO_HISTORY.json"
+            vh_p.parent.mkdir(parents=True, exist_ok=True)
+            vh_p.write_text("{}", encoding="utf-8")
+            with mock.patch.object(ig_up, "VIDEO_HISTORY_FILE", vh_p), \
+                 mock.patch.object(ig_up, "_load_env_fallback", return_value=("tok", "1784")), \
+                 mock.patch.object(ig_up, "_graph_req", side_effect=[
+                     {"data": [{"id": "m1", "caption": "Motel Kettle\n\nBody", "comments_count": 3}]},
+                     {"data": [
+                         {"id": "c_self", "username": "stick_man_nation", "text": "Would you brew here?"},
+                         {"id": "c_spam", "username": "bot9", "text": "check https://spam.com"},
+                         {"id": "c_fan", "username": "science_kid", "text": "Wait is this actually true?"},
+                     ]},
+                     {"id": "rep_1"},
+                 ]) as gmock:
+                replied = ig_up.reply_to_ig_comments(max_replies=3, dry_run=False)
+            self.assertEqual([r["comment_id"] for r in replied], ["c_fan"])
+            self.assertEqual(gmock.call_args_list[-1].args[0], "c_fan/replies")
+            self.assertEqual(json.loads(vh_p.read_text(encoding="utf-8"))["replied_ig_comment_ids"], ["c_fan"])
+
+        self.assertIn("STICK NATION", (ROOT / "src" / "ZackStickmanShort.tsx").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

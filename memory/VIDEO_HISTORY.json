@@ -98,21 +98,21 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "iH7F99vhkHI",
+      "title": "Bro Held His Breath 60 Seconds\u2026 \ud83e\udec1\ud83d\ude33",
+      "published_at": "2026-12-16T18:00:07Z",
+      "duration_sec": 20,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 27,
+      "likes_v3": 1,
+      "comments_v3": 1
+    },
+    {
       "video_id": "Wc-QZrM6iqY",
       "title": "He Brewed Coffee in a Motel Kettle\u2026 \u2615\ud83d\udc80",
       "published_at": "2026-12-16T12:01:31Z",
       "duration_sec": 17,
-      "privacy_status": "private",
-      "contains_synthetic_media": null,
-      "views_v3": 0,
-      "likes_v3": 0,
-      "comments_v3": 0
-    },
-    {
-      "video_id": "iH7F99vhkHI",
-      "title": "Bro Held His Breath 60 Seconds\u2026 \ud83e\udec1\ud83d\ude33",
-      "published_at": "2026-12-16T08:13:37Z",
-      "duration_sec": 20,
       "privacy_status": "private",
       "contains_synthetic_media": null,
       "views_v3": 0,
@@ -126,7 +126,7 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 32,
+      "views_v3": 53,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -137,7 +137,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 324,
+      "views_v3": 338,
       "likes_v3": 3,
       "comments_v3": 1
     },
@@ -159,7 +159,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 326,
+      "views_v3": 327,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -286,7 +286,7 @@
     },
     {
       "video_id": "eFCxWborPBg",
-      "title": "Why You Should NEVER Pop It \ud83e\ude78\ud83d\udc80 #shorts",
+      "title": "Wait Before You Pop It\u2026 \ud83d\ude33 #shorts",
       "published_at": "2026-11-25T01:12:22Z",
       "duration_sec": 28,
       "privacy_status": "public",
@@ -352,7 +352,7 @@
     },
     {
       "video_id": "r-SSMRjYM9Q",
-      "title": "What If GRAVITY Vanished for 10 Seconds? \ud83d\ude31\ud83d\udc80",
+      "title": "Inside GRAVITY Vanished for 10 (20s Truth) #shorts",
       "published_at": "2026-11-18T01:00:04Z",
       "duration_sec": 32,
       "privacy_status": "public",
@@ -367,10 +367,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 7368,
-    "video_count": 22
+    "total_views": 7419,
+    "video_count": 23
   },
-  "last_synced_utc": "2026-12-16T13:41:28.276528+00:00",
+  "last_synced_utc": "2026-12-16T19:04:37.912513+00:00",
   "daily_quota": {
     "date": "2026-12-16",
     "used": 3300
@@ -469,8 +469,7 @@
       "slot": 2,
       "publish_at": "2026-12-16T18:00:00Z",
       "updated_utc": "2026-12-16T08:13:40.629176+00:00",
-      "comment_posted": false,
-      "pending_comment": "How many seconds did you reach last time you tried holding your breath underwater? \ud83e\udec1\ud83d\udc47"
+      "comment_posted": true
     },
     "hotel_kettle_danger": {
       "state": "published",
@@ -511,6 +510,14 @@
       "views": 5,
       "age_hours": 684.7,
       "updated_utc": "2026-12-16T13:41:33.545240+00:00"
+    },
+    "eFCxWborPBg": {
+      "video_id": "eFCxWborPBg",
+      "old_title": "Why You Should NEVER Pop It \ud83e\ude78\ud83d\udc80 #shorts",
+      "new_title": "Wait Before You Pop It\u2026 \ud83d\ude33 #shorts",
+      "views": 58,
+      "age_hours": 521.9,
+      "updated_utc": "2026-12-16T19:04:36.102365+00:00"
     }
   },
   "ig_uploads_ledger": {

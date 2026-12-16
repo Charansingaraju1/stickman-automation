@@ -15,7 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from upload_to_youtube import _verify_queue_item_ready, load_viral_queue, send_telegram_alert
+from upload_to_youtube import _draft_comment_reply, _verify_queue_item_ready, load_viral_queue, send_telegram_alert
 
 ROOT = pathlib.Path(__file__).resolve().parent
 IG_HISTORY_FILE = ROOT / "ig_uploaded_history.json"
@@ -59,8 +59,10 @@ def _graph_req(path: str, token: str, params: dict | None = None, post: bool = F
 
 def build_ig_caption(item: dict) -> str:
     clean_title = re.sub(r"\s*#shorts\b", "", str(item.get("title", "")), flags=re.IGNORECASE).strip()
-    clean_desc = re.sub(r"\s*#shorts\b", "", str(item.get("description", "")), flags=re.IGNORECASE).strip()
-    return f"{clean_title}\n\n{clean_desc}\n\n#reels #stickman #sciencefacts #weirdscience #physics #animation"[:2150]
+    clean_desc = re.sub(r"\s*(?:#shorts\b|Source:\s*https?://\S+|https?://\S+)", "", str(item.get("description", "")), flags=re.IGNORECASE).strip()
+    clean_desc = re.sub(r"\s{2,}", " ", clean_desc).strip()
+    cta = "Follow @stick_man_nation for daily 18s science breakdowns."
+    return f"{clean_title}\n\n{clean_desc}\n\n{cta}\n\n#reels #stickman #sciencefacts #weirdscience #physics"[:2150]
 
 
 EXPECTED_IG_USERNAME = "stick_man_nation"
@@ -288,10 +290,52 @@ def sync_instagram_insights(write_file: bool = True) -> dict:
     return out
 
 
+def reply_to_ig_comments(max_replies: int = 3, dry_run: bool = False) -> list[dict]:
+    """Reply once to unanswered non-spam viewer comments across recent @stick_man_nation Reels ($0)."""
+    token, ig_id = _load_env_fallback()
+    if not token:
+        return []
+    vh, _ = _load_ig_history()
+    seen_ids = set(vh.get("replied_ig_comment_ids") or [])
+    media_resp = _graph_req(f"{ig_id}/media", token, {"fields": "id,caption,comments_count", "limit": 10})
+    posted = []
+    for m in media_resp.get("data") or []:
+        if len(posted) >= max_replies or int(m.get("comments_count") or 0) <= 0:
+            continue
+        title_line = ((m.get("caption") or "").splitlines() or [""])[0][:40]
+        cmts = _graph_req(f"{m['id']}/comments", token, {"fields": "id,text,username,replies{username}"})
+        for c in cmts.get("data") or []:
+            if len(posted) >= max_replies:
+                break
+            cid = str(c.get("id") or "")
+            user = str(c.get("username") or "").lower()
+            text = str(c.get("text") or "").strip()
+            if not cid or cid in seen_ids or user == EXPECTED_IG_USERNAME:
+                continue
+            low = text.lower()
+            if len(text.split()) < 2 or any(bad in low for bad in ("http://", "https://", "t.me/", ".com/")):
+                continue
+            existing_replies = ((c.get("replies") or {}).get("data") or [])
+            if any(str(r.get("username") or "").lower() == EXPECTED_IG_USERNAME for r in existing_replies):
+                seen_ids.add(cid)
+                continue
+            reply_txt = _draft_comment_reply(text, title_line)
+            if not dry_run:
+                _graph_req(f"{cid}/replies", token, {"message": reply_txt}, post=True)
+            seen_ids.add(cid)
+            posted.append({"comment_id": cid, "username": user, "viewer_text": text[:80], "reply": reply_txt, "dry_run": dry_run})
+    if not dry_run and seen_ids:
+        vh["replied_ig_comment_ids"] = sorted(seen_ids)[-250:]
+        VIDEO_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        VIDEO_HISTORY_FILE.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+    return posted
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Stick Nation Instagram Reels publisher.", allow_abbrev=False)
     parser.add_argument("--status", action="store_true", help="List IG queue readiness")
     parser.add_argument("--sync-insights", action="store_true", help="Fetch profile and Reel metrics")
+    parser.add_argument("--reply-comments", action="store_true", help="Reply once to unanswered IG viewer comments")
     parser.add_argument("--dry-run", action="store_true", help="Preview without publishing or writing history")
     args = parser.parse_args()
     if args.status:
@@ -302,5 +346,7 @@ if __name__ == "__main__":
                 print(("IG_POSTED " if q["id"] in posted else "IG_READY  "), q["id"], "|", q["title"])
     elif args.sync_insights:
         print(json.dumps(sync_instagram_insights(write_file=not args.dry_run), indent=2))
+    elif args.reply_comments:
+        print(json.dumps(reply_to_ig_comments(dry_run=args.dry_run), indent=2))
     else:
         upload_next_reel(dry_run=args.dry_run)

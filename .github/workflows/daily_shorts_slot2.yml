@@ -49,6 +49,7 @@ jobs:
             python upload_to_youtube.py --slot 2 --dry-run
           else
             python upload_to_youtube.py --slot 2
+            python upload_to_youtube.py --reply-comments || true
           fi
 
       - name: Commit Updated Upload History & Ledger

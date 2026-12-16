@@ -46,6 +46,7 @@ jobs:
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID || '17841451949000745' }}
         run: |
           python upload_to_instagram.py --sync-insights || echo "IG insights skipped cleanly"
+          python upload_to_instagram.py --reply-comments || echo "IG replies skipped cleanly"
           python upload_to_youtube.py --reply-comments || echo "Comment replies skipped cleanly"
           python agents/growth_intelligence.py --sync-analytics --competitors --rescue-titles --apply-rescue --daily-report --notify
 

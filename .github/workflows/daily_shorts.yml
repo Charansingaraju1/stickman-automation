@@ -51,6 +51,7 @@ jobs:
             python upload_to_youtube.py --dry-run
           else
             python upload_to_youtube.py
+            python upload_to_youtube.py --reply-comments || true
           fi
 
       - name: Cross-Post Next Reel on Instagram (@stick_man_nation)

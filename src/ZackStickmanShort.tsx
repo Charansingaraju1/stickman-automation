@@ -124,6 +124,22 @@ export const ZackStickmanShort: React.FC<ZackStickmanShortProps> = ({
         )}
       </svg>
 
+      <div
+        style={{
+          position: "absolute",
+          top: 64,
+          left: 48,
+          color: "#6B7280",
+          fontFamily: "Arial Black, Impact, sans-serif",
+          fontSize: 22,
+          fontWeight: 800,
+          letterSpacing: 2,
+          opacity: 0.72,
+        }}
+      >
+        STICK NATION
+      </div>
+
       {scene.label && (
         <div
           style={{
