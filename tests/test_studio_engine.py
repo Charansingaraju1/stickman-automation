@@ -846,6 +846,92 @@ class StudioEngineTests(unittest.TestCase):
         self.assertEqual(runs, [("success", "2026-12-15T01:00:00Z")])
         self.assertEqual(seen_headers, ["Bearer ghs_test123", None])
 
+    def test_slot2_cron_schedule_deferred_comment_backfill_and_matured_reporting(self):
+        import datetime
+        import agents.growth_intelligence as gi
+        import upload_to_youtube as yt_up
+
+        # 1. Slot 2 accepts delayed early cron (13:30Z -> schedules 18:00Z), rejects late night (21:30Z), blocks same-day double schedule
+        with tempfile.TemporaryDirectory() as tmp:
+            vh_p = pathlib.Path(tmp) / "memory" / "VIDEO_HISTORY.json"
+            vh_p.parent.mkdir(parents=True, exist_ok=True)
+            vh_p.write_text(
+                json.dumps({
+                    "uploads_ledger": {
+                        "s1_today": {"slot": 1, "state": "published", "video_id": "V1_T", "updated_utc": "2026-12-16T01:00:15Z"},
+                        "s1_yest": {"slot": 1, "state": "published", "video_id": "V1_Y", "updated_utc": "2026-12-15T01:00:18Z"},
+                    }
+                }),
+                encoding="utf-8",
+            )
+            mock_yt = mock.MagicMock()
+            mock_yt.videos().list().execute.return_value = {
+                "items": [
+                    {"id": "V1_T", "status": {"privacyStatus": "public"}, "snippet": {"channelId": "UCEg6_uGfdPwTKVCsmWF23Sw", "publishedAt": "2026-12-16T01:00:15Z"}},
+                    {"id": "V1_Y", "status": {"privacyStatus": "public"}, "snippet": {"channelId": "UCEg6_uGfdPwTKVCsmWF23Sw", "publishedAt": "2026-12-15T01:00:18Z"}},
+                ]
+            }
+            runs_ok = [("success", "2026-12-16T01:00:00Z"), ("success", "2026-12-15T01:00:00Z")]
+            with mock.patch.object(yt_up, "BASE_DIR", tmp), mock.patch.object(yt_up, "get_authenticated_service", return_value=mock_yt):
+                ok_1330, _ = yt_up.check_slot2_eligibility(datetime.datetime(2026, 12, 16, 13, 30, tzinfo=datetime.timezone.utc), slot1_runs=runs_ok)
+                self.assertTrue(ok_1330)
+                ok_2130, _ = yt_up.check_slot2_eligibility(datetime.datetime(2026, 12, 16, 21, 30, tzinfo=datetime.timezone.utc), slot1_runs=runs_ok)
+                self.assertFalse(ok_2130)
+                yt_up._record_slot2_publish("next_s2", "V2_SCHED", target_date_str="2026-12-16")
+                dup_s2, _ = yt_up.check_slot2_eligibility(datetime.datetime(2026, 12, 16, 18, 5, tzinfo=datetime.timezone.utc), slot1_runs=runs_ok)
+                self.assertFalse(dup_s2)
+
+                # 2. Deferred comment backfill posts once when video becomes public and avoids duplicates
+                vh_p.write_text(
+                    json.dumps({
+                        "uploads_ledger": {
+                            "pub_zero": {"state": "published", "video_id": "VID_PUB0", "comment_posted": False, "pending_comment": "Honest test?"},
+                            "still_priv": {"state": "published", "video_id": "VID_PRIV", "comment_posted": False, "pending_comment": "Later?"},
+                        }
+                    }),
+                    encoding="utf-8",
+                )
+                c_yt = mock.MagicMock()
+                c_yt.videos().list().execute.return_value = {
+                    "items": [
+                        {"id": "VID_PUB0", "snippet": {"channelId": "UCEg6_uGfdPwTKVCsmWF23Sw"}, "status": {"privacyStatus": "public"}, "statistics": {"commentCount": "0"}},
+                        {"id": "VID_PRIV", "snippet": {"channelId": "UCEg6_uGfdPwTKVCsmWF23Sw"}, "status": {"privacyStatus": "private"}, "statistics": {"commentCount": "0"}},
+                    ]
+                }
+                c_yt.commentThreads().insert().execute.return_value = {"id": "CMT_99"}
+                with mock.patch.object(yt_up, "get_authenticated_service", return_value=c_yt), mock.patch.object(yt_up, "load_viral_queue", return_value=[]):
+                    posted = yt_up.post_deferred_comments(dry_run=False)
+                self.assertEqual([x["video_id"] for x in posted], ["VID_PUB0"])
+                saved_vh = json.loads(vh_p.read_text(encoding="utf-8"))
+                self.assertTrue(saved_vh["uploads_ledger"]["pub_zero"]["comment_posted"])
+                self.assertNotIn("pending_comment", saved_vh["uploads_ledger"]["pub_zero"])
+                self.assertFalse(saved_vh["uploads_ledger"]["still_priv"]["comment_posted"])
+
+        # 3. _checkpoint accepts >=24h (e.g. 40h), missing APV renders Unavailable instead of 0.0%
+        self.assertTrue(gi._checkpoint({"cohort_age_24h": {"v1": {"age_hours": 40.5, "views": 120}}}, "v1"))
+        with tempfile.TemporaryDirectory() as td:
+            td_p = pathlib.Path(td)
+            (td_p / "memory").mkdir(parents=True, exist_ok=True)
+            (td_p / "ANALYTICS_REPORT.md").write_text("", encoding="utf-8")
+            with mock.patch.object(gi, "_load_json", side_effect=[
+                {"snapshots": []},
+                {"live_published_videos": [{"video_id": "new1", "title": "Bro Hook", "duration_sec": 20, "views_v3": 150, "privacy_status": "public"}]},
+                {"channels": []},
+                [],
+                {},
+            ]), mock.patch.object(gi, "ROOT", td_p), mock.patch.object(gi, "load_viral_queue", return_value=[]):
+                gi.generate_daily_report(write_files=True, notify=False)
+            rep_txt = (td_p / "ANALYTICS_REPORT.md").read_text(encoding="utf-8")
+            self.assertIn("| `new1` | `150` | `20s` | `Unavailable` |", rep_txt)
+
+        # 4. Pending queue packaging meets <=45 chars and avoids spoiler/textbook templates
+        uploaded = set(json.loads((ROOT / "uploaded_history.json").read_text(encoding="utf-8")))
+        for item in json.loads((ROOT / "cloud_queue.json").read_text(encoding="utf-8")):
+            if item["id"] not in uploaded:
+                self.assertLessEqual(len(item["title"]), 45, item["id"])
+                self.assertNotIn("= ", item["title"], item["id"])
+                self.assertFalse(item["title"].lower().startswith(("why ", "what happens", "tilting back")), item["id"])
+
 
 if __name__ == "__main__":
     unittest.main()

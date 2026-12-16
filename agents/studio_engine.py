@@ -217,25 +217,50 @@ def build_metadata_candidates(
     tags: list[str] | None = None,
 ) -> dict[str, Any]:
     """Generate 5 curiosity-driven US titles (Section 15), 20-60w description, and 3-5 clean hashtags."""
-    core = re.sub(r"^(why|how|what happens if|what)\s+", "", topic.strip().rstrip("?!."), flags=re.IGNORECASE).strip()
-    core_short = core[:42].rstrip()
-    raw_candidates = [
-        f"What {core_short} Actually Does",
-        f"Why {core_short} Backfires Fast",
-        f"How {core_short} Traps You",
-        f"Here's What Happens With {core_short}",
-        f"Inside {core_short} (25s Truth)",
-    ]
+    raw = topic.strip().rstrip("?!.…")
+    low_raw = raw.lower()
+    core = re.sub(
+        r"^(why you should never|never|why|how|what happens if|what if|what|does|stop)\s+",
+        "",
+        raw,
+        flags=re.IGNORECASE,
+    ).strip()
+    core_cap = core[0].upper() + core[1:] if core else core
+    core_short = core_cap[:28].rsplit(" ", 1)[0] if len(core_cap) > 28 else core_cap
+    if low_raw.startswith(("why you should never", "never ", "stop ")):
+        raw_candidates = [
+            f"Wait Before You {core_cap}… 😳",
+            f"What Happens When You {core_short}…",
+            f"Why {core_short} Backfires Fast",
+            f"The Real Risk When You {core_short}",
+            f"Here's What Happens If You {core_short}",
+        ]
+    elif low_raw.startswith(("what if ", "does ")):
+        raw_candidates = [
+            f"{core_cap[:36]} — The Truth 😳",
+            f"What Really Happens With {core_short}",
+            f"Why {core_short} Surprises Everyone",
+            f"Here's The Truth About {core_short}",
+            f"Inside {core_short} (20s Truth)",
+        ]
+    else:
+        raw_candidates = [
+            f"Why {core_short} Backfires Fast",
+            f"What Nobody Sees With {core_short}",
+            f"The Truth Behind {core_short}… 😳",
+            f"Wait Until You See {core_short} 👀",
+            f"Here's What Happens With {core_short}",
+        ]
     known = _known_topic_titles()
     candidates = []
     for idx, cand in enumerate(raw_candidates, 1):
         title = cand[:70].strip()
         lowered = title.lower()
-        score = 82
-        if len(title) <= 52:
+        score = 84
+        if len(title) <= 44:
             score += 10
-        if "actually" in lowered or "backfires" in lowered or "traps" in lowered:
-            score += 6
+        if "before you" in lowered or "truth" in lowered or "backfires" in lowered:
+            score += 5
         if lowered in known or lowered.startswith("why you should never"):
             score -= 50
         candidates.append({"rank": idx, "title": title, "chars": len(title), "editorial_score": min(100, score)})

@@ -124,10 +124,10 @@ def _record_quota_usage(units_used):
     p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
 
 
-def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None, slot=1, publish_at=None):
+def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None, slot=1, publish_at=None, comment_posted=None, pending_comment=None):
     p, vh = _load_video_history()
     ledger = vh.setdefault("uploads_ledger", {})
-    ledger[queue_id] = {
+    entry = {
         "state": state,
         "file_sha256": file_sha,
         "title": title,
@@ -136,6 +136,11 @@ def _update_upload_ledger(queue_id, state, file_sha, title, video_id=None, slot=
         **({"publish_at": publish_at} if publish_at else {}),
         "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
+    if comment_posted is not None:
+        entry["comment_posted"] = bool(comment_posted)
+    if pending_comment:
+        entry["pending_comment"] = pending_comment
+    ledger[queue_id] = entry
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(vh, indent=2), encoding="utf-8")
 
@@ -300,6 +305,18 @@ def upload_video(file_path, title, description, tags=None, privacy="public", thu
             comment_note = f"Auto-comment skipped (needs youtube.force-ssl OAuth scope): {e}"
             print(comment_note)
 
+    if queue_id:
+        _update_upload_ledger(
+            queue_id,
+            "published",
+            file_sha,
+            title,
+            response.get("id"),
+            slot=slot,
+            publish_at=publish_at,
+            comment_posted=comment_posted,
+            pending_comment=(None if comment_posted else comment_text),
+        )
     response["_comment_posted"] = comment_posted
     response["_comment_note"] = comment_note
     return response
@@ -592,14 +609,22 @@ def check_slot2_eligibility(
     if len(concs) < 2 or any(c != "success" for c in concs[:2]):
         return False, f"Existing US evening slot not yet reliable (>=2 consecutive successes required; got {concs[:3]})."
 
-    today_str = now.date().isoformat()
-    if today_str in (test.get("slot2_dates") or []):
+    target_pub = compute_us_primetime_publish_at(now, slot=2)
+    target_date_str = target_pub[:10] if target_pub else now.date().isoformat()
+    if target_date_str in (test.get("slot2_dates") or []):
         return False, "Slot 2 already published today."
     ledger = vh.get("uploads_ledger") or {}
-    if not 17 <= now.hour <= 20:
+    # Allow 00:00-20:59 UTC so delayed crons before 17:00 UTC schedule publishAt=18:00Z instead of skipping the day
+    if not 0 <= now.hour <= 20:
         return False, "Outside the afternoon test window. Skip this slot."
     if now.date() > datetime.date(2026, 12, 21):
         return False, "December experiment has ended."
+    if any(
+        e.get("state") == "published" and e.get("slot") == 2
+        and (str(e.get("publish_at") or e.get("updated_utc") or "")).startswith(target_date_str)
+        for e in ledger.values()
+    ):
+        return False, "Slot 2 already scheduled or published for today."
     recent = sorted(ledger.values(), key=lambda e: e.get("updated_utc", ""), reverse=True)
     slots = {
         e["video_id"]: e["slot"]
@@ -622,7 +647,7 @@ def check_slot2_eligibility(
             pub_date = published.astimezone(datetime.timezone.utc).date()
             if slots[video["id"]] == 1:
                 evening_dates.add(pub_date)
-            elif pub_date == now.date():
+            elif pub_date.isoformat() == target_date_str:
                 return False, "An afternoon post is already public today."
     except Exception as exc:
         return False, f"Cannot verify public YouTube status ({type(exc).__name__})."
@@ -631,7 +656,7 @@ def check_slot2_eligibility(
     return True, "Eligible for 7-day two-per-day US afternoon test slot."
 
 
-def _record_slot2_publish(queue_id: str, video_id: str | None) -> None:
+def _record_slot2_publish(queue_id: str, video_id: str | None, target_date_str: str | None = None) -> None:
     p, vh = _load_video_history()
     now_dt = datetime.datetime.now(datetime.timezone.utc)
     now_iso = now_dt.isoformat()
@@ -642,8 +667,9 @@ def _record_slot2_publish(queue_id: str, video_id: str | None) -> None:
     dates = test.setdefault("slot2_dates", [])
     if queue_id not in ids:
         ids.append(queue_id)
-    if now_dt.date().isoformat() not in dates:
-        dates.append(now_dt.date().isoformat())
+    rec_date = target_date_str or now_dt.date().isoformat()
+    if rec_date not in dates:
+        dates.append(rec_date)
     if len(ids) >= 7:
         test["status"] = "completed"
         test["completed_utc"] = now_iso
@@ -753,7 +779,7 @@ def upload_next_in_queue(dry_run=False, notify=True, publish_now=False, slot=1):
         )
         vid_id = res.get("id")
         if slot == 2:
-            _record_slot2_publish(item["id"], vid_id)
+            _record_slot2_publish(item["id"], vid_id, target_date_str=(publish_at[:10] if publish_at else None))
         uploaded.append(item["id"])
         with open(queue_file, "w") as f:
             json.dump(uploaded, f, indent=2)
@@ -852,6 +878,72 @@ def reply_to_recent_comments(max_replies=3, dry_run=False, expected_channel_id="
     return posted
 
 
+def post_deferred_comments(max_posts=8, dry_run=False, expected_channel_id="UCEg6_uGfdPwTKVCsmWF23Sw"):
+    """Post deferred engagement prompt comments once publishAt-scheduled Shorts become public ($0)."""
+    vh_path, vh = _load_video_history()
+    ledger = vh.get("uploads_ledger") or {}
+    q_map = {q.get("id"): q for q in load_viral_queue() if q.get("id")}
+    candidates = []
+    for qid, entry in ledger.items():
+        vid = entry.get("video_id")
+        if entry.get("state") != "published" or not vid or entry.get("comment_posted") is True:
+            continue
+        comment_txt = str(entry.get("pending_comment") or (q_map.get(qid) or {}).get("pinned_comment") or "").strip()
+        if comment_txt:
+            candidates.append((qid, vid, entry, comment_txt))
+    if not candidates:
+        return []
+
+    yt = get_authenticated_service()
+    vids_str = ",".join(c[1] for c in candidates[:50])
+    v_resp = _call_with_backoff(lambda: yt.videos().list(id=vids_str, part="snippet,status,statistics").execute())
+    by_vid = {v.get("id"): v for v in (v_resp.get("items") or []) if v.get("id")}
+    results = []
+    dirty = False
+    for qid, vid, entry, comment_txt in candidates:
+        if len(results) >= max_posts:
+            break
+        v = by_vid.get(vid)
+        if not v:
+            continue
+        if expected_channel_id and (v.get("snippet") or {}).get("channelId") != expected_channel_id:
+            continue
+        if (v.get("status") or {}).get("privacyStatus") != "public":
+            continue
+        cmt_cnt = int((v.get("statistics") or {}).get("commentCount", 0))
+        if cmt_cnt > 0:
+            th_resp = _call_with_backoff(lambda i=vid: yt.commentThreads().list(videoId=i, part="snippet", maxResults=20).execute())
+            already_self = any(
+                (((th.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}).get("authorChannelId", {}).get("value") == expected_channel_id
+                for th in (th_resp.get("items") or [])
+            )
+            if already_self:
+                if not dry_run:
+                    entry["comment_posted"] = True
+                    entry.pop("pending_comment", None)
+                    dirty = True
+                continue
+        if dry_run:
+            results.append({"queue_id": qid, "video_id": vid, "comment": comment_txt, "dry_run": True})
+            continue
+        c_res = _call_with_backoff(
+            lambda i=vid, txt=comment_txt: yt.commentThreads().insert(
+                part="snippet",
+                body={"snippet": {"videoId": i, "topLevelComment": {"snippet": {"textOriginal": txt}}}},
+            ).execute()
+        )
+        _record_quota_usage(50)
+        entry["comment_posted"] = True
+        entry.pop("pending_comment", None)
+        dirty = True
+        results.append({"queue_id": qid, "video_id": vid, "comment_id": c_res.get("id"), "comment": comment_txt, "dry_run": False})
+
+    if dirty and not dry_run:
+        vh_path.parent.mkdir(parents=True, exist_ok=True)
+        vh_path.write_text(json.dumps(vh, indent=2), encoding="utf-8")
+    return results
+
+
 def refresh_auth_token():
     """Run local browser OAuth flow with upload, comment, read, and analytics scopes."""
     from google_auth_oauthlib.flow import InstalledAppFlow
@@ -892,7 +984,9 @@ if __name__ == "__main__":
         if not refresh_auth_token():
             sys.exit(2)
     elif args.reply_comments:
-        print(json.dumps(reply_to_recent_comments(dry_run=args.dry_run), indent=2))
+        deferred = post_deferred_comments(dry_run=args.dry_run)
+        replies = reply_to_recent_comments(dry_run=args.dry_run)
+        print(json.dumps({"deferred_comments": deferred, "replies": replies}, indent=2))
     elif args.dry_run:
         upload_next_in_queue(dry_run=True, notify=False, publish_now=args.publish_now, slot=args.slot)
     else:

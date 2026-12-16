@@ -104,9 +104,9 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 6,
+      "views_v3": 21,
       "likes_v3": 0,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "wUifaz8Mla0",
@@ -115,9 +115,9 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 308,
+      "views_v3": 313,
       "likes_v3": 3,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "vSExXJkAV8M",
@@ -126,9 +126,9 @@
       "duration_sec": 24,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 198,
+      "views_v3": 200,
       "likes_v3": 1,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "rPlr5zo7DwY",
@@ -139,7 +139,7 @@
       "contains_synthetic_media": null,
       "views_v3": 326,
       "likes_v3": 1,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "D4gWxFWsdXk",
@@ -150,7 +150,7 @@
       "contains_synthetic_media": null,
       "views_v3": 355,
       "likes_v3": 5,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "9FWbJkjJtHI",
@@ -161,7 +161,7 @@
       "contains_synthetic_media": null,
       "views_v3": 778,
       "likes_v3": 6,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "Ezo2Xt80Aws",
@@ -308,7 +308,7 @@
     },
     {
       "video_id": "PjzvXx2s7uI",
-      "title": "Why You Should NEVER Rip Off a Hangnail\u2026 \ud83e\ude78\ud83d\ude2c #shorts",
+      "title": "Wait Before You Rip Off a Hangnail\u2026 \ud83d\ude33 #shorts",
       "published_at": "2026-11-19T22:00:24Z",
       "duration_sec": 30,
       "privacy_status": "public",
@@ -348,7 +348,7 @@
     "total_views": 7368,
     "video_count": 22
   },
-  "last_synced_utc": "2026-12-16T03:48:07.649508+00:00",
+  "last_synced_utc": "2026-12-16T04:06:28.050483+00:00",
   "daily_quota": {
     "date": "2026-12-15",
     "used": 1650
@@ -359,14 +359,16 @@
       "file_sha256": "0b44ab2666757232270349c51c2e406af34f05753c66bb00a55fac3f39807306",
       "title": "Bro Mixed Bleach And Vinegar\u2026 \ud83e\uddea\ud83d\udc80 #shorts",
       "video_id": "4-0fHQgRcRo",
-      "updated_utc": "2026-11-30T15:19:55.053821+00:00"
+      "updated_utc": "2026-11-30T15:19:55.053821+00:00",
+      "comment_posted": true
     },
     "afterimage_dot_illusion": {
       "state": "published",
       "file_sha256": "6dd14104ce682ba4c8cd574d2837e871ec52a24e764b6f11318cd74439678200",
       "title": "Bro Stared at This Dot for 10s\u2026 \ud83d\udc41\ufe0f\ud83d\udd34",
       "video_id": "GsSDpp4Eco4",
-      "updated_utc": "2026-12-01T08:24:04.176205+00:00"
+      "updated_utc": "2026-12-01T08:24:04.176205+00:00",
+      "comment_posted": true
     },
     "us_sleep_start_hypnic_jerk_trial": {
       "state": "published",
@@ -374,7 +376,8 @@
       "title": "Ever Feel Like You Fell Through Your Bed?",
       "video_id": "Ezo2Xt80Aws",
       "slot": 1,
-      "updated_utc": "2026-12-07T02:30:16.439850+00:00"
+      "updated_utc": "2026-12-07T02:30:16.439850+00:00",
+      "comment_posted": true
     },
     "brain_freeze_slush_test": {
       "state": "published",
@@ -383,7 +386,8 @@
       "video_id": "9FWbJkjJtHI",
       "slot": 1,
       "publish_at": "2026-12-10T01:00:00Z",
-      "updated_utc": "2026-12-09T18:44:58.300821+00:00"
+      "updated_utc": "2026-12-09T18:44:58.300821+00:00",
+      "comment_posted": true
     },
     "stand_up_dizzy_test": {
       "state": "published",
@@ -392,7 +396,8 @@
       "video_id": "D4gWxFWsdXk",
       "slot": 1,
       "publish_at": "2026-12-11T01:00:00Z",
-      "updated_utc": "2026-12-10T17:28:35.289132+00:00"
+      "updated_utc": "2026-12-10T17:28:35.289132+00:00",
+      "comment_posted": true
     },
     "airplane_ear_pop_test": {
       "state": "published",
@@ -401,7 +406,8 @@
       "video_id": "rPlr5zo7DwY",
       "slot": 1,
       "publish_at": "2026-12-13T01:00:00Z",
-      "updated_utc": "2026-12-12T15:17:02.390240+00:00"
+      "updated_utc": "2026-12-12T15:17:02.390240+00:00",
+      "comment_posted": true
     },
     "static_shock_doorknob_test": {
       "state": "published",
@@ -410,7 +416,8 @@
       "video_id": "vSExXJkAV8M",
       "slot": 1,
       "publish_at": "2026-12-14T01:00:00Z",
-      "updated_utc": "2026-12-13T14:03:15.120666+00:00"
+      "updated_utc": "2026-12-13T14:03:15.120666+00:00",
+      "comment_posted": true
     },
     "salt_ice_freeze_test": {
       "state": "published",
@@ -419,7 +426,8 @@
       "video_id": "wUifaz8Mla0",
       "slot": 1,
       "publish_at": "2026-12-15T01:00:00Z",
-      "updated_utc": "2026-12-14T15:10:05.303440+00:00"
+      "updated_utc": "2026-12-14T15:10:05.303440+00:00",
+      "comment_posted": true
     },
     "foil_microwave_plasma": {
       "state": "published",
@@ -428,7 +436,8 @@
       "video_id": "nlbuC-h4Q7k",
       "slot": 1,
       "publish_at": "2026-12-16T01:00:00Z",
-      "updated_utc": "2026-12-15T19:57:57.217407+00:00"
+      "updated_utc": "2026-12-15T19:57:57.217407+00:00",
+      "comment_posted": true
     }
   },
   "replied_comment_ids": [
@@ -442,6 +451,14 @@
       "views": 40,
       "age_hours": 198.3,
       "updated_utc": "2026-12-05T08:36:23.366368+00:00"
+    },
+    "PjzvXx2s7uI": {
+      "video_id": "PjzvXx2s7uI",
+      "old_title": "Why You Should NEVER Rip Off a Hangnail\u2026 \ud83e\ude78\ud83d\ude2c #shorts",
+      "new_title": "Wait Before You Rip Off a Hangnail\u2026 \ud83d\ude33 #shorts",
+      "views": 3,
+      "age_hours": 630.1,
+      "updated_utc": "2026-12-16T04:06:26.640957+00:00"
     }
   },
   "ig_uploads_ledger": {

@@ -249,29 +249,35 @@ def collect_analytics_suite(windows: tuple[int, ...] = (1, 3, 7, 28)) -> dict[st
             (window_snapshots.get("28d") or {}).get("headers") or w7["headers"],
             (window_snapshots.get("28d") or {}).get("rows") or w7["rows"],
         )
-        # Capture strict 24-27h checkpoint once public videos mature (never backfill views_v3 as Analytics views)
+        # Capture/update matured >=24h checkpoint strictly from YouTube Analytics v2 (never backfill views_v3)
         checkpoints = ah.setdefault("cohort_age_24h", {})
         now_dt = datetime.datetime.now(datetime.timezone.utc)
         for pv in published_videos:
             vid = pv.get("video_id")
             raw_pub = str(pv.get("published_at") or "")
-            if not vid or not raw_pub or pv.get("privacy_status") != "public" or _checkpoint(ah, vid):
+            if not vid or not raw_pub or pv.get("privacy_status") != "public":
                 continue
             try:
                 pub_dt = datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))
                 age_h = (now_dt - pub_dt).total_seconds() / 3600.0
             except Exception:
                 continue
-            if 24 <= age_h < 27:
+            if age_h >= 24:
+                prev_cp = checkpoints.get(vid) or {}
+                if all(prev_cp.get(k) is not None for k in ("views", "apv_pct", "subs_gained", "us_views")):
+                    continue
                 an_row = by_video_28.get(vid, {})
+                us_row = per_video_us.get(vid, {})
+                if prev_cp and not an_row and not us_row:
+                    continue
                 checkpoints[vid] = {
                     "captured_at_utc": now_utc,
                     "age_hours": int(age_h * 100) / 100,
-                    "views": an_row.get("views"),
-                    "apv_pct": an_row.get("averageViewPercentage"),
-                    "subs_gained": an_row.get("subscribersGained"),
-                    "us_share_pct": per_video_us.get(vid, {}).get("us_share_pct"),
-                    "us_views": per_video_us.get(vid, {}).get("us_views"),
+                    "views": an_row.get("views") if an_row.get("views") is not None else prev_cp.get("views"),
+                    "apv_pct": an_row.get("averageViewPercentage") if an_row.get("averageViewPercentage") is not None else prev_cp.get("apv_pct"),
+                    "subs_gained": an_row.get("subscribersGained") if an_row.get("subscribersGained") is not None else prev_cp.get("subs_gained"),
+                    "us_share_pct": us_row.get("us_share_pct") if us_row.get("us_share_pct") is not None else prev_cp.get("us_share_pct"),
+                    "us_views": us_row.get("us_views") if us_row.get("us_views") is not None else prev_cp.get("us_views"),
                 }
         ah.setdefault("snapshots", []).append({
             "fetched_at_utc": now_utc,
@@ -508,7 +514,7 @@ def analyze_stagnation(videos: list[dict[str, Any]], now_utc: datetime.datetime 
 def _checkpoint(history: dict[str, Any], video_id: str | None) -> dict[str, Any]:
     record = (history.get("cohort_age_24h") or {}).get(str(video_id or "")) or {}
     age = record.get("age_hours")
-    return record if isinstance(age, (int, float)) and 24 <= age < 27 else {}
+    return record if isinstance(age, (int, float)) and age >= 24 else {}
 
 
 def subs_per_thousand(row: dict[str, Any]) -> float | None:
@@ -589,22 +595,27 @@ def build_cohort_and_earn_section(
 
         cp = _checkpoint(ah, vid) if (not pv or pv.get("privacy_status") == "public") else {}
         st = studio_by_vid.get(str(vid or ""), {})
+        an_row = an_by_vid.get(str(vid or ""), {}) if (not pv or pv.get("privacy_status") == "public") else {}
+        us_rec = (ah.get("per_video_us_share") or {}).get(str(vid or ""), {})
         raw_pub = str(pv.get("published_at") or "")
         age_str = "Not published"
-        if cp.get("age_hours") is not None:
-            age_str = f"{cp['age_hours']}h (~24h)"
-        elif raw_pub:
+        age_h = None
+        if raw_pub:
             try:
                 age_h = (now_dt - datetime.datetime.fromisoformat(raw_pub.replace("Z", "+00:00"))).total_seconds() / 3600.0
                 age_str = f"{round(age_h, 1)}h"
             except Exception:
                 age_str = "Unavailable"
+        elif cp.get("age_hours") is not None:
+            age_h = float(cp["age_hours"])
+            age_str = f"{cp['age_hours']}h"
 
-        views_val = cp.get("views")
+        matured = age_h is None or age_h >= 24.0
+        views_val = cp.get("views") if cp.get("views") is not None else (an_row.get("views") if matured else None)
         stayed_val = cp.get("stayed_to_watch_pct") if cp.get("stayed_to_watch_pct") is not None else st.get("stayed_to_watch_pct")
-        apv_val = cp.get("apv_pct")
-        subs_val = cp.get("subs_gained")
-        us_val = cp.get("us_share_pct")
+        apv_val = cp.get("apv_pct") if cp.get("apv_pct") is not None else (an_row.get("averageViewPercentage") if matured else None)
+        subs_val = cp.get("subs_gained") if cp.get("subs_gained") is not None else (an_row.get("subscribersGained") if matured else None)
+        us_val = cp.get("us_share_pct") if cp.get("us_share_pct") is not None else (us_rec.get("us_share_pct") if matured else None)
 
         lines.append(
             f"| `{qid}` | {yt_link} | {ig_link} | {age_str} | "
@@ -817,7 +828,7 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
         "| Video ID | Views | Dur | APV % | Subs / 1k views (API window) | Confidence | Diagnosis |",
         "|---|---:|---:|---:|---:|---|---|",
         *[
-            f"| `{f['video_id']}` | `{f['views']}` | `{f['duration_sec']}s` | `{f['apv_pct']}%` | `{_show(conversions.get(f['video_id']))}` | `{f['confidence']}` | {'; '.join(f['diagnoses'])} |"
+            f"| `{f['video_id']}` | `{f['views']}` | `{f['duration_sec']}s` | `{_show(f['apv_pct'] if f['apv_pct'] > 0 else None, '%')}` | `{_show(conversions.get(f['video_id']))}` | `{f['confidence']}` | {'; '.join(f['diagnoses'])} |"
             for f in sorted(diag["findings"], key=lambda x: x["views"], reverse=True)[:12]
         ],
         "",
@@ -865,13 +876,17 @@ def generate_daily_report(write_files: bool = True, notify: bool = False) -> dic
     return summary
 
 
-def find_stagnant_title_candidates(videos: list[dict[str, Any]], rescued_ids: set[str], min_age_hours: float = 48.0, max_views: int = 80, now_utc: datetime.datetime | None = None) -> list[dict[str, Any]]:
-    """Identify old, low-view Shorts using fatigued or overlong titles suitable for one-time rescue."""
+def find_stagnant_title_candidates(videos: list[dict[str, Any]], rescued_ids: set[str], min_age_hours: float = 48.0, max_views: int = 200, now_utc: datetime.datetime | None = None) -> list[dict[str, Any]]:
+    """Identify old, low-view Shorts using fatigued or weak FAQ titles suitable for one-time rescue."""
     from agents.studio_engine import build_metadata_candidates
 
     now = now_utc or datetime.datetime.now(datetime.timezone.utc)
     out: list[dict[str, Any]] = []
-    for v in videos:
+    weak_prefixes = (
+        "why you should never", "what if", "what happens", "does ", "how ",
+        "tilting back",
+    )
+    for v in sorted(videos, key=lambda item: int(item.get("views_v3") or item.get("views") or 0)):
         vid = str(v.get("video_id") or "")
         title = str(v.get("title") or "").strip()
         views = int(v.get("views_v3") or v.get("views") or 0)
@@ -883,11 +898,11 @@ def find_stagnant_title_candidates(videos: list[dict[str, Any]], rescued_ids: se
         except Exception:
             continue
         low = title.lower()
-        if age_h < min_age_hours or low.startswith("bro "):
+        if age_h < min_age_hours or low.startswith("bro ") or (vid in {"Ezo2Xt80Aws", "vSExXJkAV8M"} and age_h < 336.0):
             continue
-        if not (low.startswith(("why you should never", "what if", "does ", "how ")) or len(title) > 52):
+        if not (low.startswith(weak_prefixes) or len(title) > 52):
             continue
-        cleaned = re.sub(r"\s*#shorts\b", "", title, flags=re.IGNORECASE).rstrip(" .?!…😵☕😱💀🩸🔥🥜🍉⚡🛗🫁🔴👁️")
+        cleaned = re.sub(r"\s*#shorts\b", "", title, flags=re.IGNORECASE).rstrip(" .?!…😵☕😱💀🩸🔥🥜🍉⚡🛗🫁🔴👁️🤏😬🧊🧂")
         cand_raw = build_metadata_candidates(cleaned, cleaned, pillar="Science")["selected_title"]
         cand = cand_raw[:44].rsplit(" ", 1)[0].rstrip(" .,-") if len(cand_raw) > 44 else cand_raw.rstrip(" .,-")
         if "#shorts" not in cand.lower():
