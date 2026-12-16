@@ -350,7 +350,7 @@
   },
   "last_synced_utc": "2026-12-16T04:06:28.050483+00:00",
   "daily_quota": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "used": 1650
   },
   "uploads_ledger": {
@@ -438,6 +438,17 @@
       "publish_at": "2026-12-16T01:00:00Z",
       "updated_utc": "2026-12-15T19:57:57.217407+00:00",
       "comment_posted": true
+    },
+    "hold_breath_brain_glitch": {
+      "state": "published",
+      "file_sha256": "98027a07eec49027fb92533e0bd9476de87a3ad8a52f963343c21ff6a6c46f69",
+      "title": "Bro Held His Breath 60 Seconds\u2026 \ud83e\udec1\ud83d\ude33",
+      "video_id": "iH7F99vhkHI",
+      "slot": 2,
+      "publish_at": "2026-12-16T18:00:00Z",
+      "updated_utc": "2026-12-16T08:13:40.629176+00:00",
+      "comment_posted": false,
+      "pending_comment": "How many seconds did you reach last time you tried holding your breath underwater? \ud83e\udec1\ud83d\udc47"
     }
   },
   "replied_comment_ids": [
@@ -534,5 +545,15 @@
       "permalink": "https://www.instagram.com/reel/Dg--IZCsmvs/",
       "updated_utc": "2026-12-15T21:15:44.163060+00:00"
     }
+  },
+  "two_per_day_test": {
+    "started_utc": "2026-12-16T08:13:40.630139+00:00",
+    "status": "active",
+    "slot2_ids": [
+      "hold_breath_brain_glitch"
+    ],
+    "slot2_dates": [
+      "2026-12-16"
+    ]
   }
 }
