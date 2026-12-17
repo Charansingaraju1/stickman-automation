@@ -372,8 +372,8 @@
   },
   "last_synced_utc": "2026-12-16T19:04:37.912513+00:00",
   "daily_quota": {
-    "date": "2026-12-16",
-    "used": 3300
+    "date": "2026-12-17",
+    "used": 1650
   },
   "uploads_ledger": {
     "bleach_vinegar_gas": {
@@ -479,8 +479,18 @@
       "slot": 1,
       "publish_at": "2026-12-17T01:00:00Z",
       "updated_utc": "2026-12-16T12:01:38.284305+00:00",
+      "comment_posted": true
+    },
+    "knuckle_cracking": {
+      "state": "published",
+      "file_sha256": "b51649f88e63e3d5fd630f06fdc30db10b737c8eacc1f555cf303718b0217354",
+      "title": "Bro Tried Cracking Knuckles Twice\u2026 \ud83e\uddb4\ud83d\ude33",
+      "video_id": "DJ5Usi4wKgg",
+      "slot": 1,
+      "publish_at": "2026-12-18T01:00:00Z",
+      "updated_utc": "2026-12-17T06:50:33.584377+00:00",
       "comment_posted": false,
-      "pending_comment": "Be honest: do you STILL brew coffee in hotel kettles without dumping the first boil? \ud83d\ude2d\ud83d\udc47"
+      "pending_comment": "How long do YOUR knuckles take before they pop a second time \u2014 15 minutes or longer? \ud83d\udc47"
     }
   },
   "replied_comment_ids": [
@@ -608,6 +618,14 @@
       "media_id": "18215146012368867",
       "permalink": "https://www.instagram.com/reel/DhArtp1NZ2D/",
       "updated_utc": "2026-12-16T13:13:18.794798+00:00"
+    },
+    "hotel_kettle_danger": {
+      "state": "published",
+      "file_sha256": "176012fa0b869f81840cac7a8f96b52738e0cf03e45e99d78fc98a0a4e2a6530",
+      "title": "He Brewed Coffee in a Motel Kettle\u2026 \u2615\ud83d\udc80",
+      "media_id": "18159421369548704",
+      "permalink": "https://www.instagram.com/reel/DhCkypmt6uW/",
+      "updated_utc": "2026-12-17T06:51:17.229534+00:00"
     }
   },
   "two_per_day_test": {
