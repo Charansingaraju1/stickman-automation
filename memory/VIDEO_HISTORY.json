@@ -98,26 +98,37 @@
   ],
   "live_published_videos": [
     {
+      "video_id": "DJ5Usi4wKgg",
+      "title": "Bro Tried Cracking Knuckles Twice\u2026 \ud83e\uddb4\ud83d\ude33",
+      "published_at": "2026-12-17T06:50:27Z",
+      "duration_sec": 22,
+      "privacy_status": "private",
+      "contains_synthetic_media": null,
+      "views_v3": 0,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
+      "video_id": "Wc-QZrM6iqY",
+      "title": "He Brewed Coffee in a Motel Kettle\u2026 \u2615\ud83d\udc80",
+      "published_at": "2026-12-17T01:00:09Z",
+      "duration_sec": 17,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 144,
+      "likes_v3": 0,
+      "comments_v3": 0
+    },
+    {
       "video_id": "iH7F99vhkHI",
       "title": "Bro Held His Breath 60 Seconds\u2026 \ud83e\udec1\ud83d\ude33",
       "published_at": "2026-12-16T18:00:07Z",
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 27,
-      "likes_v3": 1,
+      "views_v3": 693,
+      "likes_v3": 2,
       "comments_v3": 1
-    },
-    {
-      "video_id": "Wc-QZrM6iqY",
-      "title": "He Brewed Coffee in a Motel Kettle\u2026 \u2615\ud83d\udc80",
-      "published_at": "2026-12-16T12:01:31Z",
-      "duration_sec": 17,
-      "privacy_status": "private",
-      "contains_synthetic_media": null,
-      "views_v3": 0,
-      "likes_v3": 0,
-      "comments_v3": 0
     },
     {
       "video_id": "nlbuC-h4Q7k",
@@ -126,7 +137,7 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 53,
+      "views_v3": 65,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -137,7 +148,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 338,
+      "views_v3": 360,
       "likes_v3": 3,
       "comments_v3": 1
     },
@@ -148,7 +159,7 @@
       "duration_sec": 24,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 201,
+      "views_v3": 202,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -159,7 +170,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 327,
+      "views_v3": 326,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -225,7 +236,7 @@
       "duration_sec": 18,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 1388,
+      "views_v3": 1389,
       "likes_v3": 10,
       "comments_v3": 3
     },
@@ -302,7 +313,7 @@
       "duration_sec": 30,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 77,
+      "views_v3": 78,
       "likes_v3": 3,
       "comments_v3": 2
     },
@@ -367,10 +378,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 7419,
-    "video_count": 23
+    "total_views": 7985,
+    "video_count": 24
   },
-  "last_synced_utc": "2026-12-16T19:04:37.912513+00:00",
+  "last_synced_utc": "2026-12-17T08:45:50.184216+00:00",
   "daily_quota": {
     "date": "2026-12-17",
     "used": 1650
@@ -528,6 +539,14 @@
       "views": 58,
       "age_hours": 521.9,
       "updated_utc": "2026-12-16T19:04:36.102365+00:00"
+    },
+    "ziXzB6sojZ4": {
+      "video_id": "ziXzB6sojZ4",
+      "old_title": "Does Swallowed Gum REALLY Stay For 7 Years?! \ud83c\udf6c\ud83d\ude31 #shorts",
+      "new_title": "Inside Swallowed Gum REALLY Stay (20s Truth) #shorts",
+      "views": 71,
+      "age_hours": 581.7,
+      "updated_utc": "2026-12-17T08:45:54.683018+00:00"
     }
   },
   "ig_uploads_ledger": {
