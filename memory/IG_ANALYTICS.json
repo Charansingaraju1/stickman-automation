@@ -2,16 +2,34 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 1,
-  "media_count": 15,
-  "total_likes": 8,
-  "total_comments": 13,
+  "media_count": 17,
+  "total_likes": 12,
+  "total_comments": 15,
   "reels": [
+    {
+      "id": "18137043502770454",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-18T07:47:16+0000",
+      "permalink": "https://www.instagram.com/reel/DhFQAy_ICOu/",
+      "likes": 1,
+      "comments": 1,
+      "title_line": "Bro Tilted Back for a Nosebleed\u2026 \ud83e\ude78\ud83d\ude2c"
+    },
+    {
+      "id": "18123598018798886",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-18T06:08:58+0000",
+      "permalink": "https://www.instagram.com/reel/DhFEwt6B3yg/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "He Poured Water on a Pan Fire\u2026 \ud83d\udd25\ud83c\udf73"
+    },
     {
       "id": "18085307192465260",
       "media_product_type": "REELS",
       "timestamp": "2026-12-17T08:05:34+0000",
       "permalink": "https://www.instagram.com/reel/DhCtT7zTCfF/",
-      "likes": 0,
+      "likes": 3,
       "comments": 1,
       "title_line": "Bro Tried Cracking Knuckles Twice\u2026 \ud83e\uddb4\ud83d\ude33"
     },

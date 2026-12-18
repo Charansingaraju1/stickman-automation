@@ -98,15 +98,26 @@
   ],
   "live_published_videos": [
     {
-      "video_id": "DJ5Usi4wKgg",
-      "title": "Bro Tried Cracking Knuckles Twice\u2026 \ud83e\uddb4\ud83d\ude33",
-      "published_at": "2026-12-17T06:50:27Z",
-      "duration_sec": 22,
+      "video_id": "d7qvneWf6MQ",
+      "title": "He Poured Water on a Pan Fire\u2026 \ud83d\udd25\ud83c\udf73",
+      "published_at": "2026-12-18T06:07:24Z",
+      "duration_sec": 19,
       "privacy_status": "private",
       "contains_synthetic_media": null,
       "views_v3": 0,
       "likes_v3": 0,
       "comments_v3": 0
+    },
+    {
+      "video_id": "DJ5Usi4wKgg",
+      "title": "Bro Tried Cracking Knuckles Twice\u2026 \ud83e\uddb4\ud83d\ude33",
+      "published_at": "2026-12-18T01:00:10Z",
+      "duration_sec": 22,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 562,
+      "likes_v3": 3,
+      "comments_v3": 1
     },
     {
       "video_id": "Wc-QZrM6iqY",
@@ -115,9 +126,9 @@
       "duration_sec": 17,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 144,
+      "views_v3": 258,
       "likes_v3": 0,
-      "comments_v3": 0
+      "comments_v3": 1
     },
     {
       "video_id": "iH7F99vhkHI",
@@ -126,8 +137,8 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 693,
-      "likes_v3": 2,
+      "views_v3": 861,
+      "likes_v3": 3,
       "comments_v3": 1
     },
     {
@@ -137,8 +148,8 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 65,
-      "likes_v3": 1,
+      "views_v3": 102,
+      "likes_v3": 2,
       "comments_v3": 1
     },
     {
@@ -148,7 +159,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 360,
+      "views_v3": 359,
       "likes_v3": 3,
       "comments_v3": 1
     },
@@ -170,7 +181,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 326,
+      "views_v3": 330,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -319,7 +330,7 @@
     },
     {
       "video_id": "ziXzB6sojZ4",
-      "title": "Does Swallowed Gum REALLY Stay For 7 Years?! \ud83c\udf6c\ud83d\ude31 #shorts",
+      "title": "Inside Swallowed Gum REALLY Stay (20s Truth) #shorts",
       "published_at": "2026-11-23T03:02:30Z",
       "duration_sec": 58,
       "privacy_status": "public",
@@ -378,10 +389,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 7985,
-    "video_count": 24
+    "total_views": 8629,
+    "video_count": 25
   },
-  "last_synced_utc": "2026-12-17T08:45:50.184216+00:00",
+  "last_synced_utc": "2026-12-18T08:40:11.612432+00:00",
   "daily_quota": {
     "date": "2026-12-18",
     "used": 1650
@@ -557,6 +568,14 @@
       "views": 71,
       "age_hours": 581.7,
       "updated_utc": "2026-12-17T08:45:54.683018+00:00"
+    },
+    "wbI9xb7hWdw": {
+      "video_id": "wbI9xb7hWdw",
+      "old_title": "What Actually Happens If You Hold in a Sneeze?! \ud83e\udd27\ud83d\udc80 #shorts",
+      "new_title": "Why Actually Happens If You Backfires Fast #shorts",
+      "views": 78,
+      "age_hours": 594.1,
+      "updated_utc": "2026-12-18T08:40:15.126558+00:00"
     }
   },
   "ig_uploads_ledger": {
