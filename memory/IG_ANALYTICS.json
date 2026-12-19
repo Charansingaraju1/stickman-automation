@@ -2,10 +2,28 @@
   "ok": true,
   "username": "stick_man_nation",
   "followers": 1,
-  "media_count": 17,
-  "total_likes": 12,
-  "total_comments": 15,
+  "media_count": 19,
+  "total_likes": 14,
+  "total_comments": 17,
   "reels": [
+    {
+      "id": "18010532561795005",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-19T07:30:10+0000",
+      "permalink": "https://www.instagram.com/reel/DhHy2JvBoIO/",
+      "likes": 0,
+      "comments": 1,
+      "title_line": "Bro Chugged Water After a Reaper\u2026 \ud83c\udf36\ufe0f\ud83d\udc80"
+    },
+    {
+      "id": "18021841274988576",
+      "media_product_type": "REELS",
+      "timestamp": "2026-12-19T05:53:30+0000",
+      "permalink": "https://www.instagram.com/reel/DhHnzJ1hN0i/",
+      "likes": 2,
+      "comments": 1,
+      "title_line": "He Swallowed a Watermelon Seed\u2026 \ud83c\udf49\ud83d\ude33"
+    },
     {
       "id": "18137043502770454",
       "media_product_type": "REELS",

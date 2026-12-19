@@ -1,19 +1,19 @@
 {
-  "fetched_at_utc": "2026-12-18T08:40:14.249968+00:00",
+  "fetched_at_utc": "2026-12-19T08:24:05.509507+00:00",
   "data_scope": "public_youtube_data_api_v3_only",
   "channels": [
     {
       "handle": "@ZackDFilms",
       "title": "Zack D. Films",
       "subscribers_public": 30000000,
-      "median_recent_views": 2007385,
-      "median_short_duration_sec": 35,
+      "median_recent_views": 1892225,
+      "median_short_duration_sec": 37,
       "sample_titles": [
-        "Husband Builds Rotating House For His Wife \ud83e\udd2f",
-        "What Too Much Tuna Does To Your Body \ud83d\ude31",
-        "He Played Basketball On A Crutch \ud83d\ude2e",
-        "How A Hernia Can Cut Off Blood Flow \ud83d\ude28",
-        "They Disguised McDonald's As Organic Food \ud83d\ude2c"
+        "Prisoners Turn Packaged Snacks Into Pizza \ud83d\ude2e",
+        "How The Krukenberg Hand Surgery Works \ud83e\udd28",
+        "Tortoise Gets A 3D-Printed Shell \ud83d\ude2e",
+        "Could A Hydra Feed A Village Forever? \ud83e\udd28",
+        "The Bear That Held His Father\u2019s Voice \ud83d\ude22"
       ],
       "private_retention_unavailable": true,
       "private_revenue_unavailable": true
@@ -22,7 +22,7 @@
       "handle": "@Vsauce",
       "title": "Vsauce",
       "subscribers_public": 25400000,
-      "median_recent_views": 3588390,
+      "median_recent_views": 3606398,
       "median_short_duration_sec": 0,
       "sample_titles": [
         "How To \u201cAccidentally\u201d Sabotage The Government",
@@ -38,7 +38,7 @@
       "handle": "@MinutePhysics",
       "title": "minutephysics",
       "subscribers_public": 5990000,
-      "median_recent_views": 549042,
+      "median_recent_views": 549873,
       "median_short_duration_sec": 44,
       "sample_titles": [
         "String Harmonics are WEIRD",

@@ -98,15 +98,26 @@
   ],
   "live_published_videos": [
     {
-      "video_id": "d7qvneWf6MQ",
-      "title": "He Poured Water on a Pan Fire\u2026 \ud83d\udd25\ud83c\udf73",
-      "published_at": "2026-12-18T06:07:24Z",
-      "duration_sec": 19,
+      "video_id": "yKxEdPuD5l4",
+      "title": "Bro Tilted Back for a Nosebleed\u2026 \ud83e\ude78\ud83d\ude2c",
+      "published_at": "2026-12-19T05:52:57Z",
+      "duration_sec": 16,
       "privacy_status": "private",
       "contains_synthetic_media": null,
       "views_v3": 0,
       "likes_v3": 0,
       "comments_v3": 0
+    },
+    {
+      "video_id": "d7qvneWf6MQ",
+      "title": "He Poured Water on a Pan Fire\u2026 \ud83d\udd25\ud83c\udf73",
+      "published_at": "2026-12-19T01:00:26Z",
+      "duration_sec": 19,
+      "privacy_status": "public",
+      "contains_synthetic_media": null,
+      "views_v3": 30,
+      "likes_v3": 0,
+      "comments_v3": 1
     },
     {
       "video_id": "DJ5Usi4wKgg",
@@ -115,8 +126,8 @@
       "duration_sec": 22,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 562,
-      "likes_v3": 3,
+      "views_v3": 937,
+      "likes_v3": 8,
       "comments_v3": 1
     },
     {
@@ -126,7 +137,7 @@
       "duration_sec": 17,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 258,
+      "views_v3": 283,
       "likes_v3": 0,
       "comments_v3": 1
     },
@@ -137,7 +148,7 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 861,
+      "views_v3": 1119,
       "likes_v3": 3,
       "comments_v3": 1
     },
@@ -148,7 +159,7 @@
       "duration_sec": 20,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 102,
+      "views_v3": 103,
       "likes_v3": 2,
       "comments_v3": 1
     },
@@ -181,7 +192,7 @@
       "duration_sec": 21,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 330,
+      "views_v3": 331,
       "likes_v3": 1,
       "comments_v3": 1
     },
@@ -313,13 +324,13 @@
       "duration_sec": 28,
       "privacy_status": "public",
       "contains_synthetic_media": null,
-      "views_v3": 58,
+      "views_v3": 60,
       "likes_v3": 2,
       "comments_v3": 0
     },
     {
       "video_id": "wbI9xb7hWdw",
-      "title": "What Actually Happens If You Hold in a Sneeze?! \ud83e\udd27\ud83d\udc80 #shorts",
+      "title": "Why Actually Happens If You Backfires Fast #shorts",
       "published_at": "2026-11-23T14:35:58Z",
       "duration_sec": 30,
       "privacy_status": "public",
@@ -389,10 +400,10 @@
     "title": "The Stick Nation",
     "country": "US",
     "subscribers": 7,
-    "total_views": 8629,
-    "video_count": 25
+    "total_views": 9749,
+    "video_count": 26
   },
-  "last_synced_utc": "2026-12-18T08:40:11.612432+00:00",
+  "last_synced_utc": "2026-12-19T08:24:02.138163+00:00",
   "daily_quota": {
     "date": "2026-12-19",
     "used": 1650
@@ -586,6 +597,14 @@
       "views": 78,
       "age_hours": 594.1,
       "updated_utc": "2026-12-18T08:40:15.126558+00:00"
+    },
+    "sMLHuAr5B4c": {
+      "video_id": "sMLHuAr5B4c",
+      "old_title": "Why You Should NEVER Dig Out an Ear Bug \ud83e\udeb2\ud83d\ude31 #shorts",
+      "new_title": "Wait Before You Dig Out an Ear Bug \ud83e\udeb2\u2026 \ud83d\ude33 #shorts",
+      "views": 121,
+      "age_hours": 581.3,
+      "updated_utc": "2026-12-19T08:24:06.331074+00:00"
     }
   },
   "ig_uploads_ledger": {
