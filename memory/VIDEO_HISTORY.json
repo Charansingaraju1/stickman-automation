@@ -394,7 +394,7 @@
   },
   "last_synced_utc": "2026-12-18T08:40:11.612432+00:00",
   "daily_quota": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "used": 1650
   },
   "uploads_ledger": {
@@ -521,8 +521,18 @@
       "slot": 1,
       "publish_at": "2026-12-19T01:00:00Z",
       "updated_utc": "2026-12-18T06:07:28.874461+00:00",
+      "comment_posted": true
+    },
+    "nosebleed_tilt_mistake": {
+      "state": "published",
+      "file_sha256": "594e02e7477e98b3d91fbebf9a44e55e27cd030756712c100cad4372a3e0fa4e",
+      "title": "Bro Tilted Back for a Nosebleed\u2026 \ud83e\ude78\ud83d\ude2c",
+      "video_id": "yKxEdPuD5l4",
+      "slot": 1,
+      "publish_at": "2026-12-20T01:00:00Z",
+      "updated_utc": "2026-12-19T05:53:02.511354+00:00",
       "comment_posted": false,
-      "pending_comment": "Honest question: would your first instinct on a stove fire be water, salt, or a metal lid? \ud83d\udc47"
+      "pending_comment": "Be honest: were you told to tilt BACK or lean FORWARD as a kid? \ud83d\ude2c\ud83d\udc47"
     }
   },
   "replied_comment_ids": [
@@ -698,6 +708,14 @@
       "media_id": "18137043502770454",
       "permalink": "https://www.instagram.com/reel/DhFQAy_ICOu/",
       "updated_utc": "2026-12-18T07:47:25.027142+00:00"
+    },
+    "watermelon_seed_myth": {
+      "state": "published",
+      "file_sha256": "2fa49cb43433e3118ff90052f295c6ec132acae410d80c1db010fc7a583eacc5",
+      "title": "He Swallowed a Watermelon Seed\u2026 \ud83c\udf49\ud83d\ude33",
+      "media_id": "18021841274988576",
+      "permalink": "https://www.instagram.com/reel/DhHnzJ1hN0i/",
+      "updated_utc": "2026-12-19T05:53:37.096991+00:00"
     }
   },
   "two_per_day_test": {
